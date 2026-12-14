@@ -22,11 +22,13 @@ function priceUnits(price){
  return BigInt(a+b.padEnd(8,'0'))
 }
 function validTrade(trade,now){
- return !!trade&&Number.isSafeInteger(trade.time)&&Math.abs(now-trade.time)<30000&&priceUnits(trade.price)>0n
+ return !!trade&&Number.isSafeInteger(trade.time)&&Number.isSafeInteger(now)&&trade.time<=now&&now-trade.time<30000&&priceUnits(trade.price)>0n
 }
 function displayRate(rate){return '1 SOL = '+rate.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+' USDT'}
 function validOrder(o,live,now){
- return now<o.until&&now>=o.until-30000&&(o.asset==='USDT'||validTrade(live,now))
+ if(!o||!Number.isSafeInteger(o.until)||!Number.isSafeInteger(now)||now>=o.until||now<o.until-30000)return false
+ if(o.asset==='USDT')return true
+ return o.asset==='SOL'&&validTrade(live,now)&&validTrade({time:o.tradeTime,price:o.rate},now)&&o.until===o.tradeTime+30000&&live.time>=o.tradeTime
 }
 function quote(raw,a,bal,rate){
  const s=raw.trim().replace(',','.'),[whole,frac='']=s.split('.')
@@ -64,15 +66,18 @@ else{
  const txt=()=>ui[$('language').value]
  let live=null,initial=true,orders=[]
  const current=()=>validTrade(live,Date.now())?live.price:null
+ let sequence=0
  async function poll(){
   if(document.hidden)return
+  const request=++sequence
   try{
    const res=await fetch(marketURL,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6500)})
    if(!res.ok)throw Error()
    const [trade]=await res.json()
-   if(!validTrade(trade,Date.now()))throw Error()
+   if(request!==sequence)return
+   if(!validTrade(trade,Date.now())||(live&&trade.time<live.time))throw Error()
    live=trade
-  }catch{live=null;if(pending?.asset==='SOL')pending.until=0}
+  }catch{if(request!==sequence)return;live=null;if(pending?.asset==='SOL')pending.until=0}
   initial=false;updatePrice();countdown()
  }
  function updatePrice(){
@@ -155,9 +160,10 @@ else{
   $('summary').replaceChildren();$('timer').textContent='';$('confirm').disabled=false
   if(reset){pending='reset';$('heading').textContent=t.resetAsk;$('confirm').textContent=t.reset}
   else{
-   const b=balances(),q=quote($('amount').value,asset,b[asset],current())
+   const now=Date.now(),snap=asset==='SOL'&&validTrade(live,now)?live:null
+   const b=balances(),q=quote($('amount').value,asset,b[asset],snap?.price)
    if(!connected||q.error)return
-   pending={asset,raw:fmt(q.pay,asset),identity,rate:asset==='SOL'?current():null,until:Date.now()+30000};countdown()
+   pending={asset,raw:fmt(q.pay,asset),identity,rate:snap?.price??null,tradeTime:snap?.time,until:(snap?.time??now)+30000};countdown()
    $('heading').textContent=t.review;$('confirm').textContent=t.confirm
    for(const [name,val] of [[t.wallet,identity||'QUXO DEMO 01'],...(pending.rate?[['SOL/USDT',displayRate(pending.rate)]]:[]),[t.pay,pending.raw+' '+asset],[t.get,fmt(q.get,'QUXO')+' QUXO'],[t.remaining,fmt(b[asset]-q.pay,asset)+' '+asset]]){
     const r=document.createElement('div'),v=document.createElement('b')

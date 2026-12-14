@@ -32,3 +32,5 @@ dialog{width:min(92vw,450px);color:white}dialog::backdrop{background:#010515de}d
 .brand{text-decoration:none;color:white}.connections{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#phantom{color:#cfb7ff;border-color:#765fa0}#identity{font:13px monospace;color:#71ede4}#hint{font-size:14px;line-height:1.45}#summary b{overflow-wrap:anywhere;max-width:100%;text-align:left}.item span{overflow-wrap:anywhere}#available{overflow-wrap:anywhere}.intro{min-width:0}.input output{font-size:clamp(19px,2vw,30px)}.assets{margin-top:15px}
 
 #timer{color:#ffcd81}#stamp{font-size:13px;color:#acbddd}.item b{overflow-wrap:anywhere}.rates b{display:block;overflow-wrap:anywhere}.rates>*{flex-basis:100%}
+
+.quxoLegal{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;padding:18px 0;font-size:14px}.quxoLegal a{color:#9aeef5;overflow-wrap:anywhere}
