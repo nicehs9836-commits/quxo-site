@@ -24,6 +24,11 @@ function priceUnits(price){
 function validTrade(trade,now){
  return !!trade&&Number.isSafeInteger(trade.time)&&Number.isSafeInteger(now)&&trade.time<=now&&now-trade.time<30000&&priceUnits(trade.price)>0n
 }
+function marketClock(trade,serverTime,wall,elapsed){
+ if(!Number.isSafeInteger(serverTime)||Math.abs(serverTime-wall)>60000||elapsed<0||elapsed>6500||!validTrade(trade,serverTime))return null
+ const upper=serverTime+Math.ceil(elapsed)
+ return validTrade(trade,upper)?upper:null
+}
 function displayRate(rate){return '1 SOL = '+rate.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+' USDT'}
 function validOrder(o,live,now){
  if(!o||!Number.isSafeInteger(o.until)||!Number.isSafeInteger(now)||now>=o.until||now<o.until-30000)return false
@@ -41,7 +46,7 @@ function quote(raw,a,bal,rate){
  const get=pay*price*1000n*factor('QUXO')/(factor(a)*100000000n)
  return get?{pay,get}:{error:'invalid'}
 }
-if(typeof document==='undefined')module.exports={validOrder,validTrade,quote,fmt,translations,labels}
+if(typeof document==='undefined')module.exports={marketClock,validOrder,validTrade,quote,fmt,translations,labels}
 else{
  const $=id=>document.getElementById(id)
  let t,asset='SOL',connected=false,pending=null
@@ -65,17 +70,30 @@ else{
  fr:['Prix simulé · aucune vente','Cours SOL indisponible. Nouvel essai en cours.','Temps restant','Devis expiré. Fermez et vérifiez à nouveau.','Recherche du cours SOL/USDT…']}
  const txt=()=>ui[$('language').value]
  let live=null,initial=true,orders=[]
- const current=()=>validTrade(live,Date.now())?live.price:null
+ let clock=null
+ const quoteNow=assetName=>assetName==='SOL'&&clock?clock.server+Math.max(0,Date.now()-clock.wall,Math.ceil(performance.now()-clock.tick)):Date.now()
+ const current=()=>validTrade(live,quoteNow('SOL'))?live.price:null
  let sequence=0
  async function poll(){
   if(document.hidden)return
   const request=++sequence
   try{
-   const res=await fetch(marketURL,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6500)})
+   const opts={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6500)}
+   const res=await fetch(marketURL,opts)
    if(!res.ok)throw Error()
    const [trade]=await res.json()
    if(request!==sequence)return
-   if(!validTrade(trade,Date.now())||(live&&trade.time<live.time))throw Error()
+   const startTick=performance.now()
+   const timeResponse=await fetch('https://data-api.binance.vision/api/v3/time',opts)
+   if(!timeResponse.ok)throw Error()
+   const {serverTime}=await timeResponse.json()
+   if(request!==sequence)return
+   const tick=performance.now(),wall=Date.now()
+   const checked=marketClock(trade,serverTime,wall,tick-startTick)
+   if(checked===null||(live&&trade.time<live.time))throw Error()
+   const server=clock?Math.max(checked,quoteNow('SOL')):checked
+   if(!validTrade(trade,server))throw Error()
+   clock={server,wall,tick}
    live=trade
   }catch{if(request!==sequence)return;live=null;if(pending?.asset==='SOL')pending.until=0}
   initial=false;updatePrice();countdown()
@@ -94,7 +112,7 @@ else{
  }
  function countdown(){
   if(!pending||pending==='reset')return
-  const now=Date.now()
+  const now=quoteNow(pending.asset)
   if(!validOrder(pending,live,now))pending.until=0
   $('confirm').disabled=!pending.until
   $('timer').textContent=pending.until?txt()[2]+' · '+Math.ceil((pending.until-now)/1000)+' s':txt()[3]
@@ -160,7 +178,7 @@ else{
   $('summary').replaceChildren();$('timer').textContent='';$('confirm').disabled=false
   if(reset){pending='reset';$('heading').textContent=t.resetAsk;$('confirm').textContent=t.reset}
   else{
-   const now=Date.now(),snap=asset==='SOL'&&validTrade(live,now)?live:null
+   const now=quoteNow(asset),snap=asset==='SOL'&&validTrade(live,now)?live:null
    const b=balances(),q=quote($('amount').value,asset,b[asset],snap?.price)
    if(!connected||q.error)return
    pending={asset,raw:fmt(q.pay,asset),identity,rate:snap?.price??null,tradeTime:snap?.time,until:(snap?.time??now)+30000};countdown()
@@ -178,7 +196,7 @@ else{
  $('cancel').onclick=()=>$('modal').close()
  $('confirm').onclick=()=>{
   const order=pending
-  if(!order)return; if(order!=='reset'&&!validOrder(order,live,Date.now())){countdown();return}
+  if(!order)return; if(order!=='reset'&&!validOrder(order,live,quoteNow(order.asset))){countdown();return}
   pending=null;$('modal').close()
   if(order==='reset'){orders=[];connected=!!identity;asset='SOL'}
   else{
