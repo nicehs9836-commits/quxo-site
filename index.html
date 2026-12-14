@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Meet QUXO, a Solana meme token. Explore the mint record, read the whitepaper and try the Quantum Lab demo."><meta property="og:image" content="https://quxo.me/hero.png"><title>QUXO — Entangled Forever</title><link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:#050819;color:white;font:16px/1.6 Arial,sans-serif;word-break:keep-all}body,h1,h2,p{margin:0}a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer}button,a.btn{background:#111831;border:1px solid #394163;border-radius:30px;padding:11px 21px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:10px}a:hover,button:hover{color:#5dfaf6}header,footer,nav,.brand,.row{display:flex;align-items:center;gap:18px}header,footer{justify-content:space-between;padding:0 6vw;height:82px;border-bottom:1px solid #ffffff1c}.brand{font:bold 26px Arial;letter-spacing:2px;gap:10px}.brand img{width:48px;border-radius:50%}nav{gap:3vw;color:#c5cce4;font-size:14px}#language{border:none;background:none;padding:8px}#wallet{color:#83fbff;border-color:#38747e;background:#09202c}#home{position:relative;isolation:isolate;display:grid;align-items:center;min-height:max(540px,45vw);padding:45px 6vw;background:#020617}#home:before{content:'';position:absolute;inset:0;background:url(hero.png) right center/100% auto no-repeat;z-index:-1}#home:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#020617 0%,transparent 45%),linear-gradient(0deg,#050819,transparent 13%);z-index:-1}small{color:#5bf6f4;font:600 12px monospace;letter-spacing:2px}small i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#52fadd;box-shadow:0 0 15px cyan;margin-right:10px}h1{font:1000 clamp(80px,10.2vw,184px)/1 Arial;letter-spacing:-.075em;margin:20px 0 10px -0.04em}h1 span{color:#54f6fc}.tag{font-size:clamp(24px,2.7vw,55px);font-weight:700;letter-spacing:-.045em}p{color:#bcc6de;max-width:580px}#home p{margin:12px 0 28px;max-width:min(34vw,435px);font-size:17px}.primary{background:#65fbf6;color:#041320;border-color:transparent}.primary:hover{background:white;color:#04081a}.row{gap:12px;flex-wrap:wrap}.stats{margin:0 6vw;display:grid;grid-template-columns:repeat(4,1fr);padding:34px 0;border-block:1px solid #293049}.stats div+div{border-left:1px solid #293049;padding-left:3vw}.stats span{display:block;color:#9daace;font-size:14px}.stats b{font-size:clamp(22px,2.2vw,38px)}article{margin:0 6vw;padding:78px 0;display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:5vw;border-bottom:1px solid #242b46}h2{font-size:clamp(32px,4vw,72px);line-height:1.12;letter-spacing:-.05em;margin:18px 0}#mint{display:block;overflow-wrap:anywhere;color:#90f6ff;background:#0d142b;border:1px solid #273554;border-radius:14px;padding:20px;margin:18px 0}article a,footer a{color:#8bf6ff}.lab{background:radial-gradient(ellipse at 80% 45%,#36187466,transparent 55%)}.scope{text-align:center;padding:18px 0}.scope svg{width:100%;max-width:460px;display:block;margin:auto}output{display:block;font:600 20px monospace;margin:12px}footer{height:auto;padding:34px 6vw;font-size:13px}dialog{background:#11172b;color:white;border:1px solid #43506d;border-radius:20px;width:min(420px,90vw);padding:26px;overflow-wrap:anywhere}dialog::backdrop{background:#000b}dialog button{margin-top:15px}
+@media(max-width:1100px){#home:before{background-size:100% auto}#home{min-height:47vw;padding-block:32px}#home p{max-width:38vw;font-size:15px}.row{gap:8px}button,a.btn{padding:10px 15px}}
+@media(max-width:800px){header{height:auto;padding:12px 5vw;flex-wrap:wrap;gap:8px}.brand{font-size:18px;gap:4px}.brand img{width:34px}nav{order:3;width:100%;justify-content:space-between;padding:6px 0 0}header .row{margin-left:auto}button,a.btn{font-size:13px;padding:10px 12px}#home{padding:65vw 6vw 36px}#home:before{background-size:auto 100%;height:74vw;background-position:97% top;mask-image:linear-gradient(black 70%,transparent)}#home:after{display:none}#home p{max-width:440px}h1{margin-top:10px;font-size:21vw}.stats{grid-template-columns:1fr 1fr;gap:20px 0}.stats div:nth-child(odd){border:0;padding:0}.stats div:nth-child(even){padding-left:6vw}article{display:block;padding:44px 0}footer{flex-wrap:wrap}.stats b{font-size:5.4vw}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.locale{display:flex;align-items:center;color:#cad4ee;gap:3px}#language{font:inherit;color:inherit;cursor:pointer;padding:6px 2px}option{background:#10182e;color:white}
+html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-width:0}#home>div{max-width:39vw}.tag{line-height:1.12}#home .row{max-width:39vw}
+@media(max-width:1150px){#home:before{background-position:right center}#home>div,#home .row{max-width:41vw}header{padding-inline:3vw}nav{gap:2vw}}
+@media(max-width:940px){header{height:auto;flex-wrap:wrap;padding-block:10px;gap:6px}nav{order:3;width:100%;justify-content:space-between}}
+@media(max-width:800px){#home:before{background-position:97% top}#home>div,#home .row{max-width:100%}.locale{font-size:13px}header .row{gap:4px}#wallet{max-width:38vw;line-height:1.2;padding:8px}#home .row a,#home .row button{min-height:44px}.stats div{min-width:0}}
+@media(max-width:445px){.locale{font-size:0}#language{font-size:12px;width:78px}#wallet{font-size:12px;max-width:34vw}.brand{font-size:16px}.brand img{width:29px}header{padding-inline:4vw}}
+
+#whitepaper[hidden],body.reading>header,body.reading>main,body.reading>footer,#whitepaper:lang(en) [lang=ko],#whitepaper:lang(ko) [lang=en]{display:none}
+#whitepaper{max-width:960px;margin:auto;padding:0 5vw 60px;overflow-wrap:anywhere}
+#whitepaper .tools,.refs{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:8px;flex-wrap:wrap}
+#whitepaper .cover{background:linear-gradient(90deg,#03071cf5,#03071c88 58%,transparent),url(hero.png) center right/cover;padding:6% 5%;border-radius:22px}
+#whitepaper h1{font:800 clamp(32px,6vw,72px)/1.15 Arial,sans-serif;letter-spacing:-.045em;margin:18px 0}
+#whitepaper b{font-size:14px;color:#ffe18b}
+.sheet section{padding:26px 0;border-bottom:1px solid #2d3553}
+.sheet h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.03em;line-height:1.35;margin:4px 0 14px}
+.sheet p{font-size:17px;line-height:1.8;margin:12px 0;max-width:none}
+.sheet strong{display:block;font-size:clamp(22px,4vw,36px)}
+.sheet code{display:block;word-break:break-all;background:#101b35;padding:14px;border-radius:10px}
+.refs{justify-content:start;gap:18px;font-size:14px}#whitepaper a{color:#64f4f7}
+@media(max-width:530px){nav{font-size:12px;gap:5px;flex-wrap:wrap}#whitepaper .tools button{padding:8px;font-size:12px}}
+@media print{html,body,#whitepaper *{background:white!important;color:black!important}#whitepaper .tools{display:none}#whitepaper{padding:0}.sheet p{font-size:11pt;line-height:1.45}.sheet section{padding:8px 0;break-inside:avoid}#whitepaper .cover{padding:0}.sheet h2{font-size:16pt}.refs a:after{content:attr(href);display:block;font-size:8pt;word-break:break-all}.refs{display:block}}
+</style>
+<header><a href="#" class="brand"><img src="logo.png" alt="">QUXO</a><nav><a href="#story" data-i="story">Story</a><a href="#token" data-i="token">Token</a><a href="#lab">Quantum Lab</a><a id="paperLink" href="#paper-en">Whitepaper</a></nav><div class="row"><label class="locale">◎ <select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="es">Español</option><option value="fr">Français</option></select></label><button id="wallet" data-i="wallet">Connect wallet</button></div></header>
+<main><section id="home"><div><small><i></i>SOLANA MAINNET</small><h1>QUX<span>O</span></h1><div class="tag" data-i="tag">Entangled Forever.</div><p data-i="intro">A quantum computer and a coin became best friends. Meet the Solana meme token born from their story.</p><div class="row"><button class="primary copy" data-i="copyMint">Copy mint address</button><a class="btn" href="#lab" data-i="explore">Explore the lab ↓</a></div></div></section>
+<section class="stats"><div><span data-i="supply">Original supply</span><b>1,000,000,000</b></div><div><span data-i="standard">Token standard</span><b>Solana SPL</b></div><div><span data-i="mint">Mint authority</span><b data-i="revoked">Revoked</b></div><div><span data-i="freeze">Freeze authority</span><b data-i="none">None</b></div></section>
+<article id="story"><div><small data-i="first">01 / FIRST CONTACT</small><h2 data-i="quote">“Can I keep it?”</h2></div><p data-i="tale">They built a quantum computer to solve the mysteries of the universe. Then a gold coin spun above its palm and blinked. The computer asked its very first question. The orbit of those two friends lives on in QUXO’s infinity-shaped glasses.</p></article>
+<article id="token"><div><small data-i="chain">02 / ON-CHAIN</small><h2 data-i="record">Token record</h2><p data-i="allocation">One wallet received the entire initial supply. QUXO uses 9 decimals. The issuer retains metadata update authority.</p></div><div><small data-i="address">QUXO / MINT</small><code id="mint">GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT</code><div class="row"><button class="copy" data-i="copy">Copy address</button><a href="https://solscan.io/token/GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT" target="_blank" rel="noopener">Solscan ↗</a><a href="https://explorer.solana.com/tx/5cMtqHxsDrkNJ3chi47JzTNW8kYisnBfSotFfEVENsmqsYSsB3EtXCYUusc1fRodrfpfTnAyZ19uRdSJWe8xozFN" target="_blank" rel="noopener" data-i="tx">Mint transaction ↗</a></div></div></article>
+<div class="lab"><article id="lab"><div><small>03 / QUANTUM LAB</small><h2 data-i="pair">A pair of qubits</h2><p data-i="demo">Measure a Bell pair (Φ+) in the computational basis. Both bits match, with equal chances of 00 and 11. This browser demo samples the expected probabilities using classical randomness. No quantum hardware or quantum-resistant security is involved.</p></div><div class="scope"><svg viewBox="0 0 400 155" aria-hidden="true"><path d="M200 78C-30 -95 -30 251 200 78C430 -95 430 251 200 78" stroke="#a441ff" stroke-width="6" fill="none"/><path d="M200 78C430 -95 430 251 200 78C-30 -95 -30 251 200 78" stroke="#42f8ff" fill="none" stroke-width="4"/><g fill="#ffce35" font-size="45" text-anchor="middle"><text x="99" y="93">?</text><text x="301" y="93">?</text></g></svg><output>00 × 0 · 11 × 0</output><button class="primary" id="measure" data-i="measure">Measure pair</button> <button id="reset" data-i="reset">Reset</button></div></article></div></main>
+<footer><p data-i="disclaimer">QUXO is a meme token. This site does not accept purchases or deposits.</p><a href="#" data-i="top">Back to top ↑</a></footer>
+<section id="whitepaper" hidden>
+<div class="tools"><a href="#" id="back">← QUXO</a><div><button id="switchPaper">한국어</button> <button id="printPaper">Print / PDF</button></div></div>
+<div class="cover"><small>QUXO / 01 &nbsp; · &nbsp; 2026-12-14</small><h1 lang="en">Whitepaper</h1><h1 lang="ko">QUXO 백서</h1><b lang="en">Draft 0.1 · No sale on this site</b><b lang="ko">검토본 0.1 · 이 사이트에서는 판매하지 않습니다</b></div>
+<div class="sheet">
+<section><h2 lang="en">01 / What QUXO is</h2><h2 lang="ko">01 / QUXO 소개</h2>
+<p lang="en">QUXO is a meme token on Solana. Its story follows a quantum computer that befriends a coin. The infinity-shaped glasses represent their bond. The project currently consists of an issued token and a website with an educational demo.</p>
+<p lang="ko">QUXO는 양자컴퓨터와 코인이 친구가 되는 이야기에서 출발한 솔라나 밈 토큰입니다. 무한대 모양 안경은 두 친구의 관계를 상징합니다. 현재 토큰 발행을 마쳤고, 교육용 실험이 포함된 홈페이지를 제공합니다.</p></section>
+<section><h2 lang="en">02 / Issuance &amp; control</h2><h2 lang="ko">02 / 발행과 관리 권한</h2>
+<small>SOLANA MAINNET · SPL TOKEN</small><strong>1,000,000,000 QUXO</strong>
+<p lang="en">The issuer minted the full supply to one wallet in slot 481241007. This describes the initial allocation only. The token has 9 decimal places. Mint authority was permanently revoked and no freeze authority was set. Holders can burn their tokens, reducing supply.</p>
+<p lang="ko">발행자는 슬롯 481241007에서 한 지갑에 최초 발행량 전부를 지급했습니다. 이는 발행 당시의 분배 내역이며 현재 보유 비율은 달라질 수 있습니다. 소수점은 9자리입니다. 추가 발행 권한은 영구 폐기했고 동결 권한은 설정하지 않았습니다. 보유자가 자신의 토큰을 소각하면 공급량이 줄어들 수 있습니다.</p>
+<p lang="en">The issuer retained the ability to update metadata at issuance. The logo and description are hosted in a public GitHub repository and can change or become unavailable. Verify the full mint address, since names and symbols can be reused.</p>
+<p lang="ko">발행자는 발행 시 메타데이터 수정 권한을 유지했습니다. 공개 GitHub 저장소의 로고와 설명은 변경되거나 접근할 수 없게 될 수 있습니다. 같은 이름과 심볼을 쓰는 토큰이 있을 수 있으므로 민트 주소 전체를 대조하세요.</p>
+<code>GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT</code>
+<div class="refs"><a href="https://explorer.solana.com/address/GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT" target="_blank" rel="noopener">Mint ↗</a><a href="https://explorer.solana.com/tx/5cMtqHxsDrkNJ3chi47JzTNW8kYisnBfSotFfEVENsmqsYSsB3EtXCYUusc1fRodrfpfTnAyZ19uRdSJWe8xozFN" target="_blank" rel="noopener">Transaction ↗</a><a href="https://raw.githubusercontent.com/nicehs9836-commits/quxo-assets/main/metadata.json" target="_blank" rel="noopener">Metadata ↗</a></div></section>
+<section><h2 lang="en">03 / Quantum Lab</h2><h2 lang="ko">03 / 양자 실험실</h2>
+<p lang="en">The demo samples one classical random bit per click and displays it twice. This reproduces the 50/50 distribution of 00 and 11 for a Φ+ Bell pair measured in the computational basis. Short runs may be uneven. Matching bits alone do not demonstrate entanglement. No quantum hardware or post-quantum protection is involved.</p>
+<p lang="ko">측정 버튼을 누를 때마다 브라우저가 무작위로 0 또는 1을 뽑아 두 번 표시합니다. 벨 상태 Φ+를 계산 기저에서 측정할 때 00과 11이 각각 50% 확률로 나오는 분포를 재현합니다. 적은 횟수에서는 한쪽에 치우칠 수 있습니다. 두 값이 일치한다는 사실만으로 양자 얽힘을 입증할 수 없습니다. 실제 양자 장치나 양자내성 보안 기능을 사용하지 않습니다.</p>
+<p lang="en">The demo works without a wallet or tokens. The optional Phantom connection displays a public address. The website does not request transaction signatures.</p>
+<p lang="ko">토큰이나 지갑 없이 실험할 수 있습니다. 선택 사항인 Phantom 연결은 공개 주소를 표시하며, 홈페이지에서 거래 서명을 요청하지 않습니다.</p></section>
+<section><h2 lang="en">04 / Plans &amp; open decisions</h2><h2 lang="ko">04 / 계획과 미정 사항</h2>
+<p lang="en">Proposed work includes expanding the demo and testing the wallet interface. A possible presale has been discussed to fund liquidity, software development and marketing. No sale terms, spending percentages, vesting schedule or listing date have been approved. This draft does not solicit funds.</p>
+<p lang="ko">실험 기능 확장과 지갑 연결 검증을 계획하고 있습니다. 유동성 공급, 기술 개발, 마케팅 비용을 마련하기 위한 사전 판매를 논의했지만 판매 조건, 자금 배분율, 물량 잠금 일정, 상장일은 확정하지 않았습니다. 이 초안에서는 자금을 모집하지 않습니다.</p></section>
+<section><h2 lang="en">05 / Risks &amp; disclosures</h2><h2 lang="ko">05 / 위험 및 공개 사항</h2>
+<p lang="en">The initial concentration gives a single holder significant control over distribution. Revoking mint authority does not restrict transfers of existing tokens. Liquidity and resale are uncertain. The token could lose its entire value. This draft promises no yield, revenue share, governance rights or redemption.</p>
+<p lang="ko">최초 물량이 한 지갑에 집중돼 해당 보유자가 분배에 큰 영향을 줄 수 있습니다. 추가 발행 권한을 폐기해도 기존 물량의 이전은 제한되지 않습니다. 유동성과 재판매 가능성은 불확실하며 가치가 전부 사라질 수 있습니다. 이 초안은 수익, 매출 배분, 의결권 또는 환매를 약속하지 않습니다.</p>
+<p lang="en">The operator’s legal identity, jurisdiction, contact details and independent review status have yet to be documented here. Before any sale, these disclosures, eligibility rules, custody, refunds and applicable legal requirements need review.</p>
+<p lang="ko">운영 주체의 법적 명칭, 관할 지역, 연락처, 독립 검토 현황은 아직 이 문서에 기재되지 않았습니다. 판매 전에는 이 정보와 참여 자격, 자금 보관, 환불 조건, 적용 법규를 검토해야 합니다.</p></section>
+</div></section>
+<dialog><p id="message"></p><button id="linkWallet"></button> <button id="close" data-i="close">Close</button></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s)
+const translations={
+ "en": {
+  "story": "Story",
+  "token": "Token",
+  "wallet": "Connect wallet",
+  "tag": "Entangled Forever.",
+  "intro": "A quantum computer and a coin became best friends. Meet the Solana meme token born from their story.",
+  "copyMint": "Copy mint address",
+  "explore": "Explore the lab ↓",
+  "supply": "Original supply",
+  "standard": "Token standard",
+  "mint": "Mint authority",
+  "revoked": "Revoked",
+  "freeze": "Freeze authority",
+  "none": "None",
+  "quote": "“Can I keep it?”",
+  "tale": "They built a quantum computer to solve the mysteries of the universe. Then a gold coin spun above its palm and blinked. The computer asked its very first question. The orbit of those two friends lives on in QUXO’s infinity-shaped glasses.",
+  "record": "Token record",
+  "allocation": "One wallet received the entire initial supply. QUXO uses 9 decimals. The issuer retains metadata update authority.",
+  "copy": "Copy address",
+  "tx": "Mint transaction ↗",
+  "pair": "A pair of qubits",
+  "demo": "Measure a Bell pair (Φ+) in the computational basis. Both bits match, with equal chances of 00 and 11. This browser demo samples the expected probabilities using classical randomness. No quantum hardware or quantum-resistant security is involved.",
+  "measure": "Measure pair",
+  "reset": "Reset",
+  "disclaimer": "QUXO is a meme token. This site does not accept purchases or deposits.",
+  "top": "Back to top ↑",
+  "close": "Close",
+  "first": "01 / FIRST CONTACT",
+  "chain": "02 / ON-CHAIN",
+  "address": "QUXO / MINT",
+  "copied": "Copied ✓",
+  "install": "Open this page in a browser with Phantom installed.",
+  "prompt": "Show your public address with Phantom. No transaction signatures or payments.",
+  "disconnect": "Disconnect",
+  "connect": "Connect Phantom",
+  "error": "Could not change the connection."
+ },
+ "ko": {
+  "story": "스토리",
+  "token": "토큰 정보",
+  "wallet": "지갑 연결",
+  "tag": "영원히 얽힌 사이.",
+  "intro": "양자컴퓨터와 코인이 단짝이 됐어요. 두 친구의 이야기에서 태어난 솔라나 밈 토큰, 큐쏘를 만나보세요.",
+  "copyMint": "민트 주소 복사",
+  "explore": "실험실 열기 ↓",
+  "supply": "최초 발행량",
+  "standard": "토큰 표준",
+  "mint": "추가 발행 권한",
+  "revoked": "영구 폐기",
+  "freeze": "동결 권한",
+  "none": "없음",
+  "quote": "“얘, 내가 키워도 돼?”",
+  "tale": "우주의 난제를 풀려고 만든 양자컴퓨터가 처음 던진 질문이에요. 손바닥 위에서 빙글빙글 돌던 금빛 코인이 눈을 깜빡였거든요. 두 친구가 그린 궤적은 큐쏘의 무한대 모양 안경이 됐어요.",
+  "record": "발행 기록",
+  "allocation": "최초 발행량 전부를 한 지갑이 수령했습니다. 소수점은 9자리이며 발행자가 메타데이터를 수정할 수 있습니다.",
+  "copy": "주소 복사",
+  "tx": "발행 거래 ↗",
+  "pair": "두 큐비트의 연결",
+  "demo": "벨 상태 Φ+의 두 큐비트를 같은 계산 기저에서 측정해 보세요. 00과 11이 각각 50% 확률로 나옵니다. 브라우저에서 난수로 결과를 재현하는 교육용 모형입니다. 실제 양자 하드웨어나 양자내성 보안 기능은 제공하지 않습니다.",
+  "measure": "한 번 측정",
+  "reset": "초기화",
+  "disclaimer": "QUXO는 밈 토큰입니다. 이 사이트에서는 판매나 입금을 받지 않습니다.",
+  "top": "맨 위로 ↑",
+  "close": "닫기",
+  "first": "01 / 첫 만남",
+  "chain": "02 / 온체인 정보",
+  "address": "QUXO / 민트 주소",
+  "copied": "복사 완료 ✓",
+  "install": "Phantom 확장 프로그램이 설치된 브라우저에서 열어주세요.",
+  "prompt": "Phantom에서 공개 주소만 확인합니다. 거래 서명이나 송금을 요청하지 않습니다.",
+  "disconnect": "연결 해제",
+  "connect": "Phantom 연결",
+  "error": "연결 상태를 변경하지 못했습니다."
+ },
+ "zh-Hans": {
+  "story": "故事",
+  "token": "代币",
+  "wallet": "连接钱包",
+  "tag": "永远纠缠在一起。",
+  "intro": "一台量子计算机和一枚金币成了好朋友。它们的故事催生了 Solana 上的迷因代币 QUXO。",
+  "copyMint": "复制铸币地址",
+  "explore": "探索实验室 ↓",
+  "supply": "初始发行量",
+  "standard": "代币标准",
+  "mint": "增发权限",
+  "revoked": "已永久撤销",
+  "freeze": "冻结权限",
+  "none": "无",
+  "quote": "“我能养它吗？”",
+  "tale": "人们为了破解宇宙的奥秘而造出了这台量子计算机。一枚金币在它掌心上方旋转，突然眨了眨眼。于是，计算机问出了第一个问题。这对朋友的轨迹化作了 QUXO 的无穷大形眼镜。",
+  "record": "发行记录",
+  "allocation": "初始发行的全部代币均由一个钱包接收。QUXO 使用 9 位小数，发行方保留更新元数据的权限。",
+  "copy": "复制地址",
+  "tx": "发行交易 ↗",
+  "pair": "一对量子比特",
+  "demo": "在计算基下测量贝尔态 Φ+。结果为 00 或 11，各占 50%。本教学演示在浏览器中使用经典随机数模拟测量结果，不使用量子硬件，也不提供抗量子安全功能。",
+  "measure": "测量一次",
+  "reset": "重置",
+  "disclaimer": "QUXO 是一种迷因代币。本站不接受购买或充值。",
+  "top": "返回顶部 ↑",
+  "close": "关闭",
+  "first": "01 / 初次相遇",
+  "chain": "02 / 链上信息",
+  "address": "QUXO / 铸币地址",
+  "copied": "已复制 ✓",
+  "install": "请使用已安装 Phantom 的浏览器打开此页面。",
+  "prompt": "仅显示 Phantom 钱包的公开地址。不会请求交易签名或付款。",
+  "disconnect": "断开连接",
+  "connect": "连接 Phantom",
+  "error": "无法更改连接状态。"
+ },
+ "ja": {
+  "story": "ストーリー",
+  "token": "トークン",
+  "wallet": "ウォレット接続",
+  "tag": "ずっと、もつれたまま。",
+  "intro": "量子コンピューターとコインが親友に。ふたりの物語から生まれた Solana のミームトークン、QUXO。",
+  "copyMint": "ミントアドレスをコピー",
+  "explore": "ラボへ ↓",
+  "supply": "初期発行量",
+  "standard": "トークン規格",
+  "mint": "追加発行権限",
+  "revoked": "永久に放棄",
+  "freeze": "凍結権限",
+  "none": "なし",
+  "quote": "「この子、飼ってもいい？」",
+  "tale": "宇宙の謎を解くために生まれた量子コンピューター。手のひらの上で回っていた金貨がまばたきをしたとき、初めての質問が飛び出しました。ふたりの軌跡は、QUXO の無限大の形をしたメガネになりました。",
+  "record": "発行記録",
+  "allocation": "発行時に全量を1つのウォレットが受け取りました。小数点以下は9桁で、発行者がメタデータの更新権限を保持しています。",
+  "copy": "アドレスをコピー",
+  "tx": "発行取引 ↗",
+  "pair": "2つの量子ビット",
+  "demo": "ベル状態 Φ+ を計算基底で測定します。00 と 11 がそれぞれ50%の確率で出ます。ブラウザ上で古典的な乱数を使う学習用デモです。実際の量子ハードウェアは使わず、耐量子セキュリティ機能もありません。",
+  "measure": "測定する",
+  "reset": "リセット",
+  "disclaimer": "QUXO はミームトークンです。このサイトでは購入や入金を受け付けていません。",
+  "top": "トップへ ↑",
+  "close": "閉じる",
+  "first": "01 / 出会い",
+  "chain": "02 / オンチェーン情報",
+  "address": "QUXO / ミントアドレス",
+  "copied": "コピーしました ✓",
+  "install": "Phantom をインストールしたブラウザで開いてください。",
+  "prompt": "Phantom の公開アドレスのみを表示します。取引の署名や支払いは求めません。",
+  "disconnect": "接続解除",
+  "connect": "Phantom に接続",
+  "error": "接続状態を変更できませんでした。"
+ },
+ "es": {
+  "story": "Historia",
+  "token": "Token",
+  "wallet": "Conectar cartera",
+  "tag": "Entrelazados para siempre.",
+  "intro": "Un ordenador cuántico y una moneda se hicieron inseparables. De su historia nació QUXO, un token meme en Solana.",
+  "copyMint": "Copiar dirección de emisión",
+  "explore": "Explorar el laboratorio ↓",
+  "supply": "Emisión inicial",
+  "standard": "Estándar del token",
+  "mint": "Permiso de emisión",
+  "revoked": "Revocado",
+  "freeze": "Permiso de congelación",
+  "none": "Ninguno",
+  "quote": "«¿Me la puedo quedar?»",
+  "tale": "Lo crearon para resolver los misterios del universo. Un día, una moneda de oro giró sobre su palma y parpadeó. Entonces el ordenador hizo su primera pregunta. La órbita de estos dos amigos dio forma a las gafas de infinito de QUXO.",
+  "record": "Registro de emisión",
+  "allocation": "Una sola cartera recibió toda la emisión inicial. QUXO tiene 9 decimales. El emisor conserva el permiso para actualizar los metadatos.",
+  "copy": "Copiar dirección",
+  "tx": "Transacción de emisión ↗",
+  "pair": "Un par de cúbits",
+  "demo": "Mide el estado de Bell Φ+ en la base computacional. Los resultados 00 y 11 tienen un 50 % de probabilidad cada uno. Esta demostración educativa usa números aleatorios clásicos en el navegador. No utiliza hardware cuántico ni ofrece seguridad poscuántica.",
+  "measure": "Medir el par",
+  "reset": "Reiniciar",
+  "disclaimer": "QUXO es un token meme. Este sitio no acepta compras ni depósitos.",
+  "top": "Volver arriba ↑",
+  "close": "Cerrar",
+  "first": "01 / PRIMER CONTACTO",
+  "chain": "02 / EN LA CADENA",
+  "address": "QUXO / DIRECCIÓN DE EMISIÓN",
+  "copied": "Copiada ✓",
+  "install": "Abre esta página en un navegador con Phantom instalado.",
+  "prompt": "Solo se mostrará tu dirección pública de Phantom. No se solicitarán firmas de transacciones ni pagos.",
+  "disconnect": "Desconectar",
+  "connect": "Conectar Phantom",
+  "error": "No se pudo cambiar la conexión."
+ },
+ "fr": {
+  "story": "Histoire",
+  "token": "Jeton",
+  "wallet": "Connecter un portefeuille",
+  "tag": "Intriqués pour toujours.",
+  "intro": "Un ordinateur quantique et une pièce sont devenus inséparables. Leur histoire a donné naissance à QUXO, un jeton mème sur Solana.",
+  "copyMint": "Copier l’adresse du jeton",
+  "explore": "Explorer le labo ↓",
+  "supply": "Émission initiale",
+  "standard": "Norme du jeton",
+  "mint": "Droit d’émission",
+  "revoked": "Révoqué",
+  "freeze": "Droit de gel",
+  "none": "Aucun",
+  "quote": "« Je peux la garder ? »",
+  "tale": "On l’avait construit pour résoudre les mystères de l’univers. Une pièce d’or tournoyait au-dessus de sa paume quand elle a cligné des yeux. L’ordinateur a alors posé sa toute première question. L’orbite de ces deux amis a dessiné les lunettes de QUXO en forme de signe infini.",
+  "record": "Émission du jeton",
+  "allocation": "Un seul portefeuille a reçu la totalité de l’émission initiale. QUXO utilise 9 décimales. L’émetteur conserve le droit de modifier les métadonnées.",
+  "copy": "Copier l’adresse",
+  "tx": "Transaction d’émission ↗",
+  "pair": "Une paire de qubits",
+  "demo": "Mesurez l’état de Bell Φ+ dans la base de calcul. Les résultats 00 et 11 ont chacun une probabilité de 50 %. Cette démonstration pédagogique utilise des nombres aléatoires classiques dans le navigateur. Elle ne fait appel à aucun matériel quantique et ne fournit aucune protection post-quantique.",
+  "measure": "Mesurer la paire",
+  "reset": "Réinitialiser",
+  "disclaimer": "QUXO est un jeton mème. Ce site n’accepte ni achats ni dépôts.",
+  "top": "Haut de page ↑",
+  "close": "Fermer",
+  "first": "01 / PREMIER CONTACT",
+  "chain": "02 / SUR LA BLOCKCHAIN",
+  "address": "QUXO / ADRESSE DU JETON",
+  "copied": "Adresse copiée ✓",
+  "install": "Ouvrez cette page dans un navigateur équipé de Phantom.",
+  "prompt": "Seule votre adresse publique Phantom sera affichée. Aucune signature de transaction ni aucun paiement ne sera demandé.",
+  "disconnect": "Déconnecter",
+  "connect": "Connecter Phantom",
+  "error": "Impossible de modifier la connexion."
+ }
+}
+let address='',counts=[0,0],t
+function walletLabel(){$('#wallet').textContent=address?address.slice(0,4)+'…'+address.slice(-4):t.wallet}
+function setLanguage(code){
+ if(!Object.hasOwn(translations,code))code='en'
+ t=translations[code]
+ document.documentElement.lang=code
+ document.title='QUXO — '+t.tag
+ $('#language').value=code
+ all('[data-i]').forEach(e=>e.textContent=t[e.dataset.i])
+ walletLabel()
+}
+let initial='en'
+try{initial=localStorage.getItem('quxo-lang')||'en'}catch{}
+setLanguage(initial)
+$('#language').onchange=e=>{setLanguage(e.target.value);try{localStorage.setItem('quxo-lang',e.target.value)}catch{}}
+const dlg=$('dialog'),action=$('#linkWallet')
+function notice(t){$('#message').textContent=t;action.hidden=true;action.style.display='none';dlg.showModal()}
+$('#close').onclick=()=>dlg.close()
+all('.copy').forEach(b=>b.onclick=async()=>{const a=$('#mint').textContent;try{await navigator.clipboard.writeText(a);b.textContent=t.copied;setTimeout(()=>b.textContent=t[b.dataset.i],1800)}catch{notice(a)}})
+function draw(v){all('svg text').forEach(e=>e.textContent=v);$('output').textContent='00 × '+counts[0]+' · 11 × '+counts[1]}
+$('#measure').onclick=()=>{const v=crypto.getRandomValues(new Uint8Array(1))[0]%2;counts[v]++;draw(v)}
+$('#reset').onclick=()=>{counts=[0,0];draw('?')}
+const provider=window.phantom?.solana
+function clearAddress(){address='';walletLabel()}
+provider?.on('disconnect',clearAddress);provider?.on('accountChanged',clearAddress)
+$('#wallet').onclick=()=>{
+ if(!provider?.isPhantom)return notice(t.install)
+ notice(address||t.prompt)
+ action.hidden=false;action.style.display='inline-flex';action.textContent=address?t.disconnect:t.connect
+}
+action.onclick=async()=>{action.disabled=true;try{if(address){await provider.disconnect();clearAddress()}else{address=(await provider.connect()).publicKey.toString();walletLabel()}dlg.close()}catch{$('#message').textContent=t.error}finally{action.disabled=false}}
+
+const paperLabels={en:'Whitepaper',ko:'백서','zh-Hans':'白皮书',ja:'ホワイトペーパー',es:'Libro blanco',fr:'Livre blanc'}
+function syncPaper(){
+ const lang=document.documentElement.lang
+ const link=$('#paperLink')
+ const korean=location.hash==='#paper-ko'
+ const open=korean||location.hash==='#paper-en'
+ link.textContent=paperLabels[lang]
+ link.href=lang==='ko'?'#paper-ko':'#paper-en'
+ link.title='English / 한국어'
+ document.body.classList.toggle('reading',open)
+ const paper=$('#whitepaper')
+ paper.hidden=!open
+ paper.lang=korean?'ko':'en'
+ $('#switchPaper').textContent=korean?'English':'한국어'
+ $('#printPaper').textContent=korean?'인쇄 / PDF':'Print / PDF'
+ document.title=open?(korean?'QUXO 백서 · 검토본 0.1':'QUXO Whitepaper · Draft 0.1'):'QUXO — '+t.tag
+ if(open)window.scrollTo({top:0,behavior:'instant'})
+}
+$('#switchPaper').onclick=()=>location.hash=location.hash==='#paper-ko'?'paper-en':'paper-ko'
+$('#printPaper').onclick=()=>window.print()
+$('#language').addEventListener('change',syncPaper)
+window.addEventListener('hashchange',syncPaper)
+syncPaper()
+</script></html>
+
+
+
