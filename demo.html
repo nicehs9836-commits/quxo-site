@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://data-api.binance.vision; form-action 'none'; base-uri 'none'">
+<title>QUXO · Simulator</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="sim-v2.css">
+<header><a class="brand" href="./" aria-label="QUXO"><img src="logo.png" alt="">QUXO</a><div class="tools"><span class="pill">SIMULATION</span><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="es">Español</option><option value="fr">Français</option></select></div></header>
+<main><div class="grid"><section class="intro">
+<div class="art"></div><small>QUXO / SOLANA</small><h1 data-t="title"></h1>
+<p data-t="warning"></p><div class="rates"><small data-t="rates"></small><b>1 QUXO = 0.001 USDT</b><b id="ticker">SOL/USDT …</b><span id="stamp"></span></div>
+</section>
+<section class="card">
+<div class="line"><span data-t="wallet"></span><button id="connect"></button></div>
+<p id="hint"></p><div class="connections"><button id="phantom">Phantom</button><span id="identity"></span></div><div class="assets"><button id="sol"><i>≋</i> SOL</button><button id="usdt"><i>₮</i> USDT <em>SPL</em></button></div>
+<div class="box"><div class="line"><label for="amount" data-t="pay"></label><span id="available"></span></div>
+<div class="line input"><input inputmode="decimal" id="amount" placeholder="0.00" autocomplete="off" maxlength="32"><b id="unit">SOL</b></div>
+<div class="parts"><button data-part="25">25%</button><button data-part="50">50%</button><button data-part="100">100%</button></div></div>
+<div class="box receive"><div class="line"><span data-t="get"></span><span>Solana</span></div><div class="line input"><output id="result">0</output><b>QUXO</b></div></div>
+<div class="line total"><span data-t="balance"></span><b id="balance"></b></div>
+<div id="message" role="status"></div>
+<button class="primary" id="review" data-t="review"></button>
+</section></div>
+<section class="history"><div class="line"><h2 data-t="history"></h2><button id="reset" data-t="reset"></button></div>
+<p id="empty" data-t="empty"></p><div id="rows"></div><p class="note" data-t="note"></p></section>
+</main>
+<dialog id="modal" aria-labelledby="heading"><small>QUXO / SIMULATION</small><h2 id="heading"></h2><div id="summary"></div><b id="timer"></b><p data-t="warning"></p><button class="primary" id="confirm"></button><button id="cancel" data-t="cancel"></button></dialog>
+<script src="sim-v2.js"></script></html>
