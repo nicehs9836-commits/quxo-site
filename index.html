@@ -41,7 +41,7 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 #qxCalc h2{font:700 20px/1.3 system-ui;color:#6df8ea;margin:0 0 6px;letter-spacing:0}
 #qxCalc label{display:block;margin:12px 0 5px}
 #qxCalc .entry{display:flex;gap:8px}
-#qxCalc input,#qxCalc select{font:600 16px system-ui;background:#070d20;color:white;border:1px solid #435076;border-radius:10px;padding:10px;min-width:0}
+#qxCalc input{font:600 16px system-ui;background:#070d20;color:white;border:1px solid #435076;border-radius:10px;padding:10px;min-width:0}
 #qxCalc input{flex:1;width:100%}
 #qxCalc output{display:block;font-size:23px;font-weight:700;color:#fff;overflow-wrap:anywhere}
 #qxCalc button{padding:7px 12px;font-size:13px;margin-top:12px}
@@ -53,7 +53,7 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 <h2 id="qxTitle">Simulation · Estimated amount</h2>
 <div>1 QUXO = 0.001 USDT</div>
 <label id="qxLabel" for="qxInput">Test amount</label>
-<div class="entry"><input id="qxInput" inputmode="decimal" maxlength="22" placeholder="0.00" autocomplete="off"><select id="qxAsset" aria-label="SOL / USDT"><option>SOL</option><option>USDT</option></select></div>
+<div class="entry"><input id="qxInput" inputmode="decimal" maxlength="22" placeholder="0.00" autocomplete="off"><strong style="align-self:center;padding:0 10px;color:#6df8ea">USDT</strong></div>
 <div id="qxRate"></div>
 <output id="qxResult" aria-live="polite">— QUXO</output>
 <div id="qxWarn">Simulation only. No payment or token delivery. Do not send funds.</div>
@@ -62,14 +62,13 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
  const strings={
- en:'Simulation · Estimated amount|Test amount|Simulation only. No payment or token delivery. Do not send funds.|Connect Phantom (optional)|SOL rate unavailable · retrying|Check the amount|Checking SOL rate…',
- ko:'시뮬레이션 · 예상 수량|모의 입력 금액|모의 계산 전용입니다. 결제나 토큰 지급은 이루어지지 않습니다. 송금하지 마세요.|Phantom 연결 (선택)|SOL 시세 확인 불가 · 재시도 중|입력 금액을 확인하세요|SOL 시세 조회 중…',
- ja:'シミュレーション · 予想数量|仮の金額|試算専用です。決済・トークン配布はありません。送金しないでください。|Phantom 接続（任意）|SOL レート再取得中|金額を確認してください|SOL レート取得中…',
- 'zh-Hans':'模拟计算 · 预计数量|模拟金额|仅供模拟，不会支付或发放代币。请勿转账。|连接 Phantom（可选）|SOL 报价不可用，正在重试|请检查金额|正在查询 SOL…',
- es:'Simulación · Cantidad estimada|Importe de prueba|Solo simulación. Sin pagos ni entrega de tokens. No envíes fondos.|Conectar Phantom (opcional)|Cotización SOL no disponible · reintentando|Revisa el importe|Consultando SOL…',
- fr:'Simulation · Quantité estimée|Montant fictif|Simulation uniquement. Aucun paiement ni envoi de jetons. Ne transférez pas de fonds.|Connecter Phantom (facultatif)|Cours SOL indisponible · nouvel essai|Vérifiez le montant|Recherche du cours SOL…'}
- const el=k=>document.getElementById('qx'+k),input=el('Input'),asset=el('Asset')
- let price=0n,until=0,loading=true,running=false
+ en:'Simulation · Estimated amount|Test amount|Simulation only. No payment or token delivery. Do not send funds.|Connect Phantom (optional)|Check the amount',
+ ko:'시뮬레이션 · 예상 수량|모의 입력 금액|모의 계산 전용입니다. 결제나 토큰 지급은 이루어지지 않습니다. 송금하지 마세요.|Phantom 연결 (선택)|입력 금액을 확인하세요',
+ ja:'シミュレーション · 予想数量|仮の金額|試算専用です。決済・トークン配布はありません。送金しないでください。|Phantom 接続（任意）|金額を確認してください',
+ 'zh-Hans':'模拟计算 · 预计数量|模拟金额|仅供模拟，不会支付或发放代币。请勿转账。|连接 Phantom（可选）|请检查金额',
+ es:'Simulación · Cantidad estimada|Importe de prueba|Solo simulación. Sin pagos ni entrega de tokens. No envíes fondos.|Conectar Phantom (opcional)|Revisa el importe',
+ fr:'Simulation · Quantité estimée|Montant fictif|Simulation uniquement. Aucun paiement ni envoi de jetons. Ne transférez pas de fonds.|Connecter Phantom (facultatif)|Vérifiez le montant'}
+ const el=k=>document.getElementById('qx'+k),input=el('Input')
  function units(s,n){
   if(!/^\d{1,12}([.,]\d*)?$/.test(s))return 0n
   const [a,b='']=s.split(/[.,]/)
@@ -81,34 +80,16 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  function draw(){
   const t=(strings[document.documentElement.lang]||strings.en).split('|')
-  const sol=asset.value==='SOL',n=sol?9:6,raw=input.value.trim(),amount=units(raw,n)
-  const rate=sol?(Date.now()<until?price:0n):100000000n
-  el('Title').textContent=t[0];el('Label').textContent=t[1];el('Warn').textContent=t[2]
+  const raw=input.value.trim(),amount=units(raw,6)
+  el('Title').textContent=t[0];el('Label').textContent=t[1]+' (USDT)';el('Warn').textContent=t[2]
   el('Wallet').textContent=address?'Phantom · '+address.slice(0,4)+'…'+address.slice(-4):t[3]
-  el('Rate').textContent=sol?(rate?'Binance · 1 SOL ≈ '+fmt(rate,8)+' USDT':t[loading?6:4]):'1 USDT = 1,000 QUXO'
-  let result=amount*rate*10000n/(10n**BigInt(n))
-  el('Result').textContent=raw&&!amount?t[5]:(!rate||!amount?'—':result?fmt(result,9):'< 0.000000001')+' QUXO'
- }
- async function refresh(){
-  if(running||document.hidden||asset.value!=='SOL')return
-  running=true
-  try{
-   let res=await fetch('https://data-api.binance.vision/api/v3/trades?symbol=SOLUSDT&limit=1',{cache:'no-store',signal:AbortSignal.timeout(7000),referrerPolicy:'no-referrer'})
-   if(!res.ok)throw Error()
-   let [trade]=await res.json(),start=Date.now()
-   const clock=await fetch('https://data-api.binance.vision/api/v3/time',{cache:'no-store',signal:AbortSignal.timeout(4500),referrerPolicy:'no-referrer'})
-   if(!clock.ok)throw Error()
-   const {serverTime}=await clock.json(),age=serverTime-trade.time
-   if(!Number.isSafeInteger(serverTime)||!Number.isSafeInteger(trade.time)||age<0||age>=30000)throw Error()
-   price=units(trade.price,8);until=start+30000-age
-  }catch{price=0n}finally{loading=false;running=false;draw()}
+  el('Rate').textContent='1 USDT = 1,000 QUXO'
+  el('Result').textContent=raw&&!amount?t[4]:(amount?fmt(amount,3):'—')+' QUXO'
  }
  el('Wallet').onclick=()=>document.getElementById('wallet').click()
  new MutationObserver(draw).observe(document.getElementById('wallet'),{childList:true,subtree:true,characterData:true})
- input.oninput=draw;asset.onchange=()=>{draw();refresh()}
- document.addEventListener('visibilitychange',()=>{draw();refresh()})
- setInterval(refresh,15000);setInterval(()=>{if(price&&Date.now()>=until){price=0n;draw()}},1000)
- draw();refresh()
+ input.oninput=draw
+ draw()
 })
 </script>
 </div>
