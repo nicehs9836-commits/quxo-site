@@ -28,12 +28,87 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 #quxoX{display:inline-grid;place-items:center;flex:0 0 36px;height:36px;border-radius:50%;border:1px solid #42506a;color:white;background:#10172b;box-sizing:border-box}#quxoX:hover,#quxoX:focus-visible{color:#5dfaf6;border-color:currentColor;background:#123044}@media(max-width:1020px){header{height:auto;flex-wrap:wrap;padding-block:10px;gap:6px}header nav{order:3;width:100%;justify-content:space-between;flex-wrap:wrap;gap:6px}}</style>
 <style>#team-lock{margin:0 6vw;padding:clamp(30px,5vw,72px) 0;overflow-wrap:anywhere;color:#c4cde4;line-height:1.65;border-bottom:1px solid #283653;font-variant-numeric:tabular-nums}#team-lock h2{color:white;font-size:clamp(27px,4vw,52px)}#team-lock strong{font-size:clamp(23px,4vw,48px);color:#61f2ce}#team-lock a,#lockLink{color:#88f2fa}#team-lock details{margin:22px 0;background:#101831;border:1px solid #34416a;border-radius:16px}#team-lock summary{cursor:pointer;padding:18px;color:white;font-weight:600}#team-lock table{width:100%;border-collapse:collapse;white-space:nowrap}#team-lock :is(td,th){padding:11px 16px;text-align:left;border-top:1px solid #2b3655}#team-lock :is(td,th):nth-child(2){text-align:right}.scrollLocks{overflow:auto}#team-lock tbody tr:hover{background:#182644}@media(max-width:600px){#team-lock :is(td,th){padding:10px 4px;font-size:12px}#team-lock summary{font-size:14px}}</style><style>#project-info{margin:0 6vw;padding:36px 0;border-top:1px solid #283653;border-bottom:1px solid #283653}#project-info h2{font-size:clamp(24px,3vw,36px);margin:0 0 26px;color:#eff5ff}#project-info dl{display:grid;grid-template-columns:1fr 1.3fr 1.2fr 1.8fr 1fr;gap:24px;margin:0}#project-info dt{color:#acb9d2;font-size:14px}#project-info dd{margin:8px 0 0;font-weight:600;color:#eff5ff;overflow-wrap:anywhere}#project-info a{color:#80f0ec}@media(max-width:1050px){#project-info dl{grid-template-columns:1fr 1fr}}@media(max-width:560px){#project-info dl{grid-template-columns:1fr;gap:16px}}</style><header><a href="#" class="brand"><img src="logo.png" alt="">QUXO</a><nav><a href="#story" data-i="story">Story</a><a href="#token" data-i="token">Token</a><a href="#lab">Quantum Lab</a><a id="paperLink" href="whitepaper.html#en">Whitepaper</a><a id="quxoX" href="https://x.com/QUXOofficial" target="_blank" rel="noopener noreferrer" aria-label="QUXO on X (opens in a new tab)" title="@QUXOofficial"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.847h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></nav><div class="row"><label class="locale">◎ <select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="es">Español</option><option value="fr">Français</option></select></label><button id="wallet" data-i="wallet">Connect wallet</button></div></header>
 <main><section id="home"><div><small><i></i>SOLANA MAINNET</small><h1>QUX<span>O</span></h1><div class="tag" data-i="tag">Entangled Forever.</div><p data-i="intro">A quantum computer and a coin became best friends. Meet the Solana meme token born from their story.</p><div class="row"><button class="primary copy" data-i="copyMint">Copy mint address</button><a class="btn" id="simLink" href="demo.html">Try simulation →</a></div></div></section>
-<div style="box-sizing:border-box;max-width:1100px;margin:18px auto;padding:clamp(16px,4vw,48px);border-radius:18px;overflow-wrap:anywhere;background:#10182c;color:#ffffff;font:18px/1.55 system-ui;text-align:left"><div style="font-size:1.45em;font-weight:700;margin-bottom:10px">Buy</div><div style="white-space:pre-wrap">How to Purchase
+<div id="qxPanel"><div style="box-sizing:border-box;max-width:1100px;margin:18px auto;padding:clamp(16px,4vw,48px);border-radius:18px;overflow-wrap:anywhere;background:#10182c;color:#ffffff;font:18px/1.55 system-ui;text-align:left"><div style="font-size:1.45em;font-weight:700;margin-bottom:10px">Buy</div><div style="white-space:pre-wrap">How to Purchase
 
 1. Purchasing Wallet Address
    [6vzohDqrioSWGM9Mq2vVovPsFwqoXJuC8DkcXqeACmrL]
 2. Available for purchase with SOL tokens
-3. Payment based on actual SOL price</div></div>
+3. Payment based on actual SOL price</div></div><style>
+#qxPanel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;max-width:1100px;margin:18px auto;background:#10182c;padding:clamp(16px,3vw,38px);border-radius:18px}
+#qxPanel>div:first-child{padding:0!important;margin:0!important;min-width:0}
+#qxCalc{background:linear-gradient(130deg,#0a1225,#151633);border:1px solid #374268;padding:20px;border-radius:16px;min-width:0;font:14px/1.5 system-ui;color:#c1cce3}
+#qxCalc:only-child{grid-column:1/-1}
+#qxCalc h2{font:700 20px/1.3 system-ui;color:#6df8ea;margin:0 0 6px;letter-spacing:0}
+#qxCalc label{display:block;margin:12px 0 5px}
+#qxCalc .entry{display:flex;gap:8px}
+#qxCalc input,#qxCalc select{font:600 16px system-ui;background:#070d20;color:white;border:1px solid #435076;border-radius:10px;padding:10px;min-width:0}
+#qxCalc input{flex:1;width:100%}
+#qxCalc output{display:block;font-size:23px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+#qxCalc button{padding:7px 12px;font-size:13px;margin-top:12px}
+#qxWarn{color:#ffda96;margin-top:6px}
+#qxRate{font-size:13px;margin-top:6px}
+@media(max-width:940px){#qxPanel{grid-template-columns:minmax(0,1fr);gap:18px}}
+</style>
+<div id="qxCalc">
+<h2 id="qxTitle">Simulation · Estimated amount</h2>
+<div>1 QUXO = 0.001 USDT</div>
+<label id="qxLabel" for="qxInput">Test amount</label>
+<div class="entry"><input id="qxInput" inputmode="decimal" maxlength="22" placeholder="0.00" autocomplete="off"><select id="qxAsset" aria-label="SOL / USDT"><option>SOL</option><option>USDT</option></select></div>
+<div id="qxRate"></div>
+<output id="qxResult" aria-live="polite">— QUXO</output>
+<div id="qxWarn">Simulation only. No payment or token delivery. Do not send funds.</div>
+<button type="button" id="qxWallet">Phantom</button>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ const strings={
+ en:'Simulation · Estimated amount|Test amount|Simulation only. No payment or token delivery. Do not send funds.|Connect Phantom (optional)|SOL rate unavailable · retrying|Check the amount|Checking SOL rate…',
+ ko:'시뮬레이션 · 예상 수량|모의 입력 금액|모의 계산 전용입니다. 결제나 토큰 지급은 이루어지지 않습니다. 송금하지 마세요.|Phantom 연결 (선택)|SOL 시세 확인 불가 · 재시도 중|입력 금액을 확인하세요|SOL 시세 조회 중…',
+ ja:'シミュレーション · 予想数量|仮の金額|試算専用です。決済・トークン配布はありません。送金しないでください。|Phantom 接続（任意）|SOL レート再取得中|金額を確認してください|SOL レート取得中…',
+ 'zh-Hans':'模拟计算 · 预计数量|模拟金额|仅供模拟，不会支付或发放代币。请勿转账。|连接 Phantom（可选）|SOL 报价不可用，正在重试|请检查金额|正在查询 SOL…',
+ es:'Simulación · Cantidad estimada|Importe de prueba|Solo simulación. Sin pagos ni entrega de tokens. No envíes fondos.|Conectar Phantom (opcional)|Cotización SOL no disponible · reintentando|Revisa el importe|Consultando SOL…',
+ fr:'Simulation · Quantité estimée|Montant fictif|Simulation uniquement. Aucun paiement ni envoi de jetons. Ne transférez pas de fonds.|Connecter Phantom (facultatif)|Cours SOL indisponible · nouvel essai|Vérifiez le montant|Recherche du cours SOL…'}
+ const el=k=>document.getElementById('qx'+k),input=el('Input'),asset=el('Asset')
+ let price=0n,until=0,loading=true,running=false
+ function units(s,n){
+  if(!/^\d{1,12}([.,]\d*)?$/.test(s))return 0n
+  const [a,b='']=s.split(/[.,]/)
+  return b.length>n?0n:BigInt(a+b.padEnd(n,'0'))
+ }
+ function fmt(x,n){
+  let raw=x.toString().padStart(n+1,'0'),frac=raw.slice(-n).replace(/0+$/,'')
+  return raw.slice(0,-n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(frac?'.'+frac:'')
+ }
+ function draw(){
+  const t=(strings[document.documentElement.lang]||strings.en).split('|')
+  const sol=asset.value==='SOL',n=sol?9:6,raw=input.value.trim(),amount=units(raw,n)
+  const rate=sol?(Date.now()<until?price:0n):100000000n
+  el('Title').textContent=t[0];el('Label').textContent=t[1];el('Warn').textContent=t[2]
+  el('Wallet').textContent=address?'Phantom · '+address.slice(0,4)+'…'+address.slice(-4):t[3]
+  el('Rate').textContent=sol?(rate?'Binance · 1 SOL ≈ '+fmt(rate,8)+' USDT':t[loading?6:4]):'1 USDT = 1,000 QUXO'
+  let result=amount*rate*10000n/(10n**BigInt(n))
+  el('Result').textContent=raw&&!amount?t[5]:(!rate||!amount?'—':result?fmt(result,9):'< 0.000000001')+' QUXO'
+ }
+ async function refresh(){
+  if(running||document.hidden||asset.value!=='SOL')return
+  running=true
+  try{
+   let res=await fetch('https://data-api.binance.vision/api/v3/trades?symbol=SOLUSDT&limit=1',{cache:'no-store',signal:AbortSignal.timeout(7000),referrerPolicy:'no-referrer'})
+   if(!res.ok)throw Error()
+   let [trade]=await res.json(),now=Date.now()
+   if(!Number.isSafeInteger(trade.time)||trade.time>now+3000||now-trade.time>=30000)throw Error()
+   price=units(trade.price,8);until=trade.time+30000
+  }catch{price=0n}finally{loading=false;running=false;draw()}
+ }
+ el('Wallet').onclick=()=>document.getElementById('wallet').click()
+ new MutationObserver(draw).observe(document.getElementById('wallet'),{childList:true,subtree:true,characterData:true})
+ input.oninput=draw;asset.onchange=()=>{draw();refresh()}
+ document.addEventListener('visibilitychange',()=>{draw();refresh()})
+ setInterval(refresh,15000);setInterval(()=>{if(price&&Date.now()>=until){price=0n;draw()}},1000)
+ draw();refresh()
+})
+</script>
+</div>
 <section class="stats"><div><span data-i="supply">Original supply</span><b>1,000,000,000</b></div><div><span data-i="standard">Token standard</span><b>Solana SPL</b></div><div><span data-i="mint">Mint authority</span><b data-i="revoked">Revoked</b></div><div><span data-i="freeze">Freeze authority</span><b data-i="none">None</b></div></section>
 <article id="story"><div><small data-i="first">01 / FIRST CONTACT</small><h2 data-i="quote">“Can I keep it?”</h2></div><p data-i="tale">They built a quantum computer to solve the mysteries of the universe. Then a gold coin spun above its palm and blinked. The computer asked its very first question. The orbit of those two friends lives on in QUXO’s infinity-shaped glasses.</p></article>
 <article id="token"><div><small data-i="chain">02 / ON-CHAIN</small><h2 data-i="record">Token record</h2><p data-i="allocation">One wallet received the entire initial supply. QUXO uses 9 decimals. The issuer retains metadata update authority.</p></div><div><small data-i="address">QUXO / MINT</small><code id="mint">GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT</code><div class="row"><button class="copy" data-i="copy">Copy address</button><a href="https://solscan.io/token/GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT" target="_blank" rel="noopener">Solscan ↗</a><a href="https://explorer.solana.com/tx/5cMtqHxsDrkNJ3chi47JzTNW8kYisnBfSotFfEVENsmqsYSsB3EtXCYUusc1fRodrfpfTnAyZ19uRdSJWe8xozFN" target="_blank" rel="noopener" data-i="tx">Mint transaction ↗</a><a id="lockLink" href="#team-lock"><span data-lock="0">Verify team lock</span> ↓</a></div></div></article>
