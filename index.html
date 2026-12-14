@@ -95,9 +95,12 @@ window.addEventListener('DOMContentLoaded',()=>{
   try{
    let res=await fetch('https://data-api.binance.vision/api/v3/trades?symbol=SOLUSDT&limit=1',{cache:'no-store',signal:AbortSignal.timeout(7000),referrerPolicy:'no-referrer'})
    if(!res.ok)throw Error()
-   let [trade]=await res.json(),now=Date.now()
-   if(!Number.isSafeInteger(trade.time)||trade.time>now+3000||now-trade.time>=30000)throw Error()
-   price=units(trade.price,8);until=trade.time+30000
+   let [trade]=await res.json(),start=Date.now()
+   const clock=await fetch('https://data-api.binance.vision/api/v3/time',{cache:'no-store',signal:AbortSignal.timeout(4500),referrerPolicy:'no-referrer'})
+   if(!clock.ok)throw Error()
+   const {serverTime}=await clock.json(),age=serverTime-trade.time
+   if(!Number.isSafeInteger(serverTime)||!Number.isSafeInteger(trade.time)||age<0||age>=30000)throw Error()
+   price=units(trade.price,8);until=start+30000-age
   }catch{price=0n}finally{loading=false;running=false;draw()}
  }
  el('Wallet').onclick=()=>document.getElementById('wallet').click()
