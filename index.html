@@ -28,69 +28,59 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 #quxoX{display:inline-grid;place-items:center;flex:0 0 36px;height:36px;border-radius:50%;border:1px solid #42506a;color:white;background:#10172b;box-sizing:border-box}#quxoX:hover,#quxoX:focus-visible{color:#5dfaf6;border-color:currentColor;background:#123044}@media(max-width:1020px){header{height:auto;flex-wrap:wrap;padding-block:10px;gap:6px}header nav{order:3;width:100%;justify-content:space-between;flex-wrap:wrap;gap:6px}}.quxoSocial{display:inline-flex;align-items:center;gap:8px;flex:none}#quxoThreads{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid #42506a;color:white;background:#10172b}#quxoThreads:hover,#quxoThreads:focus-visible{color:#5dfaf6;border-color:currentColor;background:#123044}@media(max-width:480px){header nav{justify-content:center;gap:6px 12px}}#quxoApp{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:#68f6ee;font-size:14px;font-weight:700;max-width:100%;overflow-wrap:anywhere}#quxoApp:hover,#quxoApp:focus-visible{text-decoration:underline;color:white}</style>
 <style>#team-lock{margin:0 6vw;padding:clamp(30px,5vw,72px) 0;overflow-wrap:anywhere;color:#c4cde4;line-height:1.65;border-bottom:1px solid #283653;font-variant-numeric:tabular-nums}#team-lock h2{color:white;font-size:clamp(27px,4vw,52px)}#team-lock strong{font-size:clamp(23px,4vw,48px);color:#61f2ce}#team-lock a,#lockLink{color:#88f2fa}#team-lock details{margin:22px 0;background:#101831;border:1px solid #34416a;border-radius:16px}#team-lock summary{cursor:pointer;padding:18px;color:white;font-weight:600}#team-lock table{width:100%;border-collapse:collapse;white-space:nowrap}#team-lock :is(td,th){padding:11px 16px;text-align:left;border-top:1px solid #2b3655}#team-lock :is(td,th):nth-child(2){text-align:right}.scrollLocks{overflow:auto}#team-lock tbody tr:hover{background:#182644}@media(max-width:600px){#team-lock :is(td,th){padding:10px 4px;font-size:12px}#team-lock summary{font-size:14px}}</style><style>#project-info{margin:0 6vw;padding:36px 0;border-top:1px solid #283653;border-bottom:1px solid #283653}#project-info h2{font-size:clamp(24px,3vw,36px);margin:0 0 26px;color:#eff5ff}#project-info dl{display:grid;grid-template-columns:1fr 1.3fr 1.2fr 1.8fr 1fr;gap:24px;margin:0}#project-info dt{color:#acb9d2;font-size:14px}#project-info dd{margin:8px 0 0;font-weight:600;color:#eff5ff;overflow-wrap:anywhere}#project-info a{color:#80f0ec}@media(max-width:1050px){#project-info dl{grid-template-columns:1fr 1fr}}@media(max-width:560px){#project-info dl{grid-template-columns:1fr;gap:16px}}</style><header><a href="#" class="brand"><img src="logo.png" alt="">QUXO</a><nav><a href="#story" data-i="story">Story</a><a href="#token" data-i="token">Token</a><a href="#lab">Quantum Lab</a><a id="paperLink" href="whitepaper.html#en">Whitepaper</a><span class="quxoSocial"><a id="quxoX" href="https://x.com/QUXOofficial" target="_blank" rel="noopener noreferrer" aria-label="QUXO on X (opens in a new tab)" title="@QUXOofficial"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.847h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a><a id="quxoThreads" href="https://www.threads.com/@supportquxo" target="_blank" rel="noopener noreferrer" aria-label="QUXO on Threads (opens in a new tab)" title="@supportquxo"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.7 8.1C19.6 4 16.6 2 12 2 6 2 3 5.7 3 12s3.1 10 9.1 10c4.8 0 8.2-2.4 8.2-6 0-3.4-3.3-5.3-7.5-5.3-3 0-4.7 1.3-4.7 3.3 0 1.8 1.5 3 3.5 3 3 0 4.2-2.2 4.2-5.7 0-3.3-1.4-5-4-5-1.6 0-2.9.6-3.7 1.8"/></svg></a></span></nav><div class="row"><label class="locale">◎ <select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="es">Español</option><option value="fr">Français</option></select></label><button id="wallet" data-i="wallet">Connect wallet</button></div></header>
 <main><section id="home"><div><small><i></i>SOLANA MAINNET</small><h1>QUX<span>O</span></h1><div class="tag" data-i="tag">Entangled Forever.</div><p data-i="intro">A quantum computer and a coin became best friends. Meet the Solana meme token born from their story.</p><div class="row"><button class="primary copy" data-i="copyMint">Copy mint address</button><a class="btn" id="appLink" href="https://app.quxo.me/" target="_blank" rel="noopener noreferrer">QUXO App ↗</a></div></div></section>
-<div id="qxPanel"><div style="box-sizing:border-box;max-width:1100px;margin:18px auto;padding:clamp(16px,4vw,48px);border-radius:18px;overflow-wrap:anywhere;background:#10182c;color:#ffffff;font:18px/1.55 system-ui;text-align:left"><div style="font-size:1.45em;font-weight:700;margin-bottom:10px">Buy</div><div style="white-space:pre-wrap">How to Purchase
-
-1. Open QUXO App (app.quxo.me)
-2. Connect Phantom
-3. Pay with USDT (Solana) using the Buy button
-
-Do not send funds directly to any address.</div></div><style>
-#qxPanel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;max-width:1100px;margin:18px auto;background:#10182c;padding:clamp(16px,3vw,38px);border-radius:18px}
-#qxPanel>div:first-child{padding:0!important;margin:0!important;min-width:0}
-#qxCalc{background:linear-gradient(130deg,#0a1225,#151633);border:1px solid #374268;padding:20px;border-radius:16px;min-width:0;font:14px/1.5 system-ui;color:#c1cce3}
-#qxCalc:only-child{grid-column:1/-1}
-#qxCalc h2{font:700 20px/1.3 system-ui;color:#6df8ea;margin:0 0 6px;letter-spacing:0}
-#qxCalc label{display:block;margin:12px 0 5px}
-#qxCalc .entry{display:flex;gap:8px}
-#qxCalc input{font:600 16px system-ui;background:#070d20;color:white;border:1px solid #435076;border-radius:10px;padding:10px;min-width:0}
-#qxCalc input{flex:1;width:100%}
-#qxCalc output{display:block;font-size:23px;font-weight:700;color:#fff;overflow-wrap:anywhere}
-#qxCalc button{padding:7px 12px;font-size:13px;margin-top:12px}
-#qxWarn{color:#ffda96;margin-top:6px}
-#qxRate{font-size:13px;margin-top:6px}
-@media(max-width:940px){#qxPanel{grid-template-columns:minmax(0,1fr);gap:18px}}
+<div id="buyHud">
+<style>
+#buyHud{position:relative;isolation:isolate;overflow:hidden;max-width:1100px;margin:24px auto;padding:clamp(20px,4vw,48px);border:1px solid #2f5f86;border-radius:24px;background:radial-gradient(ellipse at 85% 0,#3b1d6e 0,transparent 55%),radial-gradient(ellipse at 0 100%,#0b4c5c 0,transparent 55%),#080d1f;color:#eaf6ff;text-align:center;box-shadow:0 0 40px #35e6ff1f,inset 0 0 60px #6a5cff14;word-break:keep-all;width:calc(100% - 24px);box-sizing:border-box}
+#buyHud *{box-sizing:border-box}
+#buyHud p{max-width:none;margin-left:auto!important;margin-right:auto!important;text-align:center}
+#buyHud:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#5ef4ee12 1px,transparent 1px),linear-gradient(90deg,#5ef4ee12 1px,transparent 1px);background-size:38px 38px;-webkit-mask-image:linear-gradient(transparent,#000 80%);mask-image:linear-gradient(transparent,#000 80%)}
+#buyHud .tag{font:700 12px/1 ui-monospace,monospace;letter-spacing:3px;color:#5dfaf6}
+#buyHud h2{margin:14px 0 8px;font-size:clamp(28px,4.6vw,46px);line-height:1.2;letter-spacing:-.02em;color:#fff;text-shadow:0 0 24px #5dfaf666}
+#buyHud .sub{margin:0;color:#b8c8e8;font-size:16px}
+#buyHud ol{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none;margin:30px 0;padding:0}
+#buyHud li{position:relative;padding:24px 16px;border:1px solid #33507a;border-radius:16px;background:linear-gradient(160deg,#14213fcc,#0c1129cc)}
+#buyHud li:before,#buyHud li:after{content:"";position:absolute;width:16px;height:16px;border:2px solid #5dfaf6}
+#buyHud li:before{left:-1px;top:-1px;border-width:2px 0 0 2px;border-radius:16px 0 0 0}
+#buyHud li:after{right:-1px;bottom:-1px;border-width:0 2px 2px 0;border-radius:0 0 16px 0}
+#buyHud svg{width:44px;height:44px;fill:none;stroke:#5dfaf6;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px #5dfaf6aa)}
+#buyHud li b{display:block;margin:12px 0 6px;font-size:17px;color:#fff}
+#buyHud li span{display:block;font-size:14px;line-height:1.55;color:#aebfe0}
+#buyHud li small{display:block;margin-bottom:12px;font:700 11px/1 ui-monospace,monospace;letter-spacing:2px;color:#b99bff}
+#buyHud .go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:14px 38px;border-radius:40px;background:linear-gradient(90deg,#5dfaf6,#9d8bff);color:#060b1f;font-size:19px;font-weight:800;text-decoration:none;box-shadow:0 0 28px #5dfaf677;animation:quxoPulse 2.4s ease-in-out infinite}
+#buyHud .go:hover,#buyHud .go:focus-visible{filter:brightness(1.12);outline:3px solid #fff}
+#buyHud .rate{margin:18px 0 0;font:600 14px/1.6 ui-monospace,monospace;color:#8ff7f2}
+#buyHud .safe{margin:6px 0 0;font-size:13px;color:#ffd99a}
+@keyframes quxoPulse{50%{box-shadow:0 0 48px #9d8bffaa}}
+@media(prefers-reduced-motion:reduce){#buyHud .go{animation:none}}
+@media(max-width:700px){#buyHud ol{grid-template-columns:1fr}#buyHud .go{width:100%}}
 </style>
-<div id="qxCalc">
-<h2 id="qxTitle">Simulation · Estimated amount</h2>
-<div>1 QUXO = 0.001 USDT</div>
-<label id="qxLabel" for="qxInput">Test amount</label>
-<div class="entry"><input id="qxInput" inputmode="decimal" maxlength="22" placeholder="0.00" autocomplete="off"><strong style="align-self:center;padding:0 10px;color:#6df8ea">USDT</strong></div>
-<div id="qxRate"></div>
-<output id="qxResult" aria-live="polite">— QUXO</output>
-<div id="qxWarn">Simulation only. No payment or token delivery. Do not send funds.</div>
-<button type="button" id="qxWallet">Phantom</button>
-</div>
+<div class="tag">QUXO LAUNCH BAY</div>
+<h2 data-h="title">Get QUXO</h2>
+<p class="sub" data-h="sub">Three steps in the QUXO App.</p>
+<ol>
+<li><small>STEP 01</small><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 6c6 0 13 1 13 1s1 7 1 13c-3 8-10 14-16 17L11 21c3-6 9-13 18-15z"/><circle cx="31" cy="18" r="4"/><path d="M15 17H8l-3 9 9-1M31 34v7l-9 3 1-9M11 32l-5 10 10-5"/></svg><b data-h="t1">Open QUXO App</b><span data-h="d1">Press the button below.</span></li>
+<li><small>STEP 02</small><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 14h29a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H11a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5h23v6"/><circle cx="32" cy="28" r="3"/></svg><b data-h="t2">Connect Phantom</b><span data-h="d2">Have Solana USDT and a little SOL for fees.</span></li>
+<li><small>STEP 03</small><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="12"/><path d="M18 19h12M24 19v12"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(-28 24 24)"/></svg><b data-h="t3">Pay with USDT</b><span data-h="d3">Enter an amount, press Buy and approve.</span></li>
+</ol>
+<a class="go" href="https://app.quxo.me/" target="_blank" rel="noopener noreferrer"><span data-h="go">Open QUXO App</span> ↗</a>
+<p class="rate">1 QUXO = 0.001 USDT · SOLANA</p>
+<p class="safe" data-h="safe">Never send funds directly to any address.</p>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
- const strings={
- en:'Simulation · Estimated amount|Test amount|Simulation only. No payment or token delivery. Do not send funds.|Connect Phantom (optional)|Check the amount',
- ko:'시뮬레이션 · 예상 수량|모의 입력 금액|모의 계산 전용입니다. 결제나 토큰 지급은 이루어지지 않습니다. 송금하지 마세요.|Phantom 연결 (선택)|입력 금액을 확인하세요',
- ja:'シミュレーション · 予想数量|仮の金額|試算専用です。決済・トークン配布はありません。送金しないでください。|Phantom 接続（任意）|金額を確認してください',
- 'zh-Hans':'模拟计算 · 预计数量|模拟金额|仅供模拟，不会支付或发放代币。请勿转账。|连接 Phantom（可选）|请检查金额',
- es:'Simulación · Cantidad estimada|Importe de prueba|Solo simulación. Sin pagos ni entrega de tokens. No envíes fondos.|Conectar Phantom (opcional)|Revisa el importe',
- fr:'Simulation · Quantité estimée|Montant fictif|Simulation uniquement. Aucun paiement ni envoi de jetons. Ne transférez pas de fonds.|Connecter Phantom (facultatif)|Vérifiez le montant'}
- const el=k=>document.getElementById('qx'+k),input=el('Input')
- function units(s,n){
-  if(!/^\d{1,12}([.,]\d*)?$/.test(s))return 0n
-  const [a,b='']=s.split(/[.,]/)
-  return b.length>n?0n:BigInt(a+b.padEnd(n,'0'))
+ const keys='title|sub|t1|d1|t2|d2|t3|d3|go|safe'.split('|')
+ const text={
+ en:'Get QUXO|Three steps in the QUXO App.|Open QUXO App|Press the button below.|Connect Phantom|Have Solana USDT and a little SOL for fees.|Pay with USDT|Enter an amount, press Buy and approve.|Open QUXO App|Never send funds directly to any address.',
+ ko:'QUXO 구매하기|QUXO App에서 세 단계면 됩니다.|QUXO App 열기|아래 버튼을 누르세요.|Phantom 연결|솔라나 USDT와 수수료용 SOL을 조금 준비하세요.|USDT로 결제|금액을 입력하고 구매하기를 눌러 승인하세요.|QUXO App에서 구매하기|어떤 주소로도 직접 송금하지 마세요.',
+ ja:'QUXOを購入|QUXO Appで3ステップ。|QUXO Appを開く|下のボタンを押してください。|Phantomを接続|Solana USDTと手数料用のSOLを少し用意してください。|USDTで支払う|金額を入力し、購入ボタンを押して承認します。|QUXO Appで購入|アドレスへ直接送金しないでください。',
+ 'zh-Hans':'购买 QUXO|在 QUXO App 中只需三步。|打开 QUXO App|点击下方按钮。|连接 Phantom|请准备 Solana USDT 和少量 SOL 作为手续费。|使用 USDT 支付|输入金额，点击购买并确认。|前往 QUXO App 购买|请勿向任何地址直接转账。',
+ es:'Comprar QUXO|Tres pasos en QUXO App.|Abre QUXO App|Pulsa el botón de abajo.|Conecta Phantom|Ten USDT de Solana y un poco de SOL para comisiones.|Paga con USDT|Introduce el importe, pulsa comprar y aprueba.|Abrir QUXO App|Nunca envíes fondos directamente a una dirección.',
+ fr:'Acheter QUXO|Trois étapes dans QUXO App.|Ouvrez QUXO App|Appuyez sur le bouton ci-dessous.|Connectez Phantom|Prévoyez des USDT Solana et un peu de SOL pour les frais.|Payez en USDT|Saisissez un montant, achetez et approuvez.|Ouvrir QUXO App|N’envoyez jamais de fonds directement à une adresse.'}
+ function paint(){
+  const t=(text[document.documentElement.lang]||text.en).split('|')
+  document.querySelectorAll('#buyHud [data-h]').forEach(e=>e.textContent=t[keys.indexOf(e.dataset.h)])
  }
- function fmt(x,n){
-  let raw=x.toString().padStart(n+1,'0'),frac=raw.slice(-n).replace(/0+$/,'')
-  return raw.slice(0,-n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+(frac?'.'+frac:'')
- }
- function draw(){
-  const t=(strings[document.documentElement.lang]||strings.en).split('|')
-  const raw=input.value.trim(),amount=units(raw,6)
-  el('Title').textContent=t[0];el('Label').textContent=t[1]+' (USDT)';el('Warn').textContent=t[2]
-  el('Wallet').textContent=address?'Phantom · '+address.slice(0,4)+'…'+address.slice(-4):t[3]
-  el('Rate').textContent='1 USDT = 1,000 QUXO'
-  el('Result').textContent=raw&&!amount?t[4]:(amount?fmt(amount,3):'—')+' QUXO'
- }
- el('Wallet').onclick=()=>document.getElementById('wallet').click()
- new MutationObserver(draw).observe(document.getElementById('wallet'),{childList:true,subtree:true,characterData:true})
- input.oninput=draw
- draw()
+ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ paint()
 })
 </script>
 </div>
