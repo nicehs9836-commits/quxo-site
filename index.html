@@ -59,7 +59,7 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 <p class="sub" data-h="sub">Three steps in the QUXO App.</p>
 <ol>
 <li><small>STEP 01</small><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 6c6 0 13 1 13 1s1 7 1 13c-3 8-10 14-16 17L11 21c3-6 9-13 18-15z"/><circle cx="31" cy="18" r="4"/><path d="M15 17H8l-3 9 9-1M31 34v7l-9 3 1-9M11 32l-5 10 10-5"/></svg><b data-h="t1">Open QUXO App</b><span data-h="d1">Press the button below.</span></li>
-<li><small>STEP 02</small><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 14h29a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H11a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5h23v6"/><circle cx="32" cy="28" r="3"/></svg><b data-h="t2">Connect Phantom</b><span data-h="d2">Have Solana USDT and a little SOL for fees.</span></li>
+<li><small>STEP 02</small><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 14h29a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H11a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5h23v6"/><circle cx="32" cy="28" r="3"/></svg><b data-h="t2">Connect wallet</b><span data-h="d2">Phantom or Solflare, with Solana USDT and a little SOL for fees.</span></li>
 <li><small>STEP 03</small><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="12"/><path d="M18 19h12M24 19v12"/><ellipse cx="24" cy="24" rx="21" ry="8" transform="rotate(-28 24 24)"/></svg><b data-h="t3">Pay with USDT</b><span data-h="d3">Enter an amount, press Buy and approve.</span></li>
 </ol>
 <a class="go" href="https://app.quxo.me/" target="_blank" rel="noopener noreferrer"><span data-h="go">Open QUXO App</span> ↗</a>
@@ -69,12 +69,12 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 window.addEventListener('DOMContentLoaded',()=>{
  const keys='title|sub|t1|d1|t2|d2|t3|d3|go|safe'.split('|')
  const text={
- en:'Get QUXO|Three steps in the QUXO App.|Open QUXO App|Press the button below.|Connect Phantom|Have Solana USDT and a little SOL for fees.|Pay with USDT|Enter an amount, press Buy and approve.|Open QUXO App|Never send funds directly to any address.',
- ko:'QUXO 구매하기|QUXO App에서 세 단계면 됩니다.|QUXO App 열기|아래 버튼을 누르세요.|Phantom 연결|솔라나 USDT와 수수료용 SOL을 조금 준비하세요.|USDT로 결제|금액을 입력하고 구매하기를 눌러 승인하세요.|QUXO App에서 구매하기|어떤 주소로도 직접 송금하지 마세요.',
- ja:'QUXOを購入|QUXO Appで3ステップ。|QUXO Appを開く|下のボタンを押してください。|Phantomを接続|Solana USDTと手数料用のSOLを少し用意してください。|USDTで支払う|金額を入力し、購入ボタンを押して承認します。|QUXO Appで購入|アドレスへ直接送金しないでください。',
- 'zh-Hans':'购买 QUXO|在 QUXO App 中只需三步。|打开 QUXO App|点击下方按钮。|连接 Phantom|请准备 Solana USDT 和少量 SOL 作为手续费。|使用 USDT 支付|输入金额，点击购买并确认。|前往 QUXO App 购买|请勿向任何地址直接转账。',
- es:'Comprar QUXO|Tres pasos en QUXO App.|Abre QUXO App|Pulsa el botón de abajo.|Conecta Phantom|Ten USDT de Solana y un poco de SOL para comisiones.|Paga con USDT|Introduce el importe, pulsa comprar y aprueba.|Abrir QUXO App|Nunca envíes fondos directamente a una dirección.',
- fr:'Acheter QUXO|Trois étapes dans QUXO App.|Ouvrez QUXO App|Appuyez sur le bouton ci-dessous.|Connectez Phantom|Prévoyez des USDT Solana et un peu de SOL pour les frais.|Payez en USDT|Saisissez un montant, achetez et approuvez.|Ouvrir QUXO App|N’envoyez jamais de fonds directement à une adresse.'}
+ en:'Get QUXO|Three steps in the QUXO App.|Open QUXO App|Press the button below.|Connect wallet|Phantom or Solflare, with Solana USDT and a little SOL for fees.|Pay with USDT|Enter an amount, press Buy and approve.|Open QUXO App|Never send funds directly to any address.',
+ ko:'QUXO 구매하기|QUXO App에서 세 단계면 됩니다.|QUXO App 열기|아래 버튼을 누르세요.|지갑 연결|Phantom 또는 Solflare에 솔라나 USDT와 수수료용 SOL을 조금 준비하세요.|USDT로 결제|금액을 입력하고 구매하기를 눌러 승인하세요.|QUXO App에서 구매하기|어떤 주소로도 직접 송금하지 마세요.',
+ ja:'QUXOを購入|QUXO Appで3ステップ。|QUXO Appを開く|下のボタンを押してください。|ウォレットを接続|PhantomかSolflareにSolana USDTと手数料用のSOLを少し用意してください。|USDTで支払う|金額を入力し、購入ボタンを押して承認します。|QUXO Appで購入|アドレスへ直接送金しないでください。',
+ 'zh-Hans':'购买 QUXO|在 QUXO App 中只需三步。|打开 QUXO App|点击下方按钮。|连接钱包|请在 Phantom 或 Solflare 中准备 Solana USDT 和少量 SOL 作为手续费。|使用 USDT 支付|输入金额，点击购买并确认。|前往 QUXO App 购买|请勿向任何地址直接转账。',
+ es:'Comprar QUXO|Tres pasos en QUXO App.|Abre QUXO App|Pulsa el botón de abajo.|Conecta tu wallet|En Phantom o Solflare, ten USDT de Solana y un poco de SOL para comisiones.|Paga con USDT|Introduce el importe, pulsa comprar y aprueba.|Abrir QUXO App|Nunca envíes fondos directamente a una dirección.',
+ fr:'Acheter QUXO|Trois étapes dans QUXO App.|Ouvrez QUXO App|Appuyez sur le bouton ci-dessous.|Connectez un portefeuille|Sur Phantom ou Solflare, prévoyez des USDT Solana et un peu de SOL pour les frais.|Payez en USDT|Saisissez un montant, achetez et approuvez.|Ouvrir QUXO App|N’envoyez jamais de fonds directement à une adresse.'}
  function paint(){
   const t=(text[document.documentElement.lang]||text.en).split('|')
   document.querySelectorAll('#buyHud [data-h]').forEach(e=>e.textContent=t[keys.indexOf(e.dataset.h)])
@@ -84,6 +84,49 @@ window.addEventListener('DOMContentLoaded',()=>{
 })
 </script>
 </div>
+<section id="orbit" aria-labelledby="orbitTitle">
+<style>
+#orbit{max-width:1100px;width:calc(100% - 24px);margin:24px auto;padding:clamp(22px,4vw,38px) 0;box-sizing:border-box;overflow:hidden;border:1px solid #2f5f86;border-radius:24px;background:radial-gradient(ellipse at 15% 0,#3b1d6e 0,transparent 55%),#080d1f;color:#eaf6ff;text-align:center;word-break:keep-all}
+#orbit *{box-sizing:border-box}
+#orbit h2{margin:0 16px 22px;font-size:clamp(24px,3.6vw,36px);color:#fff;text-shadow:0 0 22px #5dfaf666}
+#orbit .view{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#orbit .track{display:flex;width:max-content;animation:orbitRun 32s linear infinite}
+#orbit:hover .track{animation-play-state:paused}
+#orbit ul{display:flex;list-style:none;margin:0;padding:0}
+#orbit li{width:250px;margin-right:16px;padding:22px 16px;border:1px solid #33507a;border-radius:18px;background:linear-gradient(160deg,#14213f,#0c1129)}
+#orbit i{display:block;font-style:normal;font-size:36px;line-height:1.2;filter:drop-shadow(0 0 10px #5dfaf688)}
+#orbit small{display:block;margin:10px 0 6px;font:700 11px/1.4 ui-monospace,monospace;letter-spacing:2px;color:#b99bff}
+#orbit b{display:block;font-size:16px;line-height:1.45;color:#fff}
+#orbit span{display:block;margin-top:8px;font-size:13px;color:#8ff7f2}
+#orbit .note{max-width:none;margin:20px 16px 0;font-size:13px;color:#ffd99a}
+@keyframes orbitRun{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#orbit .track{animation:none}#orbit .view{overflow-x:auto}#orbit ul+ul{display:none}}
+</style>
+<h2 id="orbitTitle" data-o="title">QUXO Roadmap</h2>
+<div class="view"><div class="track"><ul></ul><ul aria-hidden="true"></ul></div></div>
+<p class="note" data-o="note">Plans and targets may change. No exchange listing is confirmed.</p>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ const icons=['🚀','📊','🏦','🔒','🧪'],tags=['STEP 1','STEP 2','STEP 3','TEAM LOCK','QUANTUM LAB']
+ const text={
+ en:'QUXO Roadmap|Plans and targets may change. No exchange listing is confirmed.|Open a DEX liquidity pool|Planned|Apply to price tracking sites|Planned|Apply for centralized exchange listing|Target, not confirmed|5% team allocation locked|Jupiter Lock, public record|Try the Quantum Lab|On this site',
+ ko:'QUXO 로드맵|계획과 목표는 바뀔 수 있으며, 확정된 거래소 상장은 없습니다.|DEX 유동성 풀 개설|예정|가격 정보 사이트 등록 신청|예정|중앙화 거래소 상장 신청|목표, 확정 아님|팀 물량 5% 잠금|Jupiter Lock 공개 기록|Quantum Lab 체험|사이트 체험 기능',
+ ja:'QUXO ロードマップ|計画と目標は変更される場合があります。確定した取引所上場はありません。|DEX流動性プールの開設|予定|価格情報サイトへの登録申請|予定|中央集権型取引所への上場申請|目標（未確定）|チーム割当5%をロック|Jupiter Lockの公開記録|Quantum Labを体験|サイト内の体験機能',
+ 'zh-Hans':'QUXO 路线图|计划和目标可能变更，目前没有任何已确认的交易所上市。|开设 DEX 流动性池|计划中|申请收录至行情网站|计划中|申请中心化交易所上市|目标，尚未确认|团队份额 5% 已锁定|Jupiter Lock 公开记录|体验 Quantum Lab|网站体验功能',
+ es:'Hoja de ruta de QUXO|Los planes pueden cambiar. No hay ningún listado confirmado.|Abrir un fondo de liquidez en DEX|Previsto|Solicitar alta en sitios de precios|Previsto|Solicitar listado en exchanges centralizados|Objetivo, sin confirmar|5% del equipo bloqueado|Jupiter Lock, registro público|Probar Quantum Lab|En este sitio',
+ fr:'Feuille de route QUXO|Les plans peuvent changer. Aucune cotation n’est confirmée.|Ouvrir une liquidité sur un DEX|Prévu|Demander le référencement sur les sites de cours|Prévu|Demander une cotation centralisée|Objectif, non confirmé|5 % de l’équipe verrouillés|Jupiter Lock, registre public|Essayer le Quantum Lab|Sur ce site'}
+ function paint(){
+  const t=(text[document.documentElement.lang]||text.en).split('|')
+  const html=icons.map((v,i)=>`<li><i aria-hidden="true">${v}</i><small>${tags[i]}</small><b>${t[2+i*2]}</b><span>${t[3+i*2]}</span></li>`).join('')
+  document.querySelectorAll('#orbit ul').forEach(u=>u.innerHTML=html)
+  document.querySelector('#orbit [data-o=title]').textContent=t[0]
+  document.querySelector('#orbit [data-o=note]').textContent=t[1]
+ }
+ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ paint()
+})
+</script>
+</section>
 <section class="stats"><div><span data-i="supply">Original supply</span><b>1,000,000,000</b></div><div><span data-i="standard">Token standard</span><b>Solana SPL</b></div><div><span data-i="mint">Mint authority</span><b data-i="revoked">Revoked</b></div><div><span data-i="freeze">Freeze authority</span><b data-i="none">None</b></div></section>
 <article id="story"><div><small data-i="first">01 / FIRST CONTACT</small><h2 data-i="quote">“Can I keep it?”</h2></div><p data-i="tale">They built a quantum computer to solve the mysteries of the universe. Then a gold coin spun above its palm and blinked. The computer asked its very first question. The orbit of those two friends lives on in QUXO’s infinity-shaped glasses.</p></article>
 <article id="token"><div><small data-i="chain">02 / ON-CHAIN</small><h2 data-i="record">Token record</h2><p data-i="allocation">One wallet received the entire initial supply. QUXO uses 9 decimals. The issuer retains metadata update authority.</p></div><div><small data-i="address">QUXO / MINT</small><code id="mint">GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT</code><div class="row"><button class="copy" data-i="copy">Copy address</button><a href="https://solscan.io/token/GNDQ2pVynsc3eB1NJsXqmEJ7JX2ctvucepjUNEWmVVeT" target="_blank" rel="noopener">Solscan ↗</a><a href="https://explorer.solana.com/tx/5cMtqHxsDrkNJ3chi47JzTNW8kYisnBfSotFfEVENsmqsYSsB3EtXCYUusc1fRodrfpfTnAyZ19uRdSJWe8xozFN" target="_blank" rel="noopener" data-i="tx">Mint transaction ↗</a><a id="lockLink" href="#team-lock"><span data-lock="0">Verify team lock</span> ↓</a></div></div></article>
