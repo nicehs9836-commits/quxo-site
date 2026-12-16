@@ -120,7 +120,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 #arcade .how{margin-top:6px;font-size:14px;color:#aebfe0}
 #arcade .note{margin-top:10px;font-size:13px;color:#ffd99a}
 #arcade .wal{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 0}
-#arcade .wal button{min-height:40px;padding:8px 18px;border:1px solid #5dfaf6;border-radius:30px;background:#0c1129;color:#8ff7f2;font:700 14px system-ui;cursor:pointer}
+#arcade .wal button{min-height:44px;padding:8px 18px;border:1px solid #5dfaf6;border-radius:30px;background:#0c1129;color:#8ff7f2;font:700 14px system-ui;cursor:pointer}
 #arcade [hidden]{display:none!important}
 #arcade .wal span{font:700 14px ui-monospace,monospace;color:#fff}
 #arcade .board{max-width:640px;margin:18px auto 0;padding:16px 18px;border:1px solid #33507a;border-radius:16px;background:#0c1129;text-align:left}
@@ -308,7 +308,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')left.l=0;if(e.code==='ArrowRight'||e.code==='KeyD')left.r=0})
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run'){mode='idle';cancelAnimationFrame(raf);draw(0)}})
  document.querySelectorAll('#arcade .tabs button').forEach(b=>b.onclick=()=>{
-  g=+b.dataset.g;document.querySelectorAll('#arcade .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));cancelAnimationFrame(raf);setMsg('');show();loadBoard()
+  g=+b.dataset.g;document.querySelectorAll('#arcade .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));cv.style.touchAction=g?'pan-y':'none';cancelAnimationFrame(raf);setMsg('');show();loadBoard()
  })
  function paint(){
   T=(text[document.documentElement.lang]||text.en).split('|')
