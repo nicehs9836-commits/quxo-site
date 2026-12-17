@@ -118,10 +118,10 @@ window.addEventListener('DOMContentLoaded',()=>{
 @media(max-width:760px){#arcade{grid-template-columns:1fr}#arcade .art{min-height:0;aspect-ratio:2/1}#arcade .play{width:100%}}
 </style>
 <a class="art" href="game.html" tabindex="-1" aria-hidden="true"><img src="runner.webp" width="1200" height="600" loading="lazy" alt=""></a>
-<div class="txt"><h2 id="arcTitle">QUXO Arcade</h2><h3 data-a="1">Entangled Runner</h3><p data-a="2">Push the robot and the coin moves the opposite way. Keep both safe with one finger.</p><a class="play" href="game.html" data-a="3">Play now</a><p class="note" data-a="4">Free to play. Optional items are bought with QUXO, and every QUXO paid is burned automatically.</p></div>
+<div class="txt"><h2 id="arcTitle">QUXO Arcade</h2><h3 data-a="1">Entangled Runner</h3><p data-a="2">Push the robot and the coin moves the opposite way. Keep both safe with one finger.</p><a class="play" href="game.html" data-a="3">Play now</a><p class="note" data-a="4">Free to play. Optional items can be bought with QUXO.</p></div>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
- const text={"en": ["QUXO Arcade", "Entangled Runner", "Push the robot and the coin moves the opposite way. Keep both safe with one finger.", "Play now", "Free to play. Optional items are bought with QUXO, and every QUXO paid is burned automatically."], "ko": ["QUXO 아케이드", "얽힘 러너", "로봇을 밀면 코인은 반대로 움직여요. 손가락 하나로 둘 다 지켜 주세요.", "게임 시작", "기본 게임은 무료입니다. 원하면 QUXO로 아이템을 살 수 있고, 결제한 QUXO는 전부 자동으로 소각됩니다."], "ja": ["QUXO アーケード", "エンタングル・ランナー", "ロボットを動かすと、コインは反対に動きます。指一本で両方を守りましょう。", "ゲームを始める", "無料で遊べます。アイテムはQUXOで購入でき、支払ったQUXOはすべて自動的にバーンされます。"], "zh-Hans": ["QUXO 街机", "纠缠跑者", "推动机器人，金币会向相反方向移动。用一根手指保护它们俩。", "开始游戏", "游戏免费。可选道具使用 QUXO 购买，支付的 QUXO 会全部自动销毁。"], "es": ["QUXO Arcade", "Entangled Runner", "Mueve el robot y la moneda irá al lado contrario. Protege a los dos con un solo dedo.", "Jugar ahora", "Juego gratis. Los objetos opcionales se compran con QUXO y todo lo pagado se quema automáticamente."], "fr": ["QUXO Arcade", "Entangled Runner", "Déplacez le robot, la pièce part dans l’autre sens. Protégez les deux d’un seul doigt.", "Jouer", "Jeu gratuit. Les objets facultatifs s’achètent en QUXO et tout ce qui est payé est détruit automatiquement."]}
+ const text={"en": ["QUXO Arcade", "Entangled Runner", "Push the robot and the coin moves the opposite way. Keep both safe with one finger.", "Play now", "Free to play. Optional items can be bought with QUXO."], "ko": ["QUXO 아케이드", "얽힘 러너", "로봇을 밀면 코인은 반대로 움직여요. 손가락 하나로 둘 다 지켜 주세요.", "게임 시작", "기본 게임은 무료이고, 원하면 QUXO로 아이템을 살 수 있습니다."], "ja": ["QUXO アーケード", "エンタングル・ランナー", "ロボットを動かすと、コインは反対に動きます。指一本で両方を守りましょう。", "ゲームを始める", "無料で遊べます。お好みでアイテムをQUXOで購入できます。"], "zh-Hans": ["QUXO 街机", "纠缠跑者", "推动机器人，金币会向相反方向移动。用一根手指保护它们俩。", "开始游戏", "游戏免费，可选道具使用 QUXO 购买。"], "es": ["QUXO Arcade", "Entangled Runner", "Mueve el robot y la moneda irá al lado contrario. Protege a los dos con un solo dedo.", "Jugar ahora", "Juego gratis. Los objetos opcionales se pueden comprar con QUXO."], "fr": ["QUXO Arcade", "Entangled Runner", "Déplacez le robot, la pièce part dans l’autre sens. Protégez les deux d’un seul doigt.", "Jouer", "Jeu gratuit. Des objets facultatifs peuvent être achetés en QUXO."]}
  function paint(){const t=text[document.documentElement.lang]||text.en;document.getElementById('arcTitle').textContent=t[0];document.querySelectorAll('#arcade [data-a]').forEach(e=>e.textContent=t[e.dataset.a])}
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  paint()
@@ -187,7 +187,6 @@ window.addEventListener('DOMContentLoaded',()=>{
 #burn .nums dt{font-size:14px;color:#b8c3de}
 #burn .nums dd{margin:4px 0 0;font:700 clamp(20px,3.6vw,36px)/1.2 Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:normal}
 #burn .nums div:first-child dd{color:#ffc46b}
-#burn .game{margin-top:22px;font-weight:600;color:#ffc46b}
 #burn .list{list-style:none;margin:30px 0 0;padding:0}
 #burn .list li{padding:20px;border:1px solid #5c4a33;border-radius:16px;background:#0c1129}
 #burn .list li+li{margin-top:12px}
@@ -210,7 +209,6 @@ window.addEventListener('DOMContentLoaded',()=>{
 <h2 id="burnTitle" data-b="title">Token burn plan</h2>
 <p class="sub" data-b="sub"></p>
 <dl class="nums"><div><dt data-b="burned"></dt><dd id="burnTotal">0 QUXO</dd></div><div><dt data-b="supply"></dt><dd id="burnSupply">1,000,000,000 QUXO</dd></div></dl>
-<p class="game" id="burnGame" hidden></p>
 <ul class="list" id="burnList"></ul>
 <h3 class="how" data-b="how"></h3>
 <ol class="steps"><li data-b="s1"></li><li data-b="s2"></li><li data-b="s3"></li><li data-b="s4"></li></ol>
@@ -230,17 +228,13 @@ window.addEventListener('DOMContentLoaded',()=>{
  'zh-Hans':'代币销毁计划|预售结束后，计划从未售出的 QUXO 中销毁最多 5,000 万枚，永久减少总供应量。|累计销毁量|当前供应量|预售未售出代币|计划中|已完成|销毁日期|数量|链上记录|待公布|最多 50,000,000 QUXO|销毁后公布|查看交易|执行流程|预售结束。|在此公布最终销毁数量和日期。|在 Solana 上销毁代币，此操作不可撤销。|在此公布交易链接，供所有人查验。|目前仍为计划。日期和数量尚未确定，可能变更。销毁不保证价格发生任何变化。',
  es:'Plan de quema de tokens|Tras el cierre de la preventa, está previsto quemar hasta 50,000,000 de los QUXO sin vender, lo que reducirá de forma permanente el suministro total.|Quemado hasta ahora|Suministro actual|Tokens de preventa sin vender|Previsto|Completado|Fecha|Cantidad|Registro on-chain|Por anunciar|Hasta 50,000,000 QUXO|Se publicará tras la quema|Ver transacción|Cómo funcionará|Se cierra la preventa.|Aquí se anuncian la cantidad final y la fecha de la quema.|Los tokens se queman en Solana. No se puede deshacer.|Aquí se publica el enlace a la transacción para que cualquiera la compruebe.|Esto es un plan. La fecha y la cantidad no son definitivas y pueden cambiar. Una quema no garantiza ningún cambio en el precio.',
  fr:'Plan de destruction de tokens|Après la clôture de la prévente, il est prévu de détruire jusqu’à 50,000,000 des QUXO invendus, ce qui réduira définitivement l’offre totale.|Détruits à ce jour|Offre actuelle|Tokens invendus de la prévente|Prévu|Terminé|Date|Quantité|Preuve on-chain|À annoncer|Jusqu’à 50,000,000 QUXO|Publiée après la destruction|Voir la transaction|Déroulement|La prévente se termine.|La quantité définitive et la date de destruction sont annoncées ici.|Les tokens sont détruits sur Solana. Cette opération est irréversible.|Le lien de la transaction est publié ici pour que chacun puisse la vérifier.|Il s’agit d’un plan. La date et la quantité ne sont pas définitives et peuvent changer. Une destruction ne garantit aucune évolution du prix.'}
- const GAME={"en": "Game item payments, burned automatically", "ko": "게임 아이템 결제로 자동 소각된 수량", "ja": "ゲームアイテムの支払いで自動バーンされた数量", "zh-Hans": "通过游戏道具付款自动销毁的数量", "es": "Quemado automáticamente con compras de objetos del juego", "fr": "Détruit automatiquement par les achats d’objets du jeu"}
- let live=null
  const q=n=>n.toLocaleString('en-US')+' QUXO'
  const isDone=b=>!!(b.date&&b.amount>0&&b.tx)
  const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
  function paint(){
   const v=(text[document.documentElement.lang]||text.en).split('|'),t=Object.fromEntries(keys.map((k,i)=>[k,v[i]]))
   document.querySelectorAll('#burn [data-b]').forEach(e=>e.textContent=t[e.dataset.b])
-  // The on-chain supply is used when available; the list above is the fallback
-  const total=live?INITIAL-live.supply:BURNS.filter(isDone).reduce((s,b)=>s+b.amount,0)
-  const gb=document.getElementById('burnGame');gb.hidden=!live;if(live)gb.textContent=(GAME[document.documentElement.lang]||GAME.en)+': '+q(live.game)
+  const total=BURNS.filter(isDone).reduce((s,b)=>s+b.amount,0)
   document.getElementById('burnTotal').textContent=q(total)
   document.getElementById('burnSupply').textContent=q(INITIAL-total)
   document.getElementById('burnList').replaceChildren(...BURNS.map(b=>{
@@ -256,7 +250,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   }))
  }
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
- fetch('https://quxo-shop.supportquxo.workers.dev/burned').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.supply>0&&d.supply<=INITIAL){live=d;paint()}}).catch(()=>{})
  paint()
 })
 </script>
