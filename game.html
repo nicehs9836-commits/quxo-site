@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Entangled Runner · QUXO</title>
+<meta name="description" content="Entangled Runner, a free one-finger QUXO mini game. Guide a robot and a coin that move in opposite directions. No wallet or payment needed.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://quxo.me/game.html"><link rel="icon" href="logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#f2f6ff;--dim:#b4bfe0;--cy:#5dfaf6;--go:#ffc94d;--vi:#8d6bff;--panel:#0d1330}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#050819;color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}html:not(:lang(ko)) body{word-break:normal}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden;background:#070b22}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;inset:0 0 auto;padding:12px 14px 26px;background:linear-gradient(#070b22f5 55%,transparent);display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start;pointer-events:none}
+#hud button{pointer-events:auto;width:44px;border-radius:14px;background:#141b42d9;display:inline-grid;place-items:center}
+#hud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#score{font-size:46px}
+#sub{font-size:14px;color:var(--dim)}
+#charge{grid-column:1/-1;height:8px;border-radius:8px;background:#1a2250;overflow:hidden}
+#charge i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--cy),var(--go))}
+#sh{position:absolute;left:14px;bottom:16px;font-size:14px;background:#141b42d9;border-radius:20px;padding:7px 14px;pointer-events:none}
+</style>
+<main id="stage">
+<canvas id="c" role="img" aria-label="Entangled Runner"></canvas>
+<div id="hud" hidden>
+ <div><div id="score" class="num">0</div><div id="sub"></div></div>
+ <div><button id="snd" data-l="snd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndw" d="M17 8.5a5 5 0 0 1 0 7"/></svg></button>
+ <button id="pause" data-l="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+ <div id="charge" aria-hidden="true"><i></i></div>
+</div>
+<div id="sh" hidden></div>
+<style>
+.sheet{position:absolute;inset:auto 0 0;padding:72px 20px max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#070b22f2 22%,#070b22)}
+.sheet h1{font-size:clamp(36px,11vw,54px)}
+.sheet h2{font-size:32px}
+.sheet p{margin:10px 0 16px;color:var(--dim)}
+.go{width:100%;min-height:58px;border-radius:18px;background:var(--cy);color:#04102a;font-size:20px;font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.alt{border-radius:16px;background:#1c2556;font-weight:700;min-height:50px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#141b42;margin-bottom:12px}
+.seg button{border-radius:12px;background:none;color:var(--dim);font-weight:700}
+.seg button[aria-pressed=true]{background:#2c387c;color:#fff}
+#site{display:inline-block;padding:10px 0;color:var(--cy);text-decoration:none;font-weight:700}
+.hint{font-size:14px;color:var(--dim);margin:8px 2px 0!important}
+.res{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:8px 0 14px}
+.res b{font-size:64px;color:var(--cy)}
+</style>
+<section id="menu" class="sheet">
+ <h1 data-t="title"></h1>
+ <p data-t="intro"></p>
+ <div class="seg" role="group"><button id="mRank" data-t="rank"></button><button id="mPrac" data-t="prac"></button></div>
+ <button class="go" id="start" data-t="start"></button>
+ <div class="two"><button class="alt" data-shop data-t="shop"></button><button class="alt" id="help" data-t="help"></button></div>
+ <p class="hint" id="modeHint"></p>
+ <p class="hint"><a id="site" href="index.html#arcade" data-t="site"></a></p>
+</section>
+<section id="how" class="sheet" hidden>
+ <h2 data-t="help"></h2>
+ <p data-t="how1"></p>
+ <p data-t="how2"></p>
+ <p data-t="how3"></p>
+ <button class="go" id="howOk" data-t="ok"></button>
+</section>
+<section id="paused" class="sheet" hidden><h2 data-t="pT"></h2><p data-t="pP"></p><button class="go" id="resume" data-t="resume"></button><div class="two" style="grid-template-columns:1fr"><button class="alt" data-menu data-t="home"></button></div></section>
+<section id="over" class="sheet" hidden>
+ <h2 id="overT" data-t="lost"></h2>
+ <div class="res"><b class="num" id="fin">0</b><span id="finB"></span></div>
+ <button class="go" id="again" data-t="again"></button>
+ <div class="two"><button class="alt" data-shop data-t="shop"></button><button class="alt" data-menu data-t="home"></button></div>
+</section>
+<style>
+#shop{position:absolute;inset:0;background:#0a0f2b;overflow-y:auto;padding:16px 16px max(24px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#shop header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#shop header h2{font-size:28px}
+#shop h3{margin:22px 0 10px;font-size:17px}
+#purse{margin-top:14px;padding:16px;border-radius:18px;background:var(--go);color:#2a1a00;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#purse b{font-size:34px;display:block}
+#purse button{border-radius:14px;background:#2a1a00;color:#ffe3a1;padding:0 16px;font-weight:700}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.it{border-radius:18px;background:#161e4a;padding:10px;display:flex;flex-direction:column;gap:6px}
+.it canvas{width:100%;aspect-ratio:8/5;border-radius:12px;background:#070b22}
+.it strong{font-size:16px}
+.it span{font-size:14px;color:var(--dim);flex:1}
+.it button{border-radius:12px;background:#2c387c;font-weight:700;width:100%}
+.it button.buy{background:var(--cy);color:#04102a}
+.it button:disabled{background:none;color:var(--cy);cursor:default}
+#msg{position:sticky;bottom:0;margin:14px 0 0;padding:12px 16px;border-radius:14px;background:#fff;color:#0a0f2b;font-weight:700}
+#shop .foot{font-size:14px;color:var(--dim);margin:18px 0 0}
+</style>
+<section id="shop" hidden>
+ <header><h2 data-t="shop"></h2><button class="alt" id="shopX" style="padding:0 18px" data-t="close"></button></header>
+ <div id="purse"><div><span data-t="purse"></span><b class="num" id="coins"></b></div><button id="fill" data-t="fill"></button></div>
+ <h3 data-t="hSkin"></h3><div class="items" id="skins"></div>
+ <h3 data-t="hTrail"></h3><div class="items" id="trails"></div>
+ <h3 data-t="hTool"></h3><div class="items" id="tools"></div>
+ <p class="foot" data-t="foot"></p>
+ <div id="msg" role="status" hidden></div>
+</section>
+</main>
+<script>
+{
+const TX={"ko":{"title":"얽힘 러너","intro":"로봇을 밀면 코인은 반대로 움직여요. 손가락 하나로 둘 다 지켜 주세요.","rank":"기록 모드","prac":"연습 모드","start":"시작","shop":"아이템 상점","help":"놀이 방법","how1":"화면 아무 곳이나 좌우로 밀면 로봇이 움직이고, 코인은 거울처럼 반대로 가요. PC에서는 ← → 키로도 됩니다.","how2":"색이 있는 문은 주인이 정해져 있어요. 하늘색은 로봇, 금색은 코인이 지나갑니다. 둘의 자리가 반대라면 가운데로 밀어 서로 바꾸세요.","how3":"빛을 모아 게이지를 채우면 잠시 장애물을 부수고 점수가 2배가 됩니다.","ok":"알겠어요","pT":"잠깐 멈췄어요","pP":"준비되면 이어서 하세요.","resume":"이어하기","home":"처음 화면","lost":"얽힘이 풀렸어요","again":"다시 하기","close":"닫기","purse":"체험 코인","fill":"무료로 채우기","hSkin":"캐릭터 스킨","hTrail":"궤적 효과","hTool":"연습 모드 도움 아이템","foot":"체험 코인은 이 게임 안에서만 쓰는 무료 점수입니다. QUXO 토큰이 아니며 사고팔거나 바꿀 수 없어요. 지갑 연결도, 결제도 없습니다.","best":"최고 {n}","newbest":"최고 기록이에요","pScore":"연습 모드 점수","shN":"방패 {n}개","hNew":"도움 아이템 없이 실력으로만 겨뤄요.","hBest":"내 최고 기록 {n}점","hPrac":"방패를 쓸 수 있어요. 지금 {n}개. 최고 기록에는 남지 않아요.","blocked":"방패가 막았어요","hot":"얽힘 모드","using":"사용 중","use":"사용하기","unit":"{n} 코인","poor":"체험 코인이 부족해요. 위에서 무료로 채워 보세요.","gotSh":"방패를 받았어요. 연습 모드에서 자동으로 쓰여요.","filled":"체험 코인을 채웠어요.","got":"{n} 착용 완료","s0":"기본 듀오","s0d":"처음부터 함께한 둘","s1":"용암 듀오","s1d":"뜨겁게 달아오른 둘","s2":"민트 소다","s2d":"시원하고 말랑한 느낌","s3":"은하수 듀오","s3d":"별이 비치는 깊은 보라","t0":"빛 꼬리","t0d":"은은하게 따라오는 빛","t1":"무지개","t1d":"일곱 빛깔이 길게 이어져요","t2":"별가루","t2d":"지나간 자리에 별이 남아요","sh":"방패","shd":"한 번 부딪혀도 버텨요. 가진 개수 {n}개","snd":"소리 켜고 끄기","pause":"일시정지","site":"← QUXO 홈페이지"},"en":{"title":"Entangled Runner","intro":"Push the robot and the coin moves the opposite way. Keep both safe with one finger.","rank":"Score mode","prac":"Practice","start":"Start","shop":"Item shop","help":"How to play","how1":"Slide left or right anywhere to move the robot. The coin mirrors it. On a computer, use the ← → keys.","how2":"Coloured gates have owners: cyan is for the robot, gold is for the coin. If they are on the wrong sides, slide through the centre to swap them.","how3":"Collect lights to fill the gauge. For a few seconds you smash obstacles and score double.","ok":"Got it","pT":"Paused","pP":"Carry on when you are ready.","resume":"Resume","home":"Main menu","lost":"The link broke","again":"Play again","close":"Close","purse":"Play coins","fill":"Refill for free","hSkin":"Character skins","hTrail":"Trails","hTool":"Practice mode helpers","foot":"Play coins are free points used only in this game. They are not QUXO tokens and cannot be bought, sold or exchanged. No wallet, no payment.","best":"Best {n}","newbest":"New best score","pScore":"Practice score","shN":"Shields: {n}","hNew":"No helper items, just skill.","hBest":"Your best: {n}","hPrac":"You can use shields. You have {n}. Practice scores are not saved as your best.","blocked":"Shield saved you","hot":"Entangled!","using":"In use","use":"Use","unit":"{n} coins","poor":"Not enough play coins. Refill for free above.","gotSh":"You got a shield. It works automatically in practice mode.","filled":"Play coins refilled.","got":"{n} equipped","s0":"Classic duo","s0d":"Together from the start","s1":"Lava duo","s1d":"Glowing hot","s2":"Mint soda","s2d":"Cool and soft","s3":"Milky Way duo","s3d":"Deep violet starlight","t0":"Glow","t0d":"A soft light that follows","t1":"Rainbow","t1d":"Seven long colours","t2":"Stardust","t2d":"Leaves stars behind","sh":"Shield","shd":"Survive one hit. You have {n}","snd":"Turn sound on or off","pause":"Pause","site":"← QUXO website"},"ja":{"title":"エンタングル・ランナー","intro":"ロボットを動かすと、コインは反対に動きます。指一本で両方を守りましょう。","rank":"記録モード","prac":"練習モード","start":"スタート","shop":"アイテムショップ","help":"遊び方","how1":"画面を左右にスライドするとロボットが動き、コインは鏡のように反対へ動きます。PCでは ← → キーも使えます。","how2":"色付きの門は通れる相手が決まっています。水色はロボット、金色はコイン。位置が逆なら中央を通って入れ替えましょう。","how3":"光を集めてゲージを満たすと、しばらく障害物を壊せて得点が2倍になります。","ok":"わかりました","pT":"一時停止中","pP":"準備ができたら再開してください。","resume":"再開","home":"最初の画面","lost":"もつれが解けました","again":"もう一度","close":"閉じる","purse":"体験コイン","fill":"無料で補充","hSkin":"キャラクタースキン","hTrail":"軌跡エフェクト","hTool":"練習モードのお助けアイテム","foot":"体験コインはこのゲーム内だけで使う無料ポイントです。QUXOトークンではなく、売買や交換はできません。ウォレット接続も決済もありません。","best":"ベスト {n}","newbest":"自己ベスト更新","pScore":"練習モードのスコア","shN":"シールド {n}個","hNew":"お助けアイテムなし、実力勝負です。","hBest":"自己ベスト {n}点","hPrac":"シールドを使えます。現在 {n}個。自己ベストには残りません。","blocked":"シールドが防ぎました","hot":"もつれモード","using":"使用中","use":"使う","unit":"{n} コイン","poor":"体験コインが足りません。上から無料で補充できます。","gotSh":"シールドを入手。練習モードで自動的に使われます。","filled":"体験コインを補充しました。","got":"{n}を装備しました","s0":"基本デュオ","s0d":"最初から一緒の二人","s1":"溶岩デュオ","s1d":"熱く燃える二人","s2":"ミントソーダ","s2d":"涼しくてやわらかい雰囲気","s3":"天の川デュオ","s3d":"星が映る深い紫","t0":"光の尾","t0d":"やさしく続く光","t1":"虹","t1d":"七色が長く続きます","t2":"星くず","t2d":"通った跡に星が残ります","sh":"シールド","shd":"一度ぶつかっても大丈夫。所持数 {n}個","snd":"音のオン・オフ","pause":"一時停止","site":"← QUXOサイト"},"zh-Hans":{"title":"纠缠跑者","intro":"推动机器人，金币会向相反方向移动。用一根手指保护它们俩。","rank":"记录模式","prac":"练习模式","start":"开始","shop":"道具商店","help":"玩法","how1":"在屏幕任意处左右滑动即可移动机器人，金币会像镜子一样反向移动。电脑上可使用 ← → 键。","how2":"彩色门只允许对应角色通过：青色给机器人，金色给金币。如果位置相反，请滑过中间让它们互换。","how3":"收集光点充满能量槽后，短时间内可击碎障碍物，得分翻倍。","ok":"知道了","pT":"已暂停","pP":"准备好后继续。","resume":"继续","home":"主菜单","lost":"纠缠断开了","again":"再玩一次","close":"关闭","purse":"体验币","fill":"免费补充","hSkin":"角色皮肤","hTrail":"轨迹特效","hTool":"练习模式辅助道具","foot":"体验币是仅在本游戏内使用的免费点数，不是 QUXO 代币，不能买卖或兑换。无需钱包，也没有付款。","best":"最高 {n}","newbest":"新的最高分","pScore":"练习模式得分","shN":"护盾 {n} 个","hNew":"没有辅助道具，只靠实力。","hBest":"我的最高分 {n}","hPrac":"可以使用护盾，目前有 {n} 个。成绩不计入最高分。","blocked":"护盾挡住了","hot":"纠缠模式","using":"使用中","use":"使用","unit":"{n} 币","poor":"体验币不足，可在上方免费补充。","gotSh":"获得护盾，练习模式中会自动使用。","filled":"体验币已补充。","got":"已装备{n}","s0":"经典搭档","s0d":"从一开始就在一起","s1":"熔岩搭档","s1d":"炽热的一对","s2":"薄荷苏打","s2d":"清凉柔和的感觉","s3":"银河搭档","s3d":"映着星光的深紫色","t0":"光尾","t0d":"柔和跟随的光","t1":"彩虹","t1d":"七彩长尾","t2":"星尘","t2d":"经过之处留下星星","sh":"护盾","shd":"可承受一次碰撞。持有 {n} 个","snd":"开关声音","pause":"暂停","site":"← QUXO 官网"},"es":{"title":"Entangled Runner","intro":"Mueve el robot y la moneda irá al lado contrario. Protege a los dos con un solo dedo.","rank":"Modo récord","prac":"Práctica","start":"Empezar","shop":"Tienda","help":"Cómo se juega","how1":"Desliza a izquierda o derecha en cualquier parte para mover el robot. La moneda lo refleja. En el ordenador, usa las teclas ← →.","how2":"Las puertas de color tienen dueño: la cian es del robot y la dorada, de la moneda. Si están al revés, cruza por el centro para intercambiarlos.","how3":"Recoge luces para llenar la barra. Durante unos segundos romperás obstáculos y puntuarás doble.","ok":"Entendido","pT":"En pausa","pP":"Sigue cuando quieras.","resume":"Continuar","home":"Inicio","lost":"Se rompió el enlace","again":"Jugar otra vez","close":"Cerrar","purse":"Monedas de juego","fill":"Rellenar gratis","hSkin":"Aspectos","hTrail":"Estelas","hTool":"Ayudas para practicar","foot":"Las monedas de juego son puntos gratuitos que solo sirven aquí. No son tokens QUXO y no se pueden comprar, vender ni canjear. Sin wallet y sin pagos.","best":"Mejor {n}","newbest":"Nuevo récord","pScore":"Puntos de práctica","shN":"Escudos: {n}","hNew":"Sin ayudas, solo habilidad.","hBest":"Tu récord: {n}","hPrac":"Puedes usar escudos. Tienes {n}. La práctica no cuenta para el récord.","blocked":"El escudo te salvó","hot":"¡Entrelazados!","using":"En uso","use":"Usar","unit":"{n} monedas","poor":"No tienes suficientes monedas de juego. Rellénalas gratis arriba.","gotSh":"Tienes un escudo. Se usa solo en el modo práctica.","filled":"Monedas de juego rellenadas.","got":"{n}: equipado","s0":"Dúo clásico","s0d":"Juntos desde el principio","s1":"Dúo de lava","s1d":"Al rojo vivo","s2":"Menta y soda","s2d":"Fresco y suave","s3":"Dúo galáctico","s3d":"Violeta profundo con estrellas","t0":"Brillo","t0d":"Una luz suave que te sigue","t1":"Arcoíris","t1d":"Siete colores alargados","t2":"Polvo de estrellas","t2d":"Deja estrellas a su paso","sh":"Escudo","shd":"Aguanta un golpe. Tienes {n}","snd":"Activar o silenciar el sonido","pause":"Pausa","site":"← Web de QUXO"},"fr":{"title":"Entangled Runner","intro":"Déplacez le robot, la pièce part dans l’autre sens. Protégez les deux d’un seul doigt.","rank":"Mode record","prac":"Entraînement","start":"Commencer","shop":"Boutique","help":"Comment jouer","how1":"Glissez à gauche ou à droite n’importe où pour déplacer le robot. La pièce fait l’inverse. Sur ordinateur, utilisez ← →.","how2":"Les portes colorées ont un propriétaire : cyan pour le robot, or pour la pièce. S’ils sont inversés, passez par le centre pour les échanger.","how3":"Ramassez les lumières pour remplir la jauge. Pendant quelques secondes, vous brisez les obstacles et marquez double.","ok":"Compris","pT":"En pause","pP":"Reprenez quand vous voulez.","resume":"Reprendre","home":"Accueil","lost":"Le lien s’est rompu","again":"Rejouer","close":"Fermer","purse":"Pièces de jeu","fill":"Recharger gratuitement","hSkin":"Apparences","hTrail":"Traînées","hTool":"Aides pour l’entraînement","foot":"Les pièces de jeu sont des points gratuits utilisables uniquement ici. Ce ne sont pas des tokens QUXO et elles ne peuvent être ni achetées, ni vendues, ni échangées. Sans portefeuille ni paiement.","best":"Record {n}","newbest":"Nouveau record","pScore":"Score d’entraînement","shN":"Boucliers : {n}","hNew":"Sans aide, seulement votre talent.","hBest":"Votre record : {n}","hPrac":"Vous pouvez utiliser des boucliers. Vous en avez {n}. L’entraînement ne compte pas pour le record.","blocked":"Le bouclier a tenu","hot":"Intriqués !","using":"Utilisé","use":"Utiliser","unit":"{n} pièces","poor":"Pas assez de pièces de jeu. Rechargez gratuitement ci-dessus.","gotSh":"Bouclier obtenu. Il s’active seul en mode entraînement.","filled":"Pièces de jeu rechargées.","got":"{n} : équipé","s0":"Duo classique","s0d":"Ensemble depuis le début","s1":"Duo de lave","s1d":"Chauffé à blanc","s2":"Menthe soda","s2d":"Frais et doux","s3":"Duo Voie lactée","s3d":"Violet profond étoilé","t0":"Lueur","t0d":"Une lumière douce qui suit","t1":"Arc-en-ciel","t1d":"Sept longues couleurs","t2":"Poussière d’étoiles","t2d":"Laisse des étoiles derrière","sh":"Bouclier","shd":"Résiste à un choc. Vous en avez {n}","snd":"Activer ou couper le son","pause":"Pause","site":"← Site QUXO"}}
+let lang='en';try{lang=localStorage.getItem('quxo-lang')||'en'}catch{}if(!Object.hasOwn(TX,lang))lang='en'
+const tr=(k,n='')=>TX[lang][k].replace('{n}',n)
+document.documentElement.lang=lang;document.title=tr('title')+' · QUXO'
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));document.querySelectorAll('[data-l]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.l)))
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),W=360,CX=180,DM=146
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=n=>n.toLocaleString('en-US')
+const SKINS=[
+ {id:'duo',n:tr('s0'),p:0,t:tr('s0d'),body:'#f4f1fb',shade:'#b9b4dc',trim:'#e0a53a',eye:'#5dfaf6',coin:'#ffc94d',edge:'#b8791a',a:'#5dfaf6',b:'#ffc94d'},
+ {id:'lava',n:tr('s1'),p:300,t:tr('s1d'),body:'#3a2026',shade:'#1d0f14',trim:'#ff6a2b',eye:'#ffb13d',coin:'#ff7a3a',edge:'#9c2c12',a:'#ffb13d',b:'#ff5a2b'},
+ {id:'mint',n:tr('s2'),p:500,t:tr('s2d'),body:'#c9fff0',shade:'#74cfc0',trim:'#ff8fc4',eye:'#ffffff',coin:'#ff9fce',edge:'#b84a86',a:'#8bffdf',b:'#ff9fce'},
+ {id:'void',n:tr('s3'),p:900,t:tr('s3d'),body:'#4b36a8',shade:'#271a66',trim:'#d9ccff',eye:'#f7e9ff',coin:'#cdbcff',edge:'#6a4fd0',a:'#b79bff',b:'#f0e6ff'}]
+const TRAILS=[{id:'glow',n:tr('t0'),p:0,t:tr('t0d')},{id:'bow',n:tr('t1'),p:400,t:tr('t1d')},{id:'star',n:tr('t2'),p:600,t:tr('t2d')}]
+const SHIELD=100,KEY='quxo-runner'
+let S={coins:3000,own:['duo','glow'],skin:'duo',trail:'glow',sh:0,best:0,mode:'rank',mute:false}
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+const skin=()=>SKINS.find(s=>s.id===S.skin)||SKINS[0]
+
+// ---- sound
+let ac
+const beep=(f,d=.09,type='sine',v=.07,to)=>{if(S.mute||!ac)return;try{const o=ac.createOscillator(),q=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);q.gain.setValueAtTime(v,n);q.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(q).connect(ac.destination);o.start();o.stop(n+d)}catch{}}
+const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
+
+// ---- drawing
+let H=640,PY=470,K=1,bg,mode='menu'
+function size(){const r=cv.getBoundingClientRect(),p=Math.min(devicePixelRatio||1,2);if(!r.width)return;cv.width=r.width*p;cv.height=r.height*p;K=cv.width/W;H=cv.height/K;place();paintBg()}
+function place(){PY=H*(mode==='menu'||mode==='how'?.27:.72)}
+function paintBg(){
+ bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.scale(K,K)
+ let q=b.createLinearGradient(0,0,0,H);q.addColorStop(0,'#1a0f45');q.addColorStop(.5,'#0b1238');q.addColorStop(1,'#06142f');b.fillStyle=q;b.fillRect(0,0,W,H)
+ for(const[x,y,r,c]of[[300,H*.16,190,'#6a35c955'],[40,H*.42,170,'#1b5a9a44'],[250,H*.75,180,'#4a2a9a44']]){q=b.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'transparent');b.fillStyle=q;b.fillRect(0,0,W,H)}
+ b.save();b.translate(296,H*.2);q=b.createLinearGradient(-34,-34,34,34);q.addColorStop(0,'#c7a5ff');q.addColorStop(1,'#3b2383');b.strokeStyle='#8d6bff88';b.lineWidth=5;b.beginPath();b.ellipse(0,0,58,13,-.35,0,7);b.stroke();b.fillStyle=q;b.beginPath();b.arc(0,0,33,0,7);b.fill();b.strokeStyle='#d9c6ff';b.beginPath();b.ellipse(0,0,58,13,-.35,.15,2.95);b.stroke();b.restore()
+}
+const stars=[...Array(54)].map(()=>({x:rnd(0,W),y:Math.random(),z:rnd(.15,.8)}))
+function coinArt(c,x,y,r,k,t){
+ c.save();c.translate(x,y);c.rotate(Math.sin(t*3)*.12)
+ c.fillStyle=k.edge;c.beginPath();c.arc(0,r*.12,r,0,7);c.fill()
+ c.fillStyle=k.coin;c.beginPath();c.arc(0,0,r,0,7);c.fill()
+ c.strokeStyle=k.edge;c.lineWidth=r*.09;c.beginPath();c.arc(0,0,r*.78,0,7);c.stroke()
+ c.lineWidth=r*.2;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.bezierCurveTo(r*.3,-r*.5,r*.66,-r*.32,r*.6,0);c.bezierCurveTo(r*.66,r*.32,r*.3,r*.5,0,0);c.bezierCurveTo(-r*.3,-r*.5,-r*.66,-r*.32,-r*.6,0);c.bezierCurveTo(-r*.66,r*.32,-r*.3,r*.5,0,0);c.stroke()
+ c.strokeStyle='#ffffffb0';c.lineWidth=r*.1;c.beginPath();c.arc(0,0,r*.9,3.5,4.5);c.stroke();c.restore()
+}
+function botArt(c,x,y,r,k,t,lean=0){
+ c.save();c.translate(x,y);c.rotate(lean)
+ c.fillStyle='#bfeaff3a';c.beginPath();c.arc(0,-r*.5,r*.68,3.14,0);c.fill()
+ c.strokeStyle=k.trim;c.lineWidth=r*.09;for(const[w,h]of[[.42,-.78],[.28,-.95]]){c.beginPath();c.ellipse(0,r*h,r*w,r*.1,0,0,7);c.stroke()}
+ c.strokeStyle='#e6f7ff';c.lineWidth=r*.07;c.beginPath();c.arc(0,-r*.5,r*.68,3.14,0);c.stroke()
+ for(const s of[-1,1]){c.fillStyle=k.trim;c.beginPath();c.ellipse(s*r*.98,0,r*.22,r*.4,0,0,7);c.fill();c.fillStyle=k.a;c.beginPath();c.ellipse(s*r*1.04,0,r*.09,r*.2,0,0,7);c.fill()}
+ const rr=(X,Y,w,h,q)=>{c.beginPath();c.roundRect(X,Y,w,h,q);c.fill()}
+ c.fillStyle=k.shade;rr(-r*.95,-r*.7,r*1.9,r*1.56,r*.66)
+ c.fillStyle=k.body;rr(-r*.95,-r*.74,r*1.9,r*1.42,r*.64)
+ c.fillStyle='#070b1c';rr(-r*.74,-r*.44,r*1.48,r*.92,r*.42)
+ c.strokeStyle=k.eye;c.lineWidth=r*.15;c.lineCap='round'
+ const blink=(t%3.4)<.12
+ for(const s of[-1,1]){c.beginPath();if(blink){c.moveTo(s*r*.36-r*.16,r*.04);c.lineTo(s*r*.36+r*.16,r*.04)}else c.arc(s*r*.36,r*.14,r*.2,3.5,5.93);c.stroke()}
+ c.restore()
+}
+function beam(c,x1,x2,y,t,k,hot){
+ const n=26,L=x2-x1;for(const[ph,col]of[[0,k.a],[Math.PI,k.b]]){c.strokeStyle=col;c.globalAlpha=hot?1:.75;c.lineWidth=hot?5:2.5;c.beginPath();for(let i=0;i<=n;i++){const u=i/n,a=Math.sin(u*Math.PI)*(hot?20:12),yy=y+Math.sin(u*6.28*1.5+ph+t*9)*a;i?c.lineTo(x1+L*u,yy):c.moveTo(x1,yy)}c.stroke()}c.globalAlpha=1
+}
+
+// ---- game state
+let G,last=0,T=0
+function fresh(auto){G={auto,dist:0,d:80,td:80,rows:[],orbs:[],bits:[],pops:[],tail:[],n:0,next:auto?300:430,lt:80,score:0,ch:0,hot:0,safe:0,shake:0,dead:0,v:0,key:0}}
+function addRow(){
+ const n=G.n++,L=Math.min(1,n/70),sg=Math.sign(G.lt)||1
+ const pool=n<3?['mid']:n<7?['mid','gap']:n<13?['mid','gap','slot']:n<20?['gap','slot','gate','gate']:['mid','gap','slot','gate','gate','move']
+ let k=pool[Math.random()*pool.length|0];if(G.lk==='gap'&&k==='gap')k='mid'
+ if(n===13)k='gate'
+ const r={k,at:G.next,h:20,ph:rnd(0,6)};let t
+ if(k==='mid'){r.w=rnd(34,58+L*28);t=sg*Math.min(DM-4,r.w+rnd(26,44))}
+ if(k==='move'){r.w=30;r.A=32+L*14;t=sg*(r.w+r.A+28)}
+ if(k==='gap'){r.g=62-L*15;t=sg*18}
+ if(k==='slot'||k==='gate'){r.s=rnd(62,118);r.hw=34-L*6;let s=sg;if(k==='gate'){if(n===13||Math.random()<.55){s=-sg;r.at+=70}r.sg=s}t=s*r.s}
+ r.t=t;G.rows.push(r);G.lk=k
+ for(const o of[-58,44])for(const who of[0,1])G.orbs.push({at:r.at+o,x:CX+(who?-t:t),who})
+ G.lt=t;G.next=r.at+260-L*52
+}
+function rects(r){
+ if(r.k==='mid')return[[CX-r.w,r.w*2]]
+ if(r.k==='move')return[[CX+Math.sin(T*2.4+r.ph)*r.A-r.w,r.w*2]]
+ if(r.k==='gap')return[[-20,CX-r.g+20],[CX+r.g,W]]
+ return[[-20,CX-r.s-r.hw+20],[CX-r.s+r.hw,2*(r.s-r.hw)],[CX+r.s+r.hw,W]]
+}
+const boom=(x,y,c,n=16,v=190)=>{for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(40,v);G.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:rnd(.3,.8),c,r:rnd(1.5,4)})}}
+const pop=(x,y,s,big)=>G.pops.push({x,y,s,l:big?1.2:.7,big})
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch{}}
+function hit(r,x,y){
+ if(G.auto||G.safe>0)return
+ if(S.mode==='prac'&&S.sh>0){S.sh--;save();G.safe=1.1;r.gone=1;boom(x,y,'#ffffff',26);pop(CX,PY-70,tr('blocked'),1);beep(300,.25,'triangle',.1,700);buzz(40);hud();return}
+ G.dead=.001;G.shake=calm?0:.4;const k=skin();boom(CX+G.d,PY,k.a,30,260);boom(CX-G.d,PY,k.b,30,260);beep(320,.5,'sawtooth',.08,50);buzz([60,40,90])
+}
+function step(dt){
+ T+=dt
+ for(const b of G.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=200*dt;b.l-=dt}G.bits=G.bits.filter(b=>b.l>0)
+ for(const p of G.pops){p.y-=36*dt;p.l-=dt}G.pops=G.pops.filter(p=>p.l>0)
+ G.shake=Math.max(0,G.shake-dt)
+ if(G.dead){G.dead+=dt;if(G.dead>.95&&mode==='play')end();return}
+ const L=Math.min(1,G.n/70),sp=(G.auto?190:200+L*180+Math.max(0,G.n-70)*.8)*(G.hot>0?1.18:1)
+ G.dist+=sp*dt;G.hot=Math.max(0,G.hot-dt);G.safe=Math.max(0,G.safe-dt)
+ while(G.next-G.dist<PY+120)addRow()
+ if(G.auto){const r=G.rows.find(r=>r.at-G.dist>-26);if(r){const lead=(r.at-G.dist)/sp;if(lead<.95)G.td=r.t}}
+ if(G.key)G.td=clamp(G.td+G.key*430*dt,-DM,DM)
+ const o=G.d,mv=clamp((G.td-G.d)*Math.min(1,24*dt),-1500*dt,1500*dt);G.d+=mv;G.v=(G.d-o)/dt
+ const me=[CX+G.d,CX-G.d],R=11
+ for(const r of G.rows){
+  const y=PY-(r.at-G.dist)
+  if(!r.gone&&!G.dead&&Math.abs(y-PY)<r.h/2+R){
+   const q=rects(r);let bad=-1
+   me.forEach((x,i)=>{for(const[a,w]of q){const nx=clamp(x,a,a+w),ny=clamp(PY,y-r.h/2,y+r.h/2);if((x-nx)**2+(PY-ny)**2<R*R)bad=i}})
+   if(r.k==='gate'&&Math.sign(G.d)!==r.sg&&Math.abs(y-PY)<5)bad=0
+   if(bad>=0){if(G.hot>0){r.gone=1;G.score+=10;for(const[a,w]of q)for(let x=Math.max(8,a);x<Math.min(W,a+w);x+=26)boom(x,y,'#a58bff',3);pop(CX,y-18,'+10');beep(160,.14,'square',.05,70);buzz(15)}else hit(r,me[bad],PY)}
+  }
+  if(!r.done&&y>PY+r.h/2+R){r.done=1;if(!r.gone){G.score+=G.hot>0?20:10;beep(420,.05,'sine',.03)}hud()}
+ }
+ for(const b of G.orbs){const y=PY-(b.at-G.dist);b.y=y;if(!b.got&&Math.abs(y-PY)<24&&Math.abs(b.x-me[b.who])<25){b.got=1;G.score+=G.hot>0?4:2;boom(b.x,y,b.who?skin().b:skin().a,5,90);if(!G.hot){G.ch++;beep(520+G.ch*26,.08)}else beep(1100,.05)
+  if(G.ch>=24){G.ch=0;G.hot=5;pop(CX,PY-80,tr('hot'),1);beep(400,.5,'triangle',.1,1400);buzz(60)}hud()}}
+ if(G.hot>0&&G.hot-dt<=0)G.safe=Math.max(G.safe,.9)
+ G.rows=G.rows.filter(r=>r.at-G.dist>PY-H-40);G.orbs=G.orbs.filter(b=>!b.got&&b.at-G.dist>PY-H-20)
+ G.tail.unshift({a:me[0],b:me[1],z:G.dist});if(G.tail.length>34)G.tail.pop()
+ if(S.trail==='star'&&Math.random()<dt*34){const i=Math.random()<.5;G.bits.push({x:me[+i]+rnd(-8,8),y:PY+16,vx:rnd(-12,12),vy:rnd(30,90),l:.9,c:i?skin().b:'#ffffff',r:3.4,star:1})}
+}
+function draw(){
+ const k=skin(),t=T;g.setTransform(1,0,0,1,0,0);if(bg)g.drawImage(bg,0,0);g.setTransform(K,0,0,K,0,0)
+ if(G.shake>0)g.translate(rnd(-7,7)*G.shake*2,rnd(-7,7)*G.shake*2)
+ for(const s of stars){const y=(s.y*H+G.dist*s.z*.5)%H;g.globalAlpha=.3+s.z*.6;g.fillStyle='#dfe6ff';g.fillRect(s.x,y,s.z*2.4,s.z*(G.hot>0?22:3.2))}g.globalAlpha=1
+ if(G.hot>0){g.fillStyle='#5dfaf614';g.fillRect(0,0,W,H)}
+ g.strokeStyle='#8d9bff30';g.lineWidth=1.5;g.setLineDash([4,14]);g.lineDashOffset=-G.dist;g.beginPath();g.moveTo(CX,0);g.lineTo(CX,H);g.stroke();g.setLineDash([])
+ for(const b of G.orbs){if(b.y<-20||b.y===undefined)continue;g.fillStyle=b.who?k.b:k.a;g.globalAlpha=.25;g.beginPath();g.arc(b.x,b.y,9+Math.sin(t*6+b.at)*1.5,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(b.x,b.y,4.5,0,7);g.fill()}
+ for(const r of G.rows){if(r.gone)continue;const y=PY-(r.at-G.dist);if(y<-40)continue
+  if(r.k==='gate')for(const s of[-1,1]){const bot=s===r.sg,x=CX+s*r.s;g.fillStyle=bot?k.a:k.b;g.globalAlpha=.34+.12*Math.sin(t*7);g.fillRect(x-r.hw,y-8,r.hw*2,16);g.globalAlpha=1;bot?botArt(g,x,y-27,9,k,1):coinArt(g,x,y-27,9.5,k,0)}
+  for(const[a,w]of rects(r)){g.fillStyle='#2a1a6b';g.beginPath();g.roundRect(a,y-r.h/2+4,w,r.h,7);g.fill();const q=g.createLinearGradient(0,y-10,0,y+10);q.addColorStop(0,'#a98bff');q.addColorStop(1,'#5b3bd0');g.fillStyle=q;g.beginPath();g.roundRect(a,y-r.h/2,w,r.h,7);g.fill();g.fillStyle='#ded0ff';g.beginPath();g.roundRect(a+3,y-r.h/2+2,Math.max(0,w-6),2.5,2);g.fill()
+   g.strokeStyle='#3d2599';g.lineWidth=3;g.beginPath();for(let x=Math.max(a+16,0);x<Math.min(a+w-10,W);x+=20){g.moveTo(x,y-2);g.lineTo(x-5,y+6)}g.stroke()}
+ }
+ if(!G.dead){
+  const bow=S.trail==='bow',n=bow?34:16
+  for(const[key,col]of[['a',k.a],['b',k.b]])for(let i=1;i<Math.min(n,G.tail.length);i++){const p=G.tail[i],q=G.tail[i-1],f=1-i/n,y=PY+(G.dist-p.z),y0=PY+(G.dist-q.z);g.globalAlpha=f*(bow?.8:.4);g.strokeStyle=bow?`hsl(${(i*16+t*200)%360} 95% 66%)`:col;g.lineWidth=18*f+2;g.lineCap='round';g.beginPath();g.moveTo(q[key],y0);g.lineTo(p[key],y);g.stroke()}g.globalAlpha=1
+  beam(g,CX-G.d,CX+G.d,PY,t,k,G.hot>0)
+  if(G.safe>0||G.hot>0){g.strokeStyle='#ffffffcc';g.lineWidth=2;for(const x of[CX+G.d,CX-G.d]){g.beginPath();g.arc(x,PY-2,26+Math.sin(t*12)*1.5,0,7);g.stroke()}}
+  coinArt(g,CX-G.d,PY,16,k,t);botArt(g,CX+G.d,PY,17,k,t,clamp(G.v/2600,-.3,.3))
+ }
+ for(const b of G.bits){g.globalAlpha=Math.min(1,b.l*2);g.fillStyle=b.c;if(b.star){g.save();g.translate(b.x,b.y);g.rotate(b.l*4);g.beginPath();for(let i=0;i<8;i++){const a=i*.785,q=i%2?b.r*.4:b.r*1.5;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.fill();g.restore()}else{g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()}}
+ g.textAlign='center';for(const p of G.pops){g.globalAlpha=Math.min(1,p.l*2);g.font='800 '+(p.big?34:18)+'px Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.lineWidth=6;g.lineJoin='round';g.strokeStyle='#070b22';g.strokeText(p.s,p.x,p.y);g.fillStyle='#fff';g.fillText(p.s,p.x,p.y)}g.globalAlpha=1
+ $('charge').firstChild.style.width=(G.hot>0?G.hot/5:G.ch/24)*100+'%'
+}
+function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(mode==='play'||mode==='menu'||mode==='over'){for(let i=0;i<3;i++)step(dt/3||.0001)}if(mode!=='shop')draw();requestAnimationFrame(loop)}
+
+// ---- screens
+const views={menu:'menu',how:'how',paused:'paused',over:'over',shop:'shop'}
+let back='menu'
+function show(m){mode=m;place();for(const v in views)$(views[v]).hidden=v!==m;$('hud').hidden=m!=='play';hud()}
+function hud(){
+ $('score').textContent=fmt(G.score)
+ const pr=S.mode==='prac';$('sub').textContent=pr?tr('prac'):tr('best',fmt(S.best))
+ $('sh').hidden=!(mode==='play'&&pr);$('sh').textContent=tr('shN',S.sh)
+ $('sndw').style.display=S.mute?'none':''
+}
+function modes(){$('mRank').setAttribute('aria-pressed',S.mode==='rank');$('mPrac').setAttribute('aria-pressed',S.mode==='prac');$('modeHint').textContent=S.mode==='rank'?(S.best?tr('hBest',fmt(S.best)):tr('hNew')):tr('hPrac',S.sh)}
+function begin(){wake();mode='play';place();fresh(false);show('play')}
+function end(){
+ const pr=S.mode==='prac',nb=!pr&&G.score>S.best;if(nb)S.best=G.score;save()
+ $('overT').textContent=tr(nb?'newbest':'lost');$('fin').textContent=fmt(G.score);$('finB').textContent=pr?tr('pScore'):tr('best',fmt(S.best));show('over');if(nb)beep(600,.5,'triangle',.1,1500)
+}
+function home(){mode='menu';place();fresh(true);modes();show('menu')}
+let mt
+function say(s){$('msg').textContent=s;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,2200)}
+function shop(){
+ $('coins').textContent=fmt(S.coins)
+ const card=(x,slot)=>{const own=S.own.includes(x.id),on=S[slot]===x.id;return`<div class="it"><canvas width="320" height="200" data-${slot}="${x.id}"></canvas><strong>${x.n}</strong><span>${x.t}</span><button id="b-${x.id}" data-k="${slot}" data-id="${x.id}" class="${own?'':'buy'}" ${on?'disabled':''}>${on?tr('using'):own?tr('use'):tr('unit',fmt(x.p))}</button></div>`}
+ $('skins').innerHTML=SKINS.map(x=>card(x,'skin')).join('');$('trails').innerHTML=TRAILS.map(x=>card(x,'trail')).join('')
+ $('tools').innerHTML=`<div class="it"><canvas width="320" height="200" data-sh="1"></canvas><strong>${tr('sh')}</strong><span>${tr('shd',S.sh)}</span><button id="b-sh" data-k="sh" class="buy">${tr('unit',SHIELD)}</button></div>`
+ for(const c of $('shop').querySelectorAll('canvas')){const q=c.getContext('2d'),k=SKINS.find(s=>s.id===c.dataset.skin)||skin(),tr=c.dataset.trail
+  q.scale(2,2)
+  if(tr){for(const[x,col]of[[112,k.a],[48,k.b]])for(let i=12;i>0;i--){q.globalAlpha=(1-i/13)*(tr==='bow'?.9:.45);q.fillStyle=tr==='bow'?`hsl(${i*28} 95% 66%)`:tr==='star'?'#fff':col;q.beginPath();tr==='star'?q.arc(x+Math.sin(i*2.3)*11,36+i*5,i%3?1.6:2.8,0,7):q.arc(x+Math.sin(i*.4)*5,34+i*5,9*(1-i/15),0,7);q.fill()}q.globalAlpha=1}
+  const y=tr?32:54,r=tr?15:23;beam(q,48,112,y,1,k);coinArt(q,46,y,r*.95,k,0);botArt(q,112,y,r,k,1)
+  if(c.dataset.sh){q.strokeStyle='#fff';q.lineWidth=2.5;for(const x of[46,112]){q.beginPath();q.arc(x,y-3,35,0,7);q.stroke()}}}
+}
+$('shop').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const{k,id}=b.dataset
+ const pay=p=>{if(S.coins<p){say(tr('poor'));return false}S.coins-=p;beep(700,.2,'triangle',.08,1300);return true}
+ if(k==='sh'){if(pay(SHIELD)){S.sh++;say(tr('gotSh'))}}
+ else{const x=(k==='skin'?SKINS:TRAILS).find(i=>i.id===id);if(!S.own.includes(id)){if(!pay(x.p))return;S.own.push(id);say(tr('got',x.n))}S[k]=id}
+ save();shop()}
+$('fill').onclick=()=>{S.coins=3000;save();shop();say(tr('filled'))}
+document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{wake();back=mode;shop();show('shop');$('shop').scrollTop=0})
+$('shopX').onclick=()=>{if(back==='over')show('over');else home()}
+document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=home)
+$('start').onclick=begin;$('again').onclick=begin;$('help').onclick=()=>show('how');$('howOk').onclick=()=>show('menu')
+$('mRank').onclick=()=>{S.mode='rank';save();modes()};$('mPrac').onclick=()=>{S.mode='prac';save();modes()}
+$('pause').onclick=()=>{if(!G.dead)show('paused')};$('resume').onclick=()=>{G.safe=Math.max(G.safe,.6);show('play')}
+$('snd').onclick=()=>{S.mute=!S.mute;save();hud()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!G.dead)show('paused')})
+let px=null
+cv.onpointerdown=e=>{if(mode!=='play')return;px=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}}
+cv.onpointermove=e=>{if(px===null||mode!=='play')return;G.td=clamp(G.td+(e.clientX-px)*(W/cv.clientWidth)*1.35,-DM,DM);px=e.clientX}
+cv.onpointerup=cv.onpointercancel=()=>px=null
+addEventListener('keydown',e=>{if(mode==='play'&&/^Arrow(Left|Right)$/.test(e.key)){G.key=e.key==='ArrowLeft'?-1:1;e.preventDefault()}if(e.key==='Escape'&&mode==='play'&&!G.dead)show('paused')})
+addEventListener('keyup',e=>{if(/^Arrow/.test(e.key))G.key=0})
+const ro=new ResizeObserver(size);ro.observe(cv)
+fresh(true);size();modes();show('menu');requestAnimationFrame(loop)
+}
+</script>
+</body></html>

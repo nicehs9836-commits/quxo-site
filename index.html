@@ -105,218 +105,26 @@ window.addEventListener('DOMContentLoaded',()=>{
 </div>
 <section id="arcade" aria-labelledby="arcTitle">
 <style>
-#arcade{max-width:1100px;width:calc(100% - 24px);margin:24px auto;padding:clamp(20px,4vw,40px);box-sizing:border-box;border:1px solid #2f5f86;border-radius:24px;background:radial-gradient(ellipse at 90% 0,#3b1d6e 0,transparent 55%),radial-gradient(ellipse at 0 100%,#0b4c5c 0,transparent 55%),#080d1f;color:#eaf6ff;text-align:center;word-break:keep-all;box-shadow:0 0 40px #35e6ff1f}
-#arcade *{box-sizing:border-box}
-#arcade .tag{font:700 12px/1 ui-monospace,monospace;letter-spacing:3px;color:#5dfaf6}
-#arcade h2{margin:12px 0 6px;font-size:clamp(26px,4vw,40px);color:#fff;text-shadow:0 0 22px #5dfaf666}
-#arcade p{max-width:none;margin:0 auto;text-align:center}
-#arcade .sub{color:#b8c8e8;font-size:15px}
-#arcade .tabs{display:flex;gap:10px;justify-content:center;margin:20px 0 14px;flex-wrap:wrap}
-#arcade .tabs button{min-height:44px;padding:10px 22px;border:1px solid #33507a;border-radius:30px;background:#0c1129;color:#cfe3ff;font:700 15px system-ui;cursor:pointer}
-#arcade .tabs button[aria-pressed=true]{border-color:#5dfaf6;background:linear-gradient(90deg,#5dfaf6,#9d8bff);color:#060b1f;box-shadow:0 0 18px #5dfaf655}
-#arcade canvas{display:block;width:100%;max-width:640px;aspect-ratio:4/3;margin:0 auto;border:1px solid #33507a;border-radius:16px;background:#050818;touch-action:none;cursor:pointer;outline-offset:3px}
-#arcade canvas:focus-visible{outline:3px solid #5dfaf6}
-#arcade .bar{display:flex;justify-content:center;gap:28px;margin:14px 0 4px;font:700 15px ui-monospace,monospace;color:#8ff7f2}
-#arcade .how{margin-top:6px;font-size:14px;color:#aebfe0}
-#arcade .note{margin-top:10px;font-size:13px;color:#ffd99a}
-#arcade .wal{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 0}
-#arcade .wal button{min-height:44px;padding:8px 18px;border:1px solid #5dfaf6;border-radius:30px;background:#0c1129;color:#8ff7f2;font:700 14px system-ui;cursor:pointer}
-#arcade [hidden]{display:none!important}
-#arcade .wal span{font:700 14px ui-monospace,monospace;color:#fff}
-#arcade .board{max-width:640px;margin:18px auto 0;padding:16px 18px;border:1px solid #33507a;border-radius:16px;background:#0c1129;text-align:left}
-#arcade .board h3{margin:0 0 10px;font-size:17px;color:#fff;text-align:center}
-#arcade .board ol{list-style:none;margin:0;padding:0}
-#arcade .board li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #1e2b4d;font:600 14px ui-monospace,monospace;color:#cfe3ff}
-#arcade .board li:last-child{border:0}
-#arcade .board li b{width:34px;color:#5dfaf6}
-#arcade .board li span{flex:1}
-#arcade .board li i{font-style:normal;color:#fff}
-#arcade .board li.me{background:#16254a;border-radius:8px;color:#fff}
-#arcade .board .empty{justify-content:center;color:#8da2c8}
-#arcade .air{max-width:640px;margin:14px auto 0;padding:12px 14px;border:1px dashed #b99bff;border-radius:12px;font-size:13.5px;line-height:1.6;color:#e0d6ff;background:#1a1340}
-#arcade #arcMsg{min-height:20px;margin-top:8px;font-size:14px;color:#8ff7f2}
+#arcade{max-width:1100px;width:calc(100% - 24px);margin:24px auto;box-sizing:border-box;border:1px solid #2f5f86;border-radius:24px;background:#080d1f;color:#eaf6ff;overflow:hidden;display:grid;grid-template-columns:1.25fr 1fr;align-items:center}
+#arcade .art{display:block;align-self:stretch;min-height:300px}
+#arcade .art img{display:block;width:100%;height:100%;object-fit:cover}
+#arcade .txt{padding:clamp(22px,3.4vw,44px)}
+#arcade h2{margin:0;font-size:16px;font-weight:700;color:#5dfaf6}
+#arcade h3{margin:8px 0 12px;font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.02em;color:#fff}
+#arcade p{max-width:46ch;margin:0;color:#c9d5f0}
+#arcade .play{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:22px 0 18px;padding:12px 38px;border-radius:40px;background:#5dfaf6;color:#060b1f;font-size:18px;font-weight:800}
+#arcade .play:hover,#arcade .play:focus-visible{filter:brightness(1.12);outline:3px solid #fff}
+#arcade .note{font-size:14px;color:#aebfe0}
+@media(max-width:760px){#arcade{grid-template-columns:1fr}#arcade .art{min-height:0;aspect-ratio:2/1}#arcade .play{width:100%}}
 </style>
-<div class="tag">QUXO ARCADE</div>
-<h2 id="arcTitle" data-a="title">QUXO Arcade</h2>
-<p class="sub" data-a="sub"></p>
-<div class="wal"><button type="button" data-w="p">Phantom</button><button type="button" data-w="s">Solflare</button><span id="arcAddr"></span><button type="button" id="arcOff" hidden data-a="disc"></button></div>
-<div class="tabs" role="group"><button type="button" data-g="0" aria-pressed="true" data-a="t1"></button><button type="button" data-g="1" aria-pressed="false" data-a="t2"></button></div>
-<canvas id="arcCv" width="960" height="720" tabindex="0" role="img" aria-label="QUXO mini game"></canvas>
-<div class="bar"><span><span data-a="score"></span> <b id="arcScore">0</b></span><span><span data-a="best"></span> <b id="arcBest">0</b></span></div>
-<p class="how" id="arcHow"></p>
-<p id="arcMsg" role="status"></p>
-<div class="board"><h3 data-a="rank"></h3><ol id="arcBoard"></ol></div>
-<p class="air" data-a="air"></p>
-<p class="note" data-a="priv"></p>
-<p class="note" data-a="note"></p>
+<a class="art" href="game.html" tabindex="-1" aria-hidden="true"><img src="runner.webp" width="1200" height="600" loading="lazy" alt=""></a>
+<div class="txt"><h2 id="arcTitle">QUXO Arcade</h2><h3 data-a="1">Entangled Runner</h3><p data-a="2">Push the robot and the coin moves the opposite way. Keep both safe with one finger.</p><a class="play" href="game.html" data-a="3">Play now</a><p class="note" data-a="4">Free to play. No wallet and no payment. The coins in the game are free points, not QUXO tokens.</p></div>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
- const W=480,H=360,cv=document.getElementById('arcCv'),ctx=cv.getContext('2d');ctx.scale(2,2)
- const keys='title|sub|t1|t2|start|over|score|best|how1|how2|note|disc|rank|empty|noWallet|saved|cancel|fail|missing|air|priv'.split('|')
- const text={
- en:'QUXO Arcade|Free to play. No payment needed to join.|Space Dodge|Robot Jump|Tap to start|Game over · tap to retry|Score|Best|Drag, or use ← → keys, to move the ship.|Tap, click or press Space to jump.|Just for fun. Your best score is also kept on this device.|Disconnect|Leaderboard (Top 10)|No scores yet. Be the first!|Connect a wallet to save your score on the leaderboard.|Saved! Your rank:|Not signed, so the score was not saved.|Could not save the score. Please try again.|Open this page in your wallet app or install the wallet extension.|Top 3 on the leaderboard are planned to be eligible for a future airdrop. The reward, amount and timing are not decided, may change or be cancelled, and cheating (tampering or automated play) will be disqualified.|Connecting a wallet only shows part of its address (first and last 4 characters) on the leaderboard. Signing a message is free and does not move funds.',
- ko:'QUXO 아케이드|무료로 즐기는 미니게임입니다. 참여에 결제가 필요 없습니다.|우주선 피하기|로봇 점프|터치해서 시작|게임 오버 · 터치해서 다시 하기|점수|최고|드래그하거나 ← → 키로 우주선을 움직이세요.|터치, 클릭 또는 스페이스바로 점프하세요.|재미로 즐겨주세요. 내 최고 점수는 이 기기에도 저장됩니다.|연결 해제|순위표 (상위 10명)|아직 기록이 없습니다. 첫 번째 주인공이 되어 보세요!|지갑을 연결하면 점수가 순위표에 기록됩니다.|기록되었습니다! 내 순위:|서명하지 않아 점수가 기록되지 않았습니다.|점수를 저장하지 못했습니다. 다시 시도해 주세요.|지갑 앱의 브라우저로 열거나 지갑 확장 프로그램을 설치하세요.|순위표 1~3등은 추후 에어드랍 대상으로 계획하고 있습니다. 보상 내용·수량·시기는 아직 정해지지 않았고 변경되거나 취소될 수 있으며, 조작이나 자동 플레이 같은 부정 행위가 확인되면 제외됩니다.|지갑을 연결하면 주소의 앞뒤 4글자만 순위표에 표시됩니다. 메시지 서명은 무료이며 자금이 이동하지 않습니다.',
- ja:'QUXO アーケード|無料で遊べるミニゲーム。参加に支払いは不要です。|宇宙船よけ|ロボットジャンプ|タップして開始|ゲームオーバー · タップで再挑戦|スコア|ベスト|ドラッグまたは ← → キーで宇宙船を動かします。|タップ、クリック、スペースキーでジャンプ。|お楽しみください。ベストスコアはこの端末にも保存されます。|接続解除|ランキング（上位10名）|まだ記録がありません。最初の一人になりましょう！|ウォレットを接続するとスコアがランキングに記録されます。|記録しました！順位：|署名されなかったため、スコアは保存されていません。|スコアを保存できませんでした。もう一度お試しください。|ウォレットアプリのブラウザで開くか、拡張機能をインストールしてください。|ランキング1〜3位は、将来のエアドロップ対象とする予定です。内容・数量・時期は未定で、変更または中止される場合があり、不正行為（改ざん・自動プレイ）は失格となります。|ウォレットを接続すると、アドレスの先頭と末尾4文字のみがランキングに表示されます。署名は無料で、資金は移動しません。',
- 'zh-Hans':'QUXO 街机|免费小游戏，参加无需付费。|太空躲避|机器人跳跃|点击开始|游戏结束 · 点击重试|得分|最高|拖动或使用 ← → 键移动飞船。|点击或按空格键跳跃。|请尽情娱乐。你的最高分也会保存在此设备上。|断开连接|排行榜（前10名）|还没有记录，来当第一名吧！|连接钱包后，成绩会记录到排行榜。|已记录！你的排名：|未签名，成绩未保存。|无法保存成绩，请重试。|请在钱包应用内的浏览器中打开，或安装钱包扩展程序。|排行榜前3名计划成为未来空投的对象。奖励内容、数量和时间尚未确定，可能变更或取消，作弊（篡改或自动游戏）将被取消资格。|连接钱包后，排行榜只显示地址的前后4个字符。签名消息免费，不会转移资金。',
- es:'QUXO Arcade|Juego gratis. No necesitas pagar para participar.|Esquiva espacial|Salto del robot|Toca para empezar|Fin del juego · toca para reintentar|Puntos|Mejor|Arrastra o usa las teclas ← → para mover la nave.|Toca, haz clic o pulsa Espacio para saltar.|Para divertirte. Tu mejor puntuación también se guarda en este dispositivo.|Desconectar|Clasificación (Top 10)|Aún no hay puntuaciones. ¡Sé el primero!|Conecta una wallet para guardar tu puntuación en la clasificación.|¡Guardado! Tu puesto:|No se firmó, así que la puntuación no se guardó.|No se pudo guardar la puntuación. Inténtalo de nuevo.|Abre esta página en el navegador de tu wallet o instala su extensión.|Los 3 primeros de la clasificación podrían recibir un airdrop futuro. La recompensa, cantidad y fecha no están decididas, pueden cambiar o cancelarse, y las trampas (manipulación o juego automático) quedarán descalificadas.|Al conectar una wallet solo se muestran los primeros y últimos 4 caracteres de su dirección. Firmar un mensaje es gratis y no mueve fondos.',
- fr:'QUXO Arcade|Jeu gratuit. Aucun paiement requis pour participer.|Esquive spatiale|Saut du robot|Touchez pour commencer|Partie terminée · touchez pour rejouer|Score|Meilleur|Faites glisser ou utilisez ← → pour déplacer le vaisseau.|Touchez, cliquez ou appuyez sur Espace pour sauter.|Pour le plaisir. Votre meilleur score est aussi gardé sur cet appareil.|Déconnecter|Classement (Top 10)|Aucun score pour l’instant. Soyez le premier !|Connectez un portefeuille pour enregistrer votre score.|Enregistré ! Votre rang :|Non signé, le score n’a pas été enregistré.|Impossible d’enregistrer le score. Réessayez.|Ouvrez cette page dans le navigateur de votre portefeuille ou installez son extension.|Les 3 premiers du classement pourraient recevoir un airdrop futur. La récompense, le montant et la date ne sont pas décidés, peuvent changer ou être annulés, et la triche (manipulation ou jeu automatique) entraîne la disqualification.|La connexion n’affiche que les 4 premiers et 4 derniers caractères de l’adresse. La signature est gratuite et ne déplace aucun fonds.'}
- let T=text.en.split('|')
- const tx=k=>T[keys.indexOf(k)]
- const $=id=>document.getElementById(id)
- const API='https://app.quxo.me'
- let g=0,mode='idle',score=0,last=0,raf=0,bests=[0,0],prov=null,addr='',sessionId=''
- const short=a=>a.slice(0,4)+'…'+a.slice(-4)
- const setMsg=t=>{$('arcMsg').textContent=t||''}
- async function api(path,body){
-  const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'error');return d
- }
- let rowsCache=[]
- async function loadBoard(){
-  try{rowsCache=(await api('/api/arcade/board?game='+g)).board}catch{rowsCache=[]}
-  renderBoard()
- }
- function renderBoard(){
-  const ol=$('arcBoard'),rows=rowsCache
-  ol.textContent=''
-  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent=tx('empty');ol.append(li);return}
-  rows.forEach((r,i)=>{
-   const li=document.createElement('li'),n=document.createElement('b'),w=document.createElement('span'),sc=document.createElement('i')
-   n.textContent=['🥇','🥈','🥉'][i]||'#'+(i+1);w.textContent=r.w;sc.textContent=r.s
-   if(addr&&r.w===short(addr))li.className='me'
-   li.append(n,w,sc);ol.append(li)
-  })
- }
- async function sign(m){
-  const r=await prov.signMessage(new TextEncoder().encode(m),'utf8')
-  return btoa(String.fromCharCode(...(r.signature||r)))
- }
- async function finish(){
-  const sc=score,gm=g,id=sessionId
-  if(!addr){setMsg(tx('noWallet'));return}
-  const key='quxoSub'+gm+addr;let sub=0;try{sub=+localStorage.getItem(key)||0}catch{}
-  if(!id||sc<1||sc<=sub){setMsg('');return}
-  let sig
-  try{setMsg('…');sig=await sign('QUXO Arcade|'+id+'|'+sc)}catch{setMsg(tx('cancel'));return}
-  try{
-   const r=await api('/api/arcade/submit',{id,score:sc,sig})
-   try{localStorage.setItem(key,sc)}catch{}
-   setMsg(tx('saved')+' #'+r.rank);loadBoard()
-  }catch{setMsg(tx('fail'))}
- }
- const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
- async function connect(kind){
-  const p=kind==='p'?window.phantom?.solana:window.solflare,ok=kind==='p'?p&&p.isPhantom:p&&p.isSolflare
-  if(!ok){
-   if(mobile){const base=kind==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/';location.href=base+encodeURIComponent(location.href)+'?ref='+encodeURIComponent(location.origin);return}
-   setMsg(tx('missing'));return
-  }
-  try{const r=await p.connect();prov=p;addr=String((r&&r.publicKey)||p.publicKey)}catch{return}
-  walletUi();setMsg('');loadBoard()
- }
- function walletUi(){
-  document.querySelectorAll('#arcade .wal [data-w]').forEach(b=>b.hidden=!!addr)
-  $('arcAddr').textContent=addr?short(addr):'';$('arcOff').hidden=!addr
- }
- document.querySelectorAll('#arcade .wal [data-w]').forEach(b=>b.onclick=()=>connect(b.dataset.w))
- $('arcOff').onclick=async()=>{try{await prov.disconnect()}catch{};prov=null;addr='';walletUi();loadBoard()}
- for(let i=0;i<2;i++)try{bests[i]=+localStorage.getItem('quxoBest'+i)||0}catch{}
- const saveBest=()=>{if(score>bests[g]){bests[g]=score;try{localStorage.setItem('quxoBest'+g,score)}catch{}}$('arcBest').textContent=bests[g]}
- const rnd=(a,b)=>a+Math.random()*(b-a)
- let stars=Array.from({length:40},()=>({x:rnd(0,W),y:rnd(0,H),s:rnd(.5,2)}))
- const left={l:0,r:0}
- // ── 게임 1: 우주선 피하기 ──
- const dodge={
-  reset(){this.x=W/2;this.tx=W/2;this.rocks=[];this.t=0;this.sp=0},
-  update(dt){
-   this.t+=dt;this.tx=Math.max(18,Math.min(W-18,this.tx+(left.r-left.l)*340*dt))
-   this.x+=(this.tx-this.x)*Math.min(1,dt*14)
-   this.sp-=dt;if(this.sp<=0){this.sp=Math.max(.22,.75-this.t*.01);const r=rnd(9,22);this.rocks.push({x:rnd(r,W-r),y:-r,r,vy:rnd(110,170)+this.t*5,a:rnd(0,6)})}
-   for(const k of this.rocks){k.y+=k.vy*dt;k.a+=dt}
-   this.rocks=this.rocks.filter(k=>k.y<H+40)
-   score=Math.floor(this.t*10)
-   return this.rocks.some(k=>Math.hypot(k.x-this.x,k.y-(H-44))<k.r+10)
-  },
-  draw(){
-   for(const k of this.rocks){ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.a);ctx.fillStyle='#6a4cc4';ctx.shadowColor='#9d8bff';ctx.shadowBlur=12
-    ctx.beginPath();ctx.arc(0,0,k.r,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#4a3496';ctx.beginPath();ctx.arc(k.r*.3,-k.r*.2,k.r*.28,0,7);ctx.fill();ctx.restore()}
-   const y=H-44;ctx.save();ctx.translate(this.x,y);ctx.shadowColor='#5dfaf6';ctx.shadowBlur=16;ctx.fillStyle='#5dfaf6'
-   ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(13,14);ctx.lineTo(0,8);ctx.lineTo(-13,14);ctx.closePath();ctx.fill()
-   ctx.shadowBlur=0;ctx.fillStyle='#061024';ctx.beginPath();ctx.arc(0,-3,4,0,7);ctx.fill()
-   ctx.fillStyle='#ffb35d';ctx.beginPath();ctx.moveTo(-5,12);ctx.lineTo(0,22+Math.random()*6);ctx.lineTo(5,12);ctx.fill();ctx.restore()
-  },
-  press(x){this.tx=x}
- }
- // ── 게임 2: 로봇 점프 ──
- const GY=H-60
- const jump={
-  reset(){this.y=GY;this.vy=0;this.obs=[];this.t=0;this.sp=1;this.d=0},
-  update(dt){
-   this.t+=dt;const v=Math.min(520,230+this.t*6);this.d+=v*dt
-   this.vy+=1500*dt;this.y+=this.vy*dt;if(this.y>=GY){this.y=GY;this.vy=0}
-   this.sp-=dt;if(this.sp<=0){this.sp=rnd(1.05,1.8);this.obs.push({x:W+20,w:rnd(18,32),h:rnd(28,58)})}
-   for(const o of this.obs)o.x-=v*dt
-   this.obs=this.obs.filter(o=>o.x>-60)
-   score=Math.floor(this.d/10)
-   return this.obs.some(o=>o.x<68+11&&o.x+o.w>68-11&&this.y>GY-o.h+4)
-  },
-  draw(){
-   ctx.strokeStyle='#5dfaf6';ctx.shadowColor='#5dfaf6';ctx.shadowBlur=10;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,GY+1);ctx.lineTo(W,GY+1);ctx.stroke();ctx.shadowBlur=0
-   ctx.fillStyle='#0d1a3a';ctx.fillRect(0,GY+3,W,H-GY)
-   for(const o of this.obs){ctx.fillStyle='#8a6af0';ctx.shadowColor='#9d8bff';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(o.x,GY);ctx.lineTo(o.x+o.w/2,GY-o.h);ctx.lineTo(o.x+o.w,GY);ctx.closePath();ctx.fill();ctx.shadowBlur=0}
-   const x=68,y=this.y;ctx.fillStyle='#e9eefc';ctx.beginPath();ctx.roundRect(x-13,y-36,26,34,8);ctx.fill()
-   ctx.fillStyle='#061024';ctx.beginPath();ctx.roundRect(x-9,y-31,18,13,6);ctx.fill()
-   ctx.fillStyle='#5dfaf6';ctx.shadowColor='#5dfaf6';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x-3,y-25,2,0,7);ctx.arc(x+3,y-25,2,0,7);ctx.fill();ctx.shadowBlur=0
-   ctx.fillStyle='#b99bff';const f=Math.floor(this.d/14)%2;ctx.fillRect(x-9,y-2,6,this.y<GY?4:(f?2:4));ctx.fillRect(x+3,y-2,6,this.y<GY?4:(f?4:2))
-  },
-  press(){if(this.y>=GY)this.vy=-520}
- }
- const games=[dodge,jump]
- function overlay(msg,sub){
-  ctx.fillStyle='#050818cc';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 26px system-ui';ctx.shadowColor='#5dfaf6';ctx.shadowBlur=14
-  ctx.fillText(msg,W/2,H/2-6);ctx.shadowBlur=0;if(sub){ctx.font='600 15px system-ui';ctx.fillStyle='#8ff7f2';ctx.fillText(sub,W/2,H/2+26)}
- }
- function draw(dt){
-  const grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#0a0f2c');grd.addColorStop(1,'#13214a');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H)
-  ctx.fillStyle='#cfe6ff';for(const s of stars){s.y+=(g?0:s.s*20)*dt;s.x-=(g?s.s*30:0)*dt;if(s.y>H)s.y=0;if(s.x<0)s.x=W;ctx.globalAlpha=.3+s.s/3;ctx.fillRect(s.x,s.y,s.s,s.s)}ctx.globalAlpha=1
-  games[g].draw()
-  $('arcScore').textContent=score
-  if(mode==='idle')overlay(tx('start'),'')
-  if(mode==='over')overlay(tx('over'),tx('score')+' '+score)
- }
- function frame(now){
-  const dt=Math.min(.05,(now-last)/1000||0);last=now
-  if(mode==='run'&&games[g].update(dt)){mode='over';saveBest();finish()}
-  draw(dt)
-  raf=mode==='run'?requestAnimationFrame(frame):0
- }
- function start(){games[g].reset();score=0;mode='run';setMsg('');sessionId='';if(addr){const gm=g;api('/api/arcade/start',{game:gm,wallet:addr}).then(r=>{if(g===gm)sessionId=r.id}).catch(()=>{})};last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
- function show(){mode='idle';score=0;games[g].reset();$('arcBest').textContent=bests[g];$('arcHow').textContent=tx(g?'how2':'how1');draw(0)}
- function ptX(e){const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W}
- cv.addEventListener('pointerdown',e=>{
-  if(mode!=='run'){start();return}
-  if(g===0)dodge.press(ptX(e));else jump.press()
- })
- cv.addEventListener('pointermove',e=>{if(mode==='run'&&g===0&&(e.pointerType==='touch'||e.buttons||e.pointerType==='mouse'))dodge.press(ptX(e))})
- window.addEventListener('keydown',e=>{
-  const k=e.code;if(!['ArrowLeft','ArrowRight','KeyA','KeyD','Space','ArrowUp','Enter'].includes(k))return
-  if(mode==='run'||document.activeElement===cv){e.preventDefault()}else return
-  if(mode!=='run'){if(k==='Space'||k==='Enter'||k==='ArrowUp')start();return}
-  if(k==='ArrowLeft'||k==='KeyA')left.l=1;if(k==='ArrowRight'||k==='KeyD')left.r=1
-  if(g===1&&(k==='Space'||k==='ArrowUp'))jump.press()
- })
- window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')left.l=0;if(e.code==='ArrowRight'||e.code==='KeyD')left.r=0})
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run'){mode='idle';cancelAnimationFrame(raf);draw(0)}})
- document.querySelectorAll('#arcade .tabs button').forEach(b=>b.onclick=()=>{
-  g=+b.dataset.g;document.querySelectorAll('#arcade .tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));cv.style.touchAction=g?'pan-y':'none';cancelAnimationFrame(raf);setMsg('');show();loadBoard()
- })
- function paint(){
-  T=(text[document.documentElement.lang]||text.en).split('|')
-  document.querySelectorAll('#arcade [data-a]').forEach(e=>e.textContent=tx(e.dataset.a))
-  renderBoard();if(mode==='run')return;show()
- }
+ const text={"en": ["QUXO Arcade", "Entangled Runner", "Push the robot and the coin moves the opposite way. Keep both safe with one finger.", "Play now", "Free to play. No wallet and no payment. The coins in the game are free points, not QUXO tokens."], "ko": ["QUXO 아케이드", "얽힘 러너", "로봇을 밀면 코인은 반대로 움직여요. 손가락 하나로 둘 다 지켜 주세요.", "게임 시작", "무료 게임입니다. 지갑 연결도 결제도 없습니다. 게임 속 코인은 무료 점수이며 QUXO 토큰이 아닙니다."], "ja": ["QUXO アーケード", "エンタングル・ランナー", "ロボットを動かすと、コインは反対に動きます。指一本で両方を守りましょう。", "ゲームを始める", "無料で遊べます。ウォレット接続も決済もありません。ゲーム内のコインは無料ポイントで、QUXOトークンではありません。"], "zh-Hans": ["QUXO 街机", "纠缠跑者", "推动机器人，金币会向相反方向移动。用一根手指保护它们俩。", "开始游戏", "免费游戏，无需钱包，也没有付款。游戏中的体验币是免费点数，不是 QUXO 代币。"], "es": ["QUXO Arcade", "Entangled Runner", "Mueve el robot y la moneda irá al lado contrario. Protege a los dos con un solo dedo.", "Jugar ahora", "Juego gratis, sin wallet ni pagos. Las monedas del juego son puntos gratuitos, no tokens QUXO."], "fr": ["QUXO Arcade", "Entangled Runner", "Déplacez le robot, la pièce part dans l’autre sens. Protégez les deux d’un seul doigt.", "Jouer", "Jeu gratuit, sans portefeuille ni paiement. Les pièces du jeu sont des points gratuits, pas des tokens QUXO."]}
+ function paint(){const t=text[document.documentElement.lang]||text.en;document.getElementById('arcTitle').textContent=t[0];document.querySelectorAll('#arcade [data-a]').forEach(e=>e.textContent=t[e.dataset.a])}
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
- paint();walletUi();loadBoard()
+ paint()
 })
 </script>
 </section>
