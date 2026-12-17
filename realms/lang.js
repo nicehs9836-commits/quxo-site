@@ -209,7 +209,6 @@ const LANG={
 "레벨 {0} · {1} 골드":["Lv {0} · {1} gold","Lv {0} · {1}ゴールド","{0}级 · {1}金币","Nv {0} · {1} oro","Nv {0} · {1} or"],
 "물약":["Potion","薬","药水","Poción","Potion"],
 "{0}에게 말 걸기":["Talk to {0}","{0}に話しかける","与{0}交谈","Hablar con {0}","Parler à {0}"],
-"보스 부르기":["Call the boss","ボスを呼ぶ","召唤首领","Llamar al jefe","Appeler le boss"],
 "상처가 나았어요. 물약도 최소 5개로 채워 드렸어요.":["You are healed, and stocked up to at least 5 potions.","傷が癒えました。薬も最低5個まで補充しました。","伤口已痊愈，药水也补充到至少5瓶。","Estás curado y tienes al menos 5 pociones.","Vous êtes soigné, avec au moins 5 potions."],
 "장신구 없음":["No trinket","装飾品なし","无饰品","Sin accesorio","Aucun bijou"],
 "공격":["Attack","攻撃","攻击","Ataque","Attaque"],
@@ -248,7 +247,7 @@ const LANG={
 "영웅 바꾸기":["Change hero","英雄を変える","更换英雄","Cambiar de héroe","Changer de héros"],
 "레벨과 장비는 그대로 두고 언제든 바꿀 수 있어요.":["Switch any time. Level and gear stay the same.","レベルと装備はそのまま、いつでも変えられます。","随时可更换，等级和装备不变。","Cambia cuando quieras. Nivel y equipo se mantienen.","Changez quand vous voulez. Niveau et équipement restent."],
 "조작":["Controls","操作","操作","Controles","Commandes"],
-"PC는 방향키나 WASD로 이동, 스페이스로 공격, 1~4로 기술, Shift로 회피, Q로 물약, F로 대화와 보스 부르기입니다.":["On a computer: arrows or WASD to move, Space to attack, 1–4 for skills, Shift to dodge, Q for a potion, F to talk or call the boss.","PCでは矢印キーかWASDで移動、スペースで攻撃、1~4で技、Shiftで回避、Qで薬、Fで会話とボス呼び出しです。","电脑：方向键或WASD移动，空格攻击，1~4技能，Shift闪避，Q药水，F对话和召唤首领。","En ordenador: flechas o WASD para moverte, Espacio para atacar, 1–4 habilidades, Shift esquivar, Q poción, F hablar o llamar al jefe.","Sur ordinateur : flèches ou WASD pour bouger, Espace pour attaquer, 1–4 compétences, Maj pour esquiver, Q potion, F parler ou appeler le boss."],
+"PC는 방향키나 WASD로 이동, 스페이스로 공격, 1~4로 기술, Shift로 회피, Q로 물약, F로 대화입니다.":["On a computer: arrows or WASD to move, Space to attack, 1–4 for skills, Shift to dodge, Q for a potion, F to talk.","PCでは矢印キーかWASDで移動、スペースで攻撃、1~4で技、Shiftで回避、Qで薬、Fで会話です。","电脑：方向键或WASD移动，空格攻击，1~4技能，Shift闪避，Q药水，F对话。","En ordenador: flechas o WASD para moverte, Espacio para atacar, 1–4 habilidades, Shift esquivar, Q poción, F hablar.","Sur ordinateur : flèches ou WASD pour bouger, Espace pour attaquer, 1–4 compétences, Maj pour esquiver, Q potion, F parler."],
 "진행 상황이 연결한 지갑에 저장되고 있어요.":["Your progress is being saved to your wallet.","進行状況は接続中のウォレットに保存されています。","进度正在保存到已连接的钱包。","Tu progreso se guarda en tu wallet.","Votre progression est enregistrée sur votre wallet."],
 "진행 상황은 이 기기의 이 브라우저에만 저장돼요. QUXO 상점에서 지갑을 연결하면 다른 기기에서도 이어서 할 수 있어요.":["Progress is saved only in this browser. Connect a wallet in the QUXO shop to continue on other devices.","進行状況はこのブラウザにのみ保存されます。QUXOショップでウォレットを接続すると別の端末でも続けられます。","进度仅保存在此浏览器。在QUXO商店连接钱包后可在其他设备继续。","El progreso solo se guarda en este navegador. Conecta una wallet en la tienda QUXO para seguir en otros dispositivos.","La progression n’est enregistrée que dans ce navigateur. Connectez un wallet dans la boutique QUXO pour continuer ailleurs."],
 "그림과 음악":["Art and music","絵と音楽","美术与音乐","Arte y música","Graphismes et musique"],
@@ -312,5 +311,15 @@ const LANG={
 "망령 소환사":["Wraith Summoner", "亡霊の召喚士", "亡灵召唤师", "Invocadora de Espectros", "Invocatrice de Spectres"],
 "골드 수련":["Gold training", "ゴールド修練", "金币修炼", "Entrenamiento con oro", "Entraînement à l’or"],
 "한 번 익히면 계속 남아요. 능력치마다 두 번까지 배울 수 있어요.":["Training is permanent. You can train each stat twice.", "一度覚えると永続します。能力ごとに2回まで学べます。", "修炼永久有效，每项属性最多修炼两次。", "El entrenamiento es permanente. Puedes entrenar cada estadística dos veces.", "L’entraînement est permanent. Chaque statistique s’entraîne deux fois."],
-"모두 배움":["Mastered", "習得済み", "已学满", "Dominado", "Maîtrisé"]
+"모두 배움":["Mastered", "習得済み", "已学满", "Dominado", "Maîtrisé"],
+"눈보라 곰":["Blizzard Cub", "吹雪の子熊", "暴雪小熊", "Osezno de Ventisca", "Ourson du Blizzard"],
+"불꽃 고슴도치":["Flame Hedgehog", "炎のハリネズミ", "火焰刺猬", "Erizo de Fuego", "Hérisson de Feu"],
+"꿈의 수호수":["Dream Guardian", "夢の守護獣", "梦之守护兽", "Guardián de los Sueños", "Gardien des Rêves"],
+"보물 뿔돼지":["Treasure Hornpig", "宝の角ぶた", "宝藏角猪", "Cerdito del Tesoro", "Cochon au Trésor"],
+"골드 획득":["Gold found", "ゴールド獲得", "金币获取", "Oro obtenido", "Or obtenu"],
+"{0} QUXO 쿠폰":["{0} QUXO coupon", "{0} QUXOクーポン", "{0} QUXO优惠券", "Cupón de {0} QUXO", "Coupon de {0} QUXO"],
+"QUXO 상점에서 바로 할인돼요":["Applied automatically in the QUXO shop", "QUXOショップで自動的に割引されます", "在QUXO商店自动抵扣", "Se aplica solo en la tienda QUXO", "Appliqué d’office dans la boutique QUXO"],
+"쿠폰 {0} QUXO 할인":["{0} QUXO coupon applied", "クーポン {0} QUXO割引", "优惠券抵扣{0} QUXO", "Cupón de {0} QUXO aplicado", "Coupon de {0} QUXO appliqué"],
+"상점 쿠폰 {0} QUXO":["Shop coupons: {0} QUXO", "ショップクーポン {0} QUXO", "商店优惠券：{0} QUXO", "Cupones de tienda: {0} QUXO", "Coupons boutique : {0} QUXO"],
+"단계를 깨면 나오는 상자에서 {0}% 확률로 {1} QUXO 쿠폰이 나와요. 단계마다 한 번이고, 아이템 값의 절반까지 할인돼요. 보물상자에는 쓸 수 없고 코인으로 바꿀 수 없어요.":["The chest at the end of a stage has a {0}% chance of a {1} QUXO coupon, once per stage. Coupons cover up to half an item’s price. They do not work on treasure chests and cannot be exchanged for coins.", "ステージ終了時の箱から{0}%の確率で{1} QUXOクーポンが出ます。各ステージ1回、アイテム価格の半額まで割引できます。宝箱には使えず、コインには交換できません。", "每关结束的箱子有{0}%概率开出{1} QUXO优惠券，每关一次，最多抵扣道具价格的一半。不能用于宝箱，也不能兑换成代币。", "El cofre al final de cada fase tiene un {0} % de dar un cupón de {1} QUXO, una vez por fase. Cubre hasta la mitad del precio. No sirve para cofres del tesoro ni se cambia por monedas.", "Le coffre de fin d’étape a {0} % de chances de donner un coupon de {1} QUXO, une fois par étape. Il couvre jusqu’à la moitié du prix. Inutilisable sur les coffres au trésor, non échangeable en jetons."]
 }
