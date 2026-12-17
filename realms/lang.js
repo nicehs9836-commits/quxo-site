@@ -352,5 +352,7 @@ const LANG={
 "신비의 성배":["Mystic Chalice", "神秘の聖杯", "神秘圣杯", "Cáliz Místico", "Calice Mystique"],
 "서리 장갑":["Frost Gloves", "霜の手袋", "冰霜手套", "Guantes de Escarcha", "Gants de Givre"],
 "해방의 목걸이":["Pendant of Release", "解放の首飾り", "解放项链", "Colgante Liberador", "Pendentif Libérateur"],
-"빙정 투구":["Ice Crystal Helm", "氷晶の兜", "冰晶头盔", "Yelmo de Cristal Helado", "Heaume de Cristal"]
+"빙정 투구":["Ice Crystal Helm", "氷晶の兜", "冰晶头盔", "Yelmo de Cristal Helado", "Heaume de Cristal"],
+"기술 공격력":["Skill damage", "技の攻撃力", "技能伤害", "Daño de habilidad", "Dégâts de compétence"],
+"기사 무기는 체력, 검객 무기는 치명타, 마도사 무기는 기술 공격력이 더 붙어요.":["Knight weapons add health, blade weapons critical chance, and mage weapons skill damage.", "騎士の武器は体力、剣客の武器は会心、魔道士の武器は技の攻撃力が上がります。", "骑士武器增加生命，剑客武器增加暴击，法师武器增加技能伤害。", "Las armas de caballera dan vida, las de filo crítico y las de maga daño de habilidad.", "Les armes de chevalière donnent de la vie, celles de lame du critique, celles de mage des dégâts de compétence."]
 }
