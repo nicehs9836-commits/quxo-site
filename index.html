@@ -129,6 +129,37 @@ window.addEventListener('DOMContentLoaded',()=>{
 })
 </script>
 </section>
+<section id="arcade2" aria-labelledby="arc2Title">
+<style>
+#arcade2{max-width:1100px;width:calc(100% - 24px);margin:24px auto;box-sizing:border-box;border:1px solid #6a4bc8;border-radius:24px;background:#1c1240;color:#f6f0ff;overflow:hidden;display:grid;grid-template-columns:1fr 1.25fr;align-items:center}
+#arcade2 .art{display:block;align-self:stretch;min-height:300px;order:2}
+#arcade2 .art img{display:block;width:100%;height:100%;object-fit:cover}
+#arcade2 .txt{padding:clamp(22px,3.4vw,44px)}
+#arcade2 h2{margin:0;font-size:16px;font-weight:700;color:#ff9ad1}
+#arcade2 h3{margin:8px 0 12px;font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.02em;color:#fff}
+#arcade2 h3 em{display:block;font-style:normal;font-size:.5em;color:#ffc93c;letter-spacing:0}
+#arcade2 p{max-width:46ch;margin:0;color:#ddd2f5}
+#arcade2 .play{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:22px 0 18px;padding:12px 38px;border-radius:40px;background:#ffc93c;color:#2a1500;font-size:18px;font-weight:800}
+#arcade2 .play:hover,#arcade2 .play:focus-visible{filter:brightness(1.1);outline:3px solid #fff}
+#arcade2 .note{font-size:14px;color:#c4b6e6}
+@media(max-width:760px){#arcade2{grid-template-columns:1fr}#arcade2 .art{order:0;min-height:0;aspect-ratio:16/9}#arcade2 .play{width:100%}}
+</style>
+<a class="art" href="pop/" tabindex="-1" aria-hidden="true"><img src="pop.webp" width="1200" height="675" loading="lazy" alt=""></a>
+<div class="txt"><h2 id="arc2Title">QUXO Arcade</h2><h3>Entangled Pop <em>with QUXO</em></h3><p data-b="1">A cute match-3 puzzle with 10,000 levels.</p><a class="play" href="pop/" data-b="2">Play now</a><p class="note" data-b="3"></p></div>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ const text={"en":["QUXO Arcade","Swap cute animal friends, make line, bomb and rainbow pieces, and clear 10,000 levels of ice and crates.","Play now","Free to play without a wallet. Optional boosters (hammer, shuffle, +5 moves, rainbow star) can be bought with QUXO or USDT."],
+ "ko":["QUXO 아케이드","귀여운 동물 친구들을 맞춰 터뜨리고, 줄·폭탄·무지개 조각을 만들어 얼음과 상자로 가득한 10,000개 레벨에 도전하세요.","게임 시작","지갑 없이도 무료로 즐길 수 있어요. 망치, 섞기, 이동 +5, 무지개 별 같은 도움 아이템은 원하면 QUXO나 USDT로 살 수 있어요."],
+ "ja":["QUXOアーケード","かわいい動物たちをそろえて弾けさせ、ライン・ボム・虹のピースを作って、氷と箱だらけの10,000レベルに挑戦しよう。","ゲームスタート","ウォレットなしで無料で遊べます。ハンマー、シャッフル、手数+5、虹の星などの補助アイテムは、必要ならQUXOまたはUSDTで購入できます。"],
+ "zh-Hans":["QUXO 游乐场","交换可爱的小动物，做出直线、炸弹和彩虹棋子，挑战 10,000 个充满冰块和箱子的关卡。","开始游戏","无需钱包即可免费游玩。锤子、洗牌、+5 步、彩虹星等辅助道具可按需用 QUXO 或 USDT 购买。"],
+ "es":["QUXO Arcade","Intercambia animalitos adorables, crea piezas de línea, bomba y arcoíris, y supera 10.000 niveles de hielo y cajas.","Jugar","Gratis sin billetera. Los potenciadores opcionales (martillo, mezcla, +5 jugadas, estrella arcoíris) se pueden comprar con QUXO o USDT."],
+ "fr":["QUXO Arcade","Échangez d’adorables bestioles, créez des pièces ligne, bombe et arc-en-ciel, et relevez 10 000 niveaux de glace et de caisses.","Jouer","Gratuit sans portefeuille. Les bonus facultatifs (marteau, mélange, +5 coups, étoile arc-en-ciel) s’achètent en QUXO ou en USDT."]}
+ function paint(){const t=text[document.documentElement.lang]||text.en;document.getElementById('arc2Title').textContent=t[0];document.querySelectorAll('#arcade2 [data-b]').forEach(e=>e.textContent=t[e.dataset.b])}
+ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ paint()
+})
+</script>
+</section>
 <section id="orbit" aria-labelledby="orbitTitle">
 <style>
 #orbit{max-width:1100px;width:calc(100% - 24px);margin:24px auto;padding:clamp(22px,4vw,38px) 0;box-sizing:border-box;overflow:hidden;border:1px solid #2f5f86;border-radius:24px;background:radial-gradient(ellipse at 15% 0,#3b1d6e 0,transparent 55%),#080d1f;color:#eaf6ff;text-align:center;word-break:keep-all}
