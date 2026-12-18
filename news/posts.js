@@ -2,7 +2,7 @@
 // Body lines: a line starting with "• " shows as a bullet.
 const POSTS=[
 {id:'2026-12-19-strike-force-q',date:'2026-12-19',tag:'dev',
- img:['img/sfq-poster.webp','img/sfq-poster-tall.webp'],
+ img:['img/sfq-poster-en.webp','img/sfq-poster-tall-en.webp'],
  links:[['STRIKE FORCE Q','../defense/']],
  title:{
   en:'New game: STRIKE FORCE Q (free test)',
