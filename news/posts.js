@@ -1,6 +1,17 @@
 // QUXO notices. Newest first. Each text has en, ko, ja, zh-Hans, es, fr.
 // Body lines: a line starting with "• " shows as a bullet.
 const POSTS=[
+{id:'2026-12-18-christmas',date:'2026-12-18',tag:'notice',
+ img:['img/christmas-2026.webp','img/christmas-2026-tall.webp'],
+ links:[['Entangled Realms','../realms/'],['Entangled Pop','../pop/']],
+ title:{en:'Merry Christmas from QUXO',ko:'QUXO와 함께하는 메리 크리스마스',ja:'QUXOからメリークリスマス',"zh-Hans":'QUXO 祝您圣诞快乐',es:'Feliz Navidad de parte de QUXO',fr:'Joyeux Noël de la part de QUXO'},
+ body:{
+  en:['Santa QUXO is on the way with a sack full of gifts!','Thank you to everyone who has been with QUXO this year. Until December 26, the homepage is dressed up for Christmas.','Spend the holidays with Entangled Realms and Entangled Pop, both free to play in your browser.','We wish you a warm and happy holiday season.'],
+  ko:['산타 큐쏘가 선물 자루를 가득 들고 찾아갑니다!','올 한 해 QUXO와 함께해 주신 모든 분께 감사드립니다. 12월 26일까지 홈페이지를 크리스마스 분위기로 꾸몄습니다.','브라우저에서 무료로 즐길 수 있는 Entangled Realms와 Entangled Pop으로 즐거운 연말 보내세요.','따뜻하고 행복한 크리스마스 되세요.'],
+  ja:['サンタQUXOがプレゼントいっぱいの袋を持ってやってきます！','今年QUXOと一緒に歩んでくださった皆さまに感謝いたします。12月26日まで、ホームページをクリスマス仕様に飾りました。','ブラウザで無料で遊べるEntangled RealmsとEntangled Popで、楽しい年末をお過ごしください。','あたたかく幸せなクリスマスをお迎えください。'],
+  "zh-Hans":['圣诞 QUXO 背着满满一袋礼物来啦！','感谢今年与 QUXO 同行的每一位朋友。12 月 26 日前，官网将换上圣诞装扮。','欢迎在浏览器中免费畅玩 Entangled Realms 和 Entangled Pop，度过愉快的年末。','祝您度过温暖幸福的圣诞节。'],
+  es:['¡Santa QUXO ya viene con un saco lleno de regalos!','Gracias a todos los que han acompañado a QUXO este año. Hasta el 26 de diciembre, la web luce decoración navideña.','Disfruta las fiestas con Entangled Realms y Entangled Pop, gratis en tu navegador.','Te deseamos una Navidad cálida y feliz.'],
+  fr:['Le Père Noël QUXO arrive avec une hotte pleine de cadeaux !','Merci à toutes celles et ceux qui ont accompagné QUXO cette année. Jusqu’au 26 décembre, le site se pare de ses habits de Noël.','Passez les fêtes avec Entangled Realms et Entangled Pop, gratuits dans votre navigateur.','Nous vous souhaitons un Noël chaleureux et heureux.']}},
 {id:'2026-12-18-presale-burn',date:'2026-12-18',tag:'plan',thumb:'../quxo-200.png',
  title:{
   en:'Plan: all unsold presale QUXO to be burned after the presale',
