@@ -134,56 +134,53 @@ window.addEventListener('DOMContentLoaded',()=>{
 </section>
 <section id="arcade" aria-labelledby="arcTitle">
 <style>
-#arcade{max-width:1100px;width:calc(100% - 24px);margin:24px auto;box-sizing:border-box;border:1px solid #2f5f86;border-radius:24px;background:#080d1f;color:#eaf6ff;overflow:hidden;display:grid;grid-template-columns:1.25fr 1fr;align-items:center}
-#arcade .art{display:block;align-self:stretch;min-height:300px}
-#arcade .art img{display:block;width:100%;height:100%;object-fit:cover}
-#arcade .txt{padding:clamp(22px,3.4vw,44px)}
-#arcade h2{margin:0;font-size:16px;font-weight:700;color:#5dfaf6}
-#arcade h3{margin:8px 0 12px;font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.02em;color:#fff}
-#arcade p{max-width:46ch;margin:0;color:#c9d5f0}
-#arcade .play{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:22px 0 18px;padding:12px 38px;border-radius:40px;background:#5dfaf6;color:#060b1f;font-size:18px;font-weight:800}
-#arcade .play:hover,#arcade .play:focus-visible{filter:brightness(1.12);outline:3px solid #fff}
-#arcade .note{font-size:14px;color:#aebfe0}
-#arcade h3 em{display:block;font-style:normal;font-size:.5em;color:#f2c14e;letter-spacing:0}
-@media(max-width:760px){#arcade{grid-template-columns:1fr}#arcade .art{min-height:0;aspect-ratio:2/1}#arcade .play{width:100%}}
+#arcade{max-width:1100px;width:calc(100% - 24px);margin:24px auto;box-sizing:border-box;padding:clamp(16px,3vw,32px);border:1px solid #2f5f86;border-radius:24px;background:radial-gradient(ellipse at 80% 0,#2a1d5e 0,transparent 60%),#080d1f;color:#eaf6ff}
+#arcade *{box-sizing:border-box}
+#arcade .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+#arcade h2{margin:0;font-size:clamp(24px,3.4vw,36px);letter-spacing:-.02em;color:#fff}
+#arcade .hd p{margin:4px 0 0;color:#aebfe0;font-size:15px}
+#arcade .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;background:#ffc93c22;color:#ffd866;font-weight:800;font-size:13px;box-shadow:inset 0 0 0 1px #ffc93c66;white-space:nowrap}
+#arcade .chip:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffc93c;box-shadow:0 0 8px #ffc93c}
+#arcade .gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.8vw,18px)}
+#arcade .g{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#111a33;box-shadow:inset 0 0 0 1px #ffffff1f;color:inherit;text-decoration:none;transition:transform .2s}
+#arcade .g:hover,#arcade .g:focus-visible{transform:translateY(-3px);outline:3px solid #fff;outline-offset:2px}
+#arcade .g img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+#arcade .g:nth-child(2) img{object-position:40% 50%}#arcade .g:nth-child(3) img{object-position:62% 50%}
+#arcade .g.n{box-shadow:inset 0 0 0 2px #ff5a4a,0 0 28px #ff5a4a55}
+#arcade .bd{position:absolute;left:8px;top:8px;right:8px;display:flex;justify-content:space-between;gap:4px;pointer-events:none}
+#arcade .new{white-space:nowrap;padding:4px 9px;border-radius:6px;background:#e0322a;color:#fff;font:900 clamp(10px,1.6vw,13px)/1.2 system-ui;letter-spacing:.08em;box-shadow:0 0 16px #e0322aaa;animation:qnew 1.6s ease-in-out infinite}
+@keyframes qnew{50%{box-shadow:0 0 4px #e0322a66}}
+#arcade .tst{align-self:flex-start;font-style:normal;padding:2px 7px;border-radius:5px;background:#ffc93c1f;box-shadow:inset 0 0 0 1px #ffc93c66;color:#ffd866;font:800 clamp(10px,1.3vw,12px)/1.3 system-ui;white-space:nowrap}
+#arcade .in{padding:clamp(8px,1.4vw,16px);display:flex;flex-direction:column;gap:4px;flex:1}
+#arcade .in b{font-size:clamp(13px,2vw,20px);line-height:1.15;color:#fff}
+#arcade .in small{font-family:system-ui,sans-serif;letter-spacing:0;font-size:clamp(11px,1.4vw,14px);color:#9fe7ff;font-weight:700}
+#arcade .in .d{font-size:14px;color:#c9d5f0;margin:4px 0 0}
+#arcade .in .pl{margin-top:auto;padding-top:8px}
+#arcade .in .pl span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:30px;background:#5dfaf6;color:#060b1f;font-weight:900;font-size:clamp(13px,1.6vw,16px)}
+#arcade .g.n .pl span{background:#ffc93c;color:#2a1500}
+#arcade details{margin-top:16px;border-radius:14px;background:#0f1730;box-shadow:inset 0 0 0 1px #ffffff1a}
+#arcade summary{cursor:pointer;padding:12px 16px;font-weight:800;color:#c9d5f0;min-height:44px}
+#arcade details div{padding:0 16px 14px;font-size:14px;color:#aebfe0}
+#arcade details p{margin:8px 0 0}#arcade details b{color:#fff}
+@media(max-width:700px){#arcade .in .d{display:none}#arcade .g img{aspect-ratio:3/4}}
 </style>
-<a class="art" href="realms/" tabindex="-1" aria-hidden="true"><img src="realms.webp" width="1200" height="675" loading="lazy" alt=""></a>
-<div class="txt"><h2 id="arcTitle">QUXO Arcade</h2><h3>Entangled Realms <em>with QUXO</em></h3><p data-a="1">Pick a hero, conquer ten lands and climb an endless tower.</p><a class="play" href="realms/" data-a="2">Play now</a><p class="note" data-a="3"></p></div>
+<div class="hd"><div><h2 id="arcTitle" data-a="0">QUXO Arcade</h2><p data-a="1"></p></div><span class="chip" data-a="2"></span></div>
+<div class="gs">
+<a class="g n" href="defense/"><img src="defense-card.webp" width="480" height="600" loading="lazy" alt=""><span class="bd"><span class="new">NEW</span></span><span class="in"><b>STRIKE FORCE Q</b><small data-a="4"></small><i class="tst" data-a="3"></i><span class="d" data-a="5"></span><span class="pl"><span data-a="6"></span></span></span></a>
+<a class="g" href="realms/"><img src="realms.webp" width="1200" height="675" loading="lazy" alt=""><span class="in"><b>Entangled Realms</b><small data-a="7"></small><i class="tst" data-a="3"></i><span class="d" data-a="8"></span><span class="pl"><span data-a="6"></span></span></span></a>
+<a class="g" href="pop/"><img src="pop.webp" width="1200" height="675" loading="lazy" alt=""><span class="in"><b>Entangled Pop</b><small data-a="9"></small><i class="tst" data-a="3"></i><span class="d" data-a="10"></span><span class="pl"><span data-a="6"></span></span></span></a>
+</div>
+<details><summary data-a="11"></summary><div><p><b>STRIKE FORCE Q</b> · <span data-a="12"></span></p><p><b>Entangled Realms</b> · <span data-a="13"></span></p><p><b>Entangled Pop</b> · <span data-a="14"></span></p></div></details>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
- const text={"en": ["QUXO Arcade", "Pick a hero, conquer ten lands across 100 stages, beat ten bosses and climb an endless tower.", "Play now", "A free test before the main server. Connect a wallet to carry your progress over. Optional items can be bought with USDT or QUXO. Treasure chest odds: special hero 5%, epic gear 8%, rare gear 17%, 10 potions 25%, bag of gold 45%."], "ko": ["QUXO 아케이드", "영웅을 골라 열 곳의 땅, 100단계를 정복하고, 보스 10마리를 쓰러뜨리고, 끝없는 탑에 올라 보세요.", "게임 시작", "본서버 전 무료 테스트입니다. 지갑을 연결하면 본서버로 이어집니다. 원하면 USDT나 QUXO로 아이템을 살 수 있습니다. 보물상자 확률: 특수 캐릭터 5%, 영웅 등급 장비 8%, 희귀 장비 17%, 물약 10개 25%, 골드 주머니 45%."], "ja": ["QUXO アーケード", "英雄を選び、10の地、全100ステージを制覇し、10体のボスを倒して、終わりなき塔に挑みましょう。", "ゲームを始める", "本サーバー前の無料テストです。ウォレットを接続すると本サーバーに引き継げます。アイテムはUSDTまたはQUXOで購入できます。 宝箱の確率: 特別キャラクター5%、英雄級の装備8%、希少な装備17%、薬10個25%、ゴールド袋45%。"], "zh-Hans": ["QUXO 街机", "选择英雄，征服十片土地、共100关，击败十个首领，挑战无尽之塔。", "开始游戏", "正式服前的免费测试。连接钱包即可将进度带到正式服。可选道具使用 USDT 或 QUXO 购买。 宝箱概率：特殊角色5%，史诗装备8%，稀有装备17%，10瓶药水25%，金币袋45%。"], "es": ["QUXO Arcade", "Elige un héroe, conquista diez tierras en 100 fases, vence a diez jefes y sube una torre sin fin.", "Jugar ahora", "Prueba gratuita previa al servidor principal. Conecta una wallet para conservar tu progreso. Los objetos opcionales se compran con USDT o QUXO. Probabilidades del cofre: héroe especial 5 %, equipo épico 8 %, equipo raro 17 %, 10 pociones 25 %, bolsa de oro 45 %."], "fr": ["QUXO Arcade", "Choisissez un héros, conquérez dix terres en 100 étapes, battez dix boss et gravissez une tour sans fin.", "Jouer", "Test gratuit avant le serveur principal. Connectez un portefeuille pour garder votre progression. Des objets facultatifs s’achètent en USDT ou en QUXO. Probabilités du coffre : héros spécial 5 %, équipement épique 8 %, équipement rare 17 %, 10 potions 25 %, bourse d’or 45 %."]}
- function paint(){const t=text[document.documentElement.lang]||text.en;document.getElementById('arcTitle').textContent=t[0];document.querySelectorAll('#arcade [data-a]').forEach(e=>e.textContent=t[e.dataset.a])}
- new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
- paint()
-})
-</script>
-</section>
-<section id="arcade2" aria-labelledby="arc2Title">
-<style>
-#arcade2{max-width:1100px;width:calc(100% - 24px);margin:24px auto;box-sizing:border-box;border:1px solid #6a4bc8;border-radius:24px;background:#1c1240;color:#f6f0ff;overflow:hidden;display:grid;grid-template-columns:1fr 1.25fr;align-items:center}
-#arcade2 .art{display:block;align-self:stretch;min-height:300px;order:2}
-#arcade2 .art img{display:block;width:100%;height:100%;object-fit:cover}
-#arcade2 .txt{padding:clamp(22px,3.4vw,44px)}
-#arcade2 h2{margin:0;font-size:16px;font-weight:700;color:#ff9ad1}
-#arcade2 h3{margin:8px 0 12px;font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.02em;color:#fff}
-#arcade2 h3 em{display:block;font-style:normal;font-size:.5em;color:#ffc93c;letter-spacing:0}
-#arcade2 p{max-width:46ch;margin:0;color:#ddd2f5}
-#arcade2 .play{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:22px 0 18px;padding:12px 38px;border-radius:40px;background:#ffc93c;color:#2a1500;font-size:18px;font-weight:800}
-#arcade2 .play:hover,#arcade2 .play:focus-visible{filter:brightness(1.1);outline:3px solid #fff}
-#arcade2 .note{font-size:14px;color:#c4b6e6}
-@media(max-width:760px){#arcade2{grid-template-columns:1fr}#arcade2 .art{order:0;min-height:0;aspect-ratio:16/9}#arcade2 .play{width:100%}}
-</style>
-<a class="art" href="pop/" tabindex="-1" aria-hidden="true"><img src="pop.webp" width="1200" height="675" loading="lazy" alt=""></a>
-<div class="txt"><h2 id="arc2Title">QUXO Arcade</h2><h3>Entangled Pop <em>with QUXO</em></h3><p data-b="1">A cute match-3 puzzle with 10,000 levels.</p><a class="play" href="pop/" data-b="2">Play now</a><p class="note" data-b="3"></p></div>
-<script>
-window.addEventListener('DOMContentLoaded',()=>{
- const text={"en":["QUXO Arcade","Swap cute animal friends, make line, bomb and rainbow pieces, and clear 10,000 levels of ice and crates.","Play now","Free to play without a wallet. Optional boosters (hammer, shuffle, +5 moves, rainbow star) can be bought with QUXO or USDT."],
- "ko":["QUXO 아케이드","귀여운 동물 친구들을 맞춰 터뜨리고, 줄·폭탄·무지개 조각을 만들어 얼음과 상자로 가득한 10,000개 레벨에 도전하세요.","게임 시작","지갑 없이도 무료로 즐길 수 있어요. 망치, 섞기, 이동 +5, 무지개 별 같은 도움 아이템은 원하면 QUXO나 USDT로 살 수 있어요."],
- "ja":["QUXOアーケード","かわいい動物たちをそろえて弾けさせ、ライン・ボム・虹のピースを作って、氷と箱だらけの10,000レベルに挑戦しよう。","ゲームスタート","ウォレットなしで無料で遊べます。ハンマー、シャッフル、手数+5、虹の星などの補助アイテムは、必要ならQUXOまたはUSDTで購入できます。"],
- "zh-Hans":["QUXO 游乐场","交换可爱的小动物，做出直线、炸弹和彩虹棋子，挑战 10,000 个充满冰块和箱子的关卡。","开始游戏","无需钱包即可免费游玩。锤子、洗牌、+5 步、彩虹星等辅助道具可按需用 QUXO 或 USDT 购买。"],
- "es":["QUXO Arcade","Intercambia animalitos adorables, crea piezas de línea, bomba y arcoíris, y supera 10.000 niveles de hielo y cajas.","Jugar","Gratis sin billetera. Los potenciadores opcionales (martillo, mezcla, +5 jugadas, estrella arcoíris) se pueden comprar con QUXO o USDT."],
- "fr":["QUXO Arcade","Échangez d’adorables bestioles, créez des pièces ligne, bombe et arc-en-ciel, et relevez 10 000 niveaux de glace et de caisses.","Jouer","Gratuit sans portefeuille. Les bonus facultatifs (marteau, mélange, +5 coups, étoile arc-en-ciel) s’achètent en QUXO ou en USDT."]}
- function paint(){const t=text[document.documentElement.lang]||text.en;document.getElementById('arc2Title').textContent=t[0];document.querySelectorAll('#arcade2 [data-b]').forEach(e=>e.textContent=t[e.dataset.b])}
+ const text={
+ "en":["QUXO Arcade","Three browser games in free testing. Pick one and play.","3 games · free test","TEST","Tower defense","Modern-warfare tower defense with realistic turrets, tanks and jets across 5,000 missions.","Play","RPG","Pick a hero, conquer ten lands, beat ten bosses and climb an endless tower.","Match-3 puzzle","Swap cute animal friends and clear 10,000 levels of ice and crates.","Game info and item odds","Free to play without a wallet. The QUXO shop (special turrets, supplies, supply crate) opens soon. Supply crate odds: special turret 5%, nuke 15%, life supply 20%, 2 gold supplies 25%, gold + nuke 35%.","A free test before the main server. Connect a wallet to carry your progress over. Optional items can be bought with USDT or QUXO. Treasure chest odds: special hero 5%, epic gear 8%, rare gear 17%, 10 potions 25%, bag of gold 45%.","Free to play without a wallet. Optional boosters (hammer, shuffle, +5 moves, rainbow star) can be bought with QUXO or USDT."],
+ "ko":["QUXO 아케이드","무료 테스트 중인 브라우저 게임 3종. 골라서 바로 즐기세요.","3종 · 무료 테스트 중","테스트 중","타워 디펜스","실감 나는 현대 무기로 전차와 전투기를 막아내는 5,000개 작전의 타워 디펜스.","게임 시작","RPG","영웅을 골라 열 곳의 땅을 정복하고, 보스 10마리를 쓰러뜨리고, 끝없는 탑에 오르세요.","매치3 퍼즐","귀여운 동물 친구들을 맞춰 얼음과 상자로 가득한 10,000개 레벨을 깨 보세요.","게임 안내 및 아이템 확률","지갑 없이 무료로 즐길 수 있어요. QUXO 상점(특수 포탑, 보급품, 보급 상자)은 곧 열려요. 보급 상자 확률: 특수 포탑 5%, 핵 공격 15%, 생명 보급 20%, 골드 보급 2개 25%, 골드+핵 35%.","본서버 전 무료 테스트입니다. 지갑을 연결하면 본서버로 이어집니다. 원하면 USDT나 QUXO로 아이템을 살 수 있습니다. 보물상자 확률: 특수 캐릭터 5%, 영웅 등급 장비 8%, 희귀 장비 17%, 물약 10개 25%, 골드 주머니 45%.","지갑 없이도 무료로 즐길 수 있어요. 망치, 섞기, 이동 +5, 무지개 별 같은 도움 아이템은 원하면 QUXO나 USDT로 살 수 있어요."],
+ "ja":["QUXOアーケード","無料テスト中のブラウザゲーム3本。選んですぐ遊べます。","3本・無料テスト中","テスト中","タワーディフェンス","リアルな現代兵器で戦車や戦闘機を食い止める、5,000作戦のタワーディフェンス。","ゲームスタート","RPG","英雄を選び、10の地を制覇し、10体のボスを倒して、終わりなき塔に挑もう。","マッチ3パズル","かわいい動物たちをそろえて、氷と箱だらけの10,000レベルをクリアしよう。","ゲーム案内とアイテム確率","ウォレットなしで無料で遊べます。QUXOショップ（特殊砲台・補給品・補給箱）はまもなくオープン。補給箱の確率：特殊砲台5%、核攻撃15%、ライフ補給20%、ゴールド補給2個25%、ゴールド＋核35%。","本サーバー前の無料テストです。ウォレットを接続すると本サーバーに引き継げます。アイテムはUSDTまたはQUXOで購入できます。宝箱の確率：特別キャラクター5%、英雄級の装備8%、希少な装備17%、薬10個25%、ゴールド袋45%。","ウォレットなしで無料で遊べます。ハンマー、シャッフル、手数+5、虹の星などの補助アイテムは、必要ならQUXOまたはUSDTで購入できます。"],
+ "zh-Hans":["QUXO 游乐场","三款免费测试中的浏览器游戏，任选一款立即开玩。","3 款 · 免费测试中","测试中","塔防","用逼真的现代武器阻挡坦克和战机，共 5,000 个任务的塔防游戏。","开始游戏","RPG","选择英雄，征服十片土地，击败十个首领，挑战无尽之塔。","三消益智","交换可爱的小动物，挑战 10,000 个充满冰块和箱子的关卡。","游戏说明与道具概率","无需钱包即可免费游玩。QUXO 商店（特殊炮塔、补给品、补给箱）即将开放。补给箱概率：特殊炮塔 5%，核打击 15%，生命补给 20%，2 份金币补给 25%，金币+核打击 35%。","正式服前的免费测试。连接钱包即可将进度带到正式服。可选道具使用 USDT 或 QUXO 购买。宝箱概率：特殊角色5%，史诗装备8%，稀有装备17%，10瓶药水25%，金币袋45%。","无需钱包即可免费游玩。锤子、洗牌、+5 步、彩虹星等辅助道具可按需用 QUXO 或 USDT 购买。"],
+ "es":["QUXO Arcade","Tres juegos de navegador en prueba gratuita. Elige uno y juega.","3 juegos · prueba gratuita","PRUEBA","Defensa de torres","Defensa de torres de guerra moderna con torretas, tanques y aviones realistas en 5.000 misiones.","Jugar","RPG","Elige un héroe, conquista diez tierras, vence a diez jefes y sube una torre sin fin.","Puzle de 3 en raya","Intercambia animalitos adorables y supera 10.000 niveles de hielo y cajas.","Información y probabilidades","Gratis sin billetera. La tienda QUXO (torretas especiales, suministros, caja de suministros) abrirá pronto. Probabilidades de la caja: torreta especial 5 %, nuclear 15 %, vida 20 %, 2 suministros de oro 25 %, oro + nuclear 35 %.","Prueba gratuita previa al servidor principal. Conecta una wallet para conservar tu progreso. Los objetos opcionales se compran con USDT o QUXO. Probabilidades del cofre: héroe especial 5 %, equipo épico 8 %, equipo raro 17 %, 10 pociones 25 %, bolsa de oro 45 %.","Gratis sin billetera. Los potenciadores opcionales (martillo, mezcla, +5 jugadas, estrella arcoíris) se pueden comprar con QUXO o USDT."],
+ "fr":["QUXO Arcade","Trois jeux de navigateur en test gratuit. Choisissez et jouez.","3 jeux · test gratuit","TEST","Tower defense","Tower defense de guerre moderne avec tourelles, chars et avions réalistes sur 5 000 missions.","Jouer","RPG","Choisissez un héros, conquérez dix terres, battez dix boss et gravissez une tour sans fin.","Puzzle match-3","Échangez d’adorables bestioles et relevez 10 000 niveaux de glace et de caisses.","Infos et probabilités des objets","Gratuit sans portefeuille. La boutique QUXO (tourelles spéciales, ravitaillement, caisse de ravitaillement) ouvre bientôt. Probabilités de la caisse : tourelle spéciale 5 %, frappe nucléaire 15 %, vie 20 %, 2 ravitaillements d’or 25 %, or + nucléaire 35 %.","Test gratuit avant le serveur principal. Connectez un portefeuille pour garder votre progression. Des objets facultatifs s’achètent en USDT ou en QUXO. Probabilités du coffre : héros spécial 5 %, équipement épique 8 %, équipement rare 17 %, 10 potions 25 %, bourse d’or 45 %.","Gratuit sans portefeuille. Les bonus facultatifs (marteau, mélange, +5 coups, étoile arc-en-ciel) s’achètent en QUXO ou en USDT."]};
+ function paint(){const t=text[document.documentElement.lang]||text.en;document.querySelectorAll('#arcade [data-a]').forEach(e=>e.textContent=t[e.dataset.a])}
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  paint()
 })

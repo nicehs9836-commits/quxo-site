@@ -1,6 +1,23 @@
 // QUXO notices. Newest first. Each text has en, ko, ja, zh-Hans, es, fr.
 // Body lines: a line starting with "• " shows as a bullet.
 const POSTS=[
+{id:'2026-12-19-strike-force-q',date:'2026-12-19',tag:'dev',
+ img:['img/sfq-poster.webp','img/sfq-poster-tall.webp'],
+ links:[['STRIKE FORCE Q','../defense/']],
+ title:{
+  en:'New game: STRIKE FORCE Q (free test)',
+  ko:'신규 게임 출시: STRIKE FORCE Q (무료 테스트 중)',
+  ja:'新作ゲーム「STRIKE FORCE Q」公開（無料テスト中）',
+  'zh-Hans':'新游戏上线：STRIKE FORCE Q（免费测试中）',
+  es:'Nuevo juego: STRIKE FORCE Q (prueba gratuita)',
+  fr:'Nouveau jeu : STRIKE FORCE Q (test gratuit)'},
+ body:{
+  en:['The third QUXO Arcade game, STRIKE FORCE Q, is now open for free testing.','• A modern-warfare tower defense: build machine guns, howitzers, missile launchers, anti-air guns, sniper nests and jammers along the road to stop infantry, tanks, helicopters, drones and jets.','• 5,000 missions across 10 regions, with boss tanks and gunships every 10 missions.','• Sera, spokesperson of the QUXO Empire, briefs you on your first mission and warns you before every boss.','Like our other games, it is still in testing, so balance and features may change. The QUXO shop for special turrets and supplies will open soon. Supply crate odds will always be shown in the game.','Play it now at quxo.me/defense and tell us what you think.'],
+  ko:['QUXO 아케이드의 세 번째 게임 STRIKE FORCE Q를 무료 테스트로 공개합니다.','• 현대전 타워 디펜스: 도로를 따라 기관총, 자주포, 미사일, 대공포, 저격포, 전자전 포탑을 세워 보병, 전차, 헬기, 드론, 전투기를 막아내세요.','• 10개 지역, 5,000개 작전. 10단계마다 보스 전차와 건쉽이 등장합니다.','• QUXO 제국 대변인 세라가 첫 작전을 브리핑하고, 보스가 나타나기 전에 경고해 줍니다.','다른 게임과 마찬가지로 아직 테스트 중이라 밸런스와 기능이 바뀔 수 있습니다. 특수 포탑과 보급품을 살 수 있는 QUXO 상점은 곧 열립니다. 보급 상자 확률은 게임 안에 항상 공개합니다.','지금 quxo.me/defense에서 즐겨 보시고 의견을 들려주세요.'],
+  ja:['QUXOアーケード3作目のゲーム「STRIKE FORCE Q」を無料テストとして公開しました。','• 現代戦タワーディフェンス：道路沿いに機関銃、自走砲、ミサイル、対空砲、狙撃砲、電子戦砲台を建てて、歩兵・戦車・ヘリ・ドローン・戦闘機を食い止めよう。','• 10地域・5,000作戦。10作戦ごとにボス戦車とガンシップが登場します。','• QUXO帝国の報道官セラが最初の作戦をブリーフィングし、ボス出現前に警告してくれます。','他のゲームと同じくまだテスト中のため、バランスや機能は変わる場合があります。特殊砲台や補給品を買えるQUXOショップはまもなくオープンします。補給箱の確率はゲーム内で常に公開します。','今すぐ quxo.me/defense で遊んで、ご意見をお聞かせください。'],
+  'zh-Hans':['QUXO 游乐场的第三款游戏 STRIKE FORCE Q 现已开放免费测试。','• 现代战争塔防：沿道路建造机枪、自行火炮、导弹、防空炮、狙击炮和电子战炮塔，阻挡步兵、坦克、直升机、无人机和战斗机。','• 10 个地区、5,000 个任务，每 10 个任务出现首领坦克和炮艇。','• QUXO 帝国发言人塞拉会为您简报第一次任务，并在首领出现前发出警告。','与其他游戏一样，目前仍在测试中，平衡和功能可能会调整。可购买特殊炮塔和补给品的 QUXO 商店即将开放。补给箱概率会始终在游戏内公开。','现在就到 quxo.me/defense 体验，并告诉我们您的意见。'],
+  es:['El tercer juego de QUXO Arcade, STRIKE FORCE Q, ya está abierto en prueba gratuita.','• Defensa de torres de guerra moderna: construye ametralladoras, obuses, lanzamisiles, antiaéreos, puestos de francotirador e inhibidores junto a la carretera para frenar infantería, tanques, helicópteros, drones y aviones.','• 5.000 misiones en 10 regiones, con tanques jefe y cañoneras cada 10 misiones.','• Sera, portavoz del Imperio QUXO, te informa en tu primera misión y te avisa antes de cada jefe.','Como nuestros otros juegos, sigue en pruebas, así que el equilibrio y las funciones pueden cambiar. La tienda QUXO de torretas especiales y suministros abrirá pronto. Las probabilidades de la caja de suministros siempre se mostrarán en el juego.','Juega ya en quxo.me/defense y cuéntanos qué te parece.'],
+  fr:['Le troisième jeu de QUXO Arcade, STRIKE FORCE Q, est ouvert en test gratuit.','• Un tower defense de guerre moderne : construisez mitrailleuses, obusiers, lance-missiles, DCA, postes de tireur d’élite et brouilleurs le long de la route pour stopper fantassins, chars, hélicoptères, drones et avions.','• 5 000 missions dans 10 régions, avec chars boss et canonnières toutes les 10 missions.','• Sera, porte-parole de l’Empire QUXO, vous briefe pour votre première mission et vous prévient avant chaque boss.','Comme nos autres jeux, il est encore en test : l’équilibrage et les fonctions peuvent changer. La boutique QUXO de tourelles spéciales et de ravitaillement ouvre bientôt. Les probabilités de la caisse de ravitaillement seront toujours affichées dans le jeu.','Jouez dès maintenant sur quxo.me/defense et donnez-nous votre avis.']}},
 {id:'2026-12-18-christmas',date:'2026-12-18',tag:'notice',
  img:['img/christmas-2026.webp','img/christmas-2026-tall.webp'],
  links:[['Entangled Realms','../realms/'],['Entangled Pop','../pop/']],

@@ -1,0 +1,3 @@
+STRIKE FORCE Q - a QUXO game
+All artwork (turrets, vehicles, terrain, backgrounds, title art and the spokesperson Sera) was created for QUXO with AI image generation (ChatGPT) and edited by QUXO.
+Code, sounds and procedural effects: QUXO.
