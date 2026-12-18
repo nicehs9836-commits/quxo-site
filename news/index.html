@@ -28,7 +28,7 @@ h1{font-size:clamp(28px,6vw,40px);margin:8px 0 4px;letter-spacing:-.01em}
 .list{display:grid;gap:14px;padding:0;margin:0;list-style:none}
 .card{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:14px;border:1px solid #2f5f86;border-radius:18px;background:#0a1128;color:inherit;text-decoration:none;min-height:44px}
 .card:hover{border-color:#5dfaf6}
-.card img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#111a3a}
+.card img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#111a3a}.card img[src$='.png']{object-fit:contain;padding:14px}
 .card h2{margin:6px 0 4px;font-size:19px;line-height:1.35;color:#fff}
 .card p{margin:0;color:#aebfe0;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta{display:flex;gap:10px;align-items:center;font-size:13px;color:#9fb0d6}
@@ -72,7 +72,7 @@ function body(lines){let h='',ul=false;for(const l of lines){if(l.startsWith('�
 const tag=p=>`<span class="tag ${esc(p.tag)}">${esc(UI[lang][TAG[p.tag]]||p.tag)}</span>`
 function render(){const u=UI[lang];document.documentElement.lang=lang;document.getElementById('lang').value=lang;document.getElementById('lgl').textContent=u[10];document.getElementById('foot').textContent='© QUXO'
  const id=new URLSearchParams(location.search).get('p'),m=document.getElementById('main')
- if(!id){document.title='QUXO · '+u[0];m.innerHTML=`<h1>${esc(u[0])}</h1><p class="lead">${esc(u[1])}</p><ul class="list">`+POSTS.map(p=>`<li><a class="card" href="?p=${encodeURIComponent(p.id)}">${p.img&&p.img[0]?`<img src="${esc(p.img[0])}" alt="" loading="lazy">`:'<span></span>'}<div><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></div><h2>${esc(pick(p.title))}</h2><p>${esc(pick(p.body)[0]||'')}</p></div></a></li>`).join('')+'</ul>';return}
+ if(!id){document.title='QUXO · '+u[0];m.innerHTML=`<h1>${esc(u[0])}</h1><p class="lead">${esc(u[1])}</p><ul class="list">`+POSTS.map(p=>`<li><a class="card" href="?p=${encodeURIComponent(p.id)}">${p.thumb||(p.img&&p.img[0])?`<img src="${esc(p.thumb||p.img[0])}" alt="" loading="lazy">`:'<span></span>'}<div><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></div><h2>${esc(pick(p.title))}</h2><p>${esc(pick(p.body)[0]||'')}</p></div></a></li>`).join('')+'</ul>';return}
  const p=POSTS.find(x=>x.id===id);if(!p){m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><p>${esc(u[9])}</p>`;return}
  document.title=pick(p.title)+' · QUXO'
  m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><article><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></div><h1>${esc(pick(p.title))}</h1><div class="body">${body(pick(p.body))}</div>`
