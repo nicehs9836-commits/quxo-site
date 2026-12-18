@@ -618,7 +618,7 @@ const RW='TEST1111111111111111111111111111111111QUXO'
 let M=null;const PK={d_nuke:['nuke',3],d_gold:['gold',5],d_life:['life',3]}
 const demo=async(p,b)=>{await nap(150);if(!M){M={q:30000,u:30,own:[],cnt:{nuke:0,gold:0,life:0},n:0,o:{},chest:[]};try{Object.assign(M,JSON.parse(localStorage.getItem('quxo-defense-rehearsal')))}catch{}}const keep=()=>{try{localStorage.setItem('quxo-defense-rehearsal',JSON.stringify(M))}catch{}},no=e=>{throw Error(e)}
  switch(p.split('?')[0]){case'/shop/config':return{open:true,usdt:true,items:Object.fromEntries(SHOP.map(x=>[x.id,x.p]))}
-  case'/shop/owned':return{items:M.own,def:{...M.cnt},chest:M.chest}
+  case'/shop/owned':return{items:M.own,def:{...M.cnt},dchest:M.chest}
   case'/shop/order':{const x=SHOP.find(i=>i.id===b.item);if(x.one&&M.own.includes(x.id))no('owned');if(b.pay==='usdt'?M.u<x.p/1e3:M.q<x.p)no(b.pay);const id='o'+ ++M.n;M.o[id]=[x.id,b.pay,x.p];keep();return{id,tx:'x',price:x.p}}
   case'/shop/submit':{const [i,pay,pr]=M.o[b.id];if(pay==='usdt')M.u=+(M.u-pr/1e3).toFixed(3);else M.q-=pr;delete M.o[b.id]
    if(PK[i])M.cnt[PK[i][0]]+=PK[i][1];else if(i==='d_chest'){const r=Math.random()*100;let a=0,res='';for(const [k,w] of [['sp',5],['nuke',15],['life',20],['gold',25],['mix',35]]){a+=w;if(r<a){res=k;break}}
@@ -656,17 +656,17 @@ function shop(){const w=tok&&tok.wallet,on=SHOP.filter(x=>PRICES[x.id]||!LIVE&&o
 const usd=p=>String(+(p/1e3).toFixed(3))
 function buyBox(){const x=want.x;return`<div class="buy" id="infoBuy"><b>${esc(tr(x.n))}</b><p>${fmt(x.p)} QUXO (${usd(x.p)} USDT)</p><p class="msg" role="status">${esc(want.s||tr('무엇으로 살까요? 네트워크 수수료는 SOL로 조금 나가요.'))}</p><div class="row">${want.end?'':`${usdtOn?`<button class="p" data-y="usdt" ${busy?'disabled':''}>${usd(x.p)} USDT</button>`:''}<button class="p" data-y="quxo" ${busy?'disabled':''}>${fmt(x.p)} QUXO</button>`}<button data-y="" ${busy?'disabled':''}>${tr('닫기')}</button></div></div>`}
 const CHEST_NAME={sp:'특수 포탑',d_rail:'레일건 포탑',d_tesla:'테슬라 포탑',d_laser:'레이저 포탑',nuke:'핵미사일 1개',life:'생명 보급 1개',gold:'골드 보급 2개',mix:'골드 보급 1개 + 핵 1개'}
-const DEF_OPEN=false // live QUXO purchases open once payment server v11 is deployed
+const DEF_OPEN=true // payment server v11 handles STRIKE FORCE Q items
 async function buy(pay){if(busy||!want)return;if(LIVE&&!DEF_OPEN){toast(tr('QUXO 상점은 곧 열려요. 지금은 무료로 즐겨 주세요.'),2600);return}const x=want.x,say=(s,end)=>{want={x,s,end};if(st==='panel'){const y=$('panel').scrollTop;shop();$('panel').scrollTop=y}}
  if(!prov||addr!==tok?.wallet){busy=true;const ok=await link(LIVE?(wallets().p?'p':'s'):'t');busy=false;if(!ok)return say(msg);if(addr!==tok?.wallet)return say(tr('로그인한 지갑과 달라요. 연결을 끊고 다시 연결해 주세요.'))}
- busy=true;let sent=false;const w=addr,before=(await api('/shop/owned?wallet='+w).catch(()=>({}))).chest?.length||0
+ busy=true;let sent=false;const w=addr,before=(await api('/shop/owned?wallet='+w).catch(()=>({}))).dchest?.length||0
  try{say(tr('결제를 준비하고 있어요.'));const[lib,o]=await Promise.all([LIVE?import('../pay.js'):{parse:t=>t,encode:t=>t},api('/shop/order',{wallet:w,item:x.id,pay})]);if(o.price!=null&&o.price!==x.p)throw Error('order');const tx=lib.parse(o.tx);say(tr('지갑에서 승인해 주세요.'));let s
   try{s=(await prov.signTransaction(tx))||tx}catch{busy=false;return say(tr('결제를 취소했어요.'))}
   if(addr!==w){busy=false;return say(tr('지갑이 바뀌어서 멈췄어요. 돈은 나가지 않았어요.'),1)}
   say(tr('결제를 확인하고 있어요.'));sent=true
   try{await api('/shop/submit',{id:o.id,tx:lib.encode(s)})}catch(e){if(['rejected','tx','order','closed'].includes(e.message)){sent=false;throw e}}
   for(let i=0;i<30;i++){await nap(LIVE?2000:300);const r=await api('/shop/status',{id:o.id}).catch(()=>({}))
-   if(r.status==='paid'){busy=false;want=null;const d=await api('/shop/owned?wallet='+w).catch(()=>({}));await ownedLoad().catch(()=>{});snd('coin');let m=tr('{0} 구매 완료',tr(x.n));if(x.id==='d_chest'&&d.chest&&d.chest.length>before)m=tr('상자에서 나온 것: {0}',tr(CHEST_NAME[d.chest[d.chest.length-1]]||''));toast(m,3000);return shop()}
+   if(r.status==='paid'){busy=false;want=null;const d=await api('/shop/owned?wallet='+w).catch(()=>({}));await ownedLoad().catch(()=>{});snd('coin');let m=tr('{0} 구매 완료',tr(x.n));if(x.id==='d_chest'&&d.dchest&&d.dchest.length>before)m=tr('상자에서 나온 것: {0}',tr(CHEST_NAME[d.dchest[d.dchest.length-1]]||''));toast(m,3000);return shop()}
    if(r.status==='failed'){busy=false;return say(tr('결제가 처리되지 않았어요. 돈은 빠져나가지 않았어요.'))}}
   busy=false;say(tr('확인이 늦어지고 있어요. 다시 결제하지 말고 잠시 뒤 상점을 다시 열어 주세요.'),1)
  }catch(e){busy=false;say(sent?tr('확인이 늦어지고 있어요. 다시 결제하지 말고 잠시 뒤 상점을 다시 열어 주세요.'):tr(ERR[e.message]||'결제하지 못했어요. 돈은 나가지 않았어요.'),sent)}}
