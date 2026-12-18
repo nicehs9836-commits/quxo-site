@@ -25,6 +25,7 @@
 #xmasSnow{position:fixed;inset:0;pointer-events:none;z-index:50}
 #arcade,#arcade2,#news{box-shadow:0 0 0 1px #f2c14e33,0 0 26px #c0303f22}
 #home:before{background-image:url(hero-xmas.webp)!important}
+@media(max-width:760px){#home:before{background-position:86% top!important}}
 #xmasLights{position:relative;z-index:4;height:34px;margin-top:-6px;overflow:hidden;pointer-events:none}
 #xmasLights svg{display:block;width:100%;height:34px}
 #xmasLights .b{animation:xmasTw 2.4s ease-in-out infinite}
