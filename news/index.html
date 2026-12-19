@@ -31,9 +31,9 @@ h1{font-size:clamp(28px,6vw,40px);margin:8px 0 4px;letter-spacing:-.01em}
 .card img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#111a3a}.card img[src$='.png']{object-fit:contain;padding:14px}
 .card h2{margin:6px 0 4px;font-size:19px;line-height:1.35;color:#fff}
 .card p{margin:0;color:#aebfe0;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meta{display:flex;gap:10px;align-items:center;font-size:13px;color:#9fb0d6}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:#9fb0d6}
 .tag{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:800;font-size:12px;background:#1d3b5e;color:#5dfaf6}
-.tag.plan{background:#3b2a1a;color:#f2c14e}.tag.notice{background:#3a1d3e;color:#ff9ad1}
+.meta .tag,.meta time{white-space:nowrap;flex-shrink:0}.vw{margin-left:auto;font-size:12px;color:#9fb0d6;white-space:nowrap}.tag.plan{background:#3b2a1a;color:#f2c14e}.tag.notice{background:#3a1d3e;color:#ff9ad1}
 article h1{margin-top:10px}
 article .body p{margin:0 0 12px}
 article .body ul{margin:0 0 14px;padding-left:1.2em}
@@ -56,12 +56,12 @@ footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:#7f8fb5;font-s
 <script>
 {
 const UI={
- en:['Notices','What QUXO is building now and what is coming next.','Development','Update','Notice','Plan','← All notices','Play','Tap a picture to see it full size.','This post could not be found.','Language'],
- ko:['공지사항','QUXO가 지금 만들고 있는 것과 앞으로의 계획을 알려드립니다.','개발 소식','업데이트','공지','예정','← 공지 목록','플레이','그림을 누르면 크게 볼 수 있어요.','글을 찾을 수 없어요.','언어'],
- ja:['お知らせ','QUXOが今つくっているものと、これからの予定をお知らせします。','開発情報','アップデート','お知らせ','予定','← お知らせ一覧','プレイ','画像をタップすると大きく表示されます。','投稿が見つかりません。','言語'],
- 'zh-Hans':['公告','QUXO 正在打造的内容以及接下来的计划。','开发动态','更新','公告','计划','← 全部公告','开始游戏','点击图片可查看大图。','找不到这篇文章。','语言'],
- es:['Avisos','Lo que QUXO está creando ahora y lo que viene.','Desarrollo','Actualización','Aviso','Próximamente','← Todos los avisos','Jugar','Toca una imagen para verla a tamaño completo.','No se encontró esta publicación.','Idioma'],
- fr:['Annonces','Ce que QUXO construit en ce moment et ce qui arrive.','Développement','Mise à jour','Annonce','À venir','← Toutes les annonces','Jouer','Touchez une image pour l’agrandir.','Annonce introuvable.','Langue']}
+ en:['Notices','What QUXO is building now and what is coming next.','Development','Update','Notice','Plan','← All notices','Play','Tap a picture to see it full size.','This post could not be found.','Language',' reads'],
+ ko:['공지사항','QUXO가 지금 만들고 있는 것과 앞으로의 계획을 알려드립니다.','개발 소식','업데이트','공지','예정','← 공지 목록','플레이','그림을 누르면 크게 볼 수 있어요.','글을 찾을 수 없어요.','언어','명 읽음'],
+ ja:['お知らせ','QUXOが今つくっているものと、これからの予定をお知らせします。','開発情報','アップデート','お知らせ','予定','← お知らせ一覧','プレイ','画像をタップすると大きく表示されます。','投稿が見つかりません。','言語','人が閲覧'],
+ 'zh-Hans':['公告','QUXO 正在打造的内容以及接下来的计划。','开发动态','更新','公告','计划','← 全部公告','开始游戏','点击图片可查看大图。','找不到这篇文章。','语言','人阅读'],
+ es:['Avisos','Lo que QUXO está creando ahora y lo que viene.','Desarrollo','Actualización','Aviso','Próximamente','← Todos los avisos','Jugar','Toca una imagen para verla a tamaño completo.','No se encontró esta publicación.','Idioma',' lecturas'],
+ fr:['Annonces','Ce que QUXO construit en ce moment et ce qui arrive.','Développement','Mise à jour','Annonce','À venir','← Toutes les annonces','Jouer','Touchez une image pour l’agrandir.','Annonce introuvable.','Langue',' lectures']}
 const TAG={dev:2,update:3,notice:4,plan:5}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let lang='en';try{lang=localStorage.getItem('quxo-lang')||''}catch{}
@@ -69,17 +69,23 @@ if(!UI[lang]){const n=(navigator.language||'en').toLowerCase();lang=n.startsWith
 const pick=o=>o[lang]||o.en
 const fmtDate=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString(lang,{year:'numeric',month:'long',day:'numeric'})}catch{return d}}
 function body(lines){let h='',ul=false;for(const l of lines){if(l.startsWith('• ')){if(!ul){h+='<ul>';ul=true}h+='<li>'+esc(l.slice(2))+'</li>'}else{if(ul){h+='</ul>';ul=false}h+='<p>'+esc(l)+'</p>'}}return h+(ul?'</ul>':'')}
+let VIEWS={};const vw=p=>VIEWS[p.id]?`<span class="vw">👁 ${VIEWS[p.id].toLocaleString(lang)}${esc(UI[lang][11]||'')}</span>`:'';
 const tag=p=>`<span class="tag ${esc(p.tag)}">${esc(UI[lang][TAG[p.tag]]||p.tag)}</span>`
 function render(){const u=UI[lang];document.documentElement.lang=lang;document.getElementById('lang').value=lang;document.getElementById('lgl').textContent=u[10];document.getElementById('foot').textContent='© QUXO'
  const id=new URLSearchParams(location.search).get('p'),m=document.getElementById('main')
- if(!id){document.title='QUXO · '+u[0];m.innerHTML=`<h1>${esc(u[0])}</h1><p class="lead">${esc(u[1])}</p><ul class="list">`+POSTS.map(p=>`<li><a class="card" href="?p=${encodeURIComponent(p.id)}">${p.thumb||(p.img&&p.img[0])?`<img src="${esc(p.thumb||p.img[0])}" alt="" loading="lazy">`:'<span></span>'}<div><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></div><h2>${esc(pick(p.title))}</h2><p>${esc(pick(p.body)[0]||'')}</p></div></a></li>`).join('')+'</ul>';return}
+ if(!id){document.title='QUXO · '+u[0];m.innerHTML=`<h1>${esc(u[0])}</h1><p class="lead">${esc(u[1])}</p><ul class="list">`+POSTS.map(p=>`<li><a class="card" href="?p=${encodeURIComponent(p.id)}">${p.thumb||(p.img&&p.img[0])?`<img src="${esc(p.thumb||p.img[0])}" alt="" loading="lazy">`:'<span></span>'}<div><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>${vw(p)}</div><h2>${esc(pick(p.title))}</h2><p>${esc(pick(p.body)[0]||'')}</p></div></a></li>`).join('')+'</ul>';return}
  const p=POSTS.find(x=>x.id===id);if(!p){m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><p>${esc(u[9])}</p>`;return}
  document.title=pick(p.title)+' · QUXO'
- m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><article><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></div><h1>${esc(pick(p.title))}</h1><div class="body">${body(pick(p.body))}</div>`
+ m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><article><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>${vw(p)}</div><h1>${esc(pick(p.title))}</h1><div class="body">${body(pick(p.body))}</div>`
  +(p.links&&p.links.length?`<div class="go">${p.links.map(([n,h,raw])=>`<a href="${esc(h)}">${raw?'':esc(u[7])+': '}${esc(n)}</a>`).join('')}</div>`:'')
  +(p.img&&p.img.length?`<div class="pics">${p.img.map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(pick(p.title))}" loading="lazy"></a>`).join('')}</div><p class="lead">${esc(u[8])}</p>`:'')+'</article>'}
 document.getElementById('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('quxo-lang',lang)}catch{};render()}
 render()
+;(()=>{const API='https://app.quxo.me/api/views',id=new URLSearchParams(location.search).get('p'),ok=/(^|\.)quxo\.me$/.test(location.hostname)
+ const load=()=>fetch(API+'?ids='+POSTS.map(p=>p.id).join(','),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.views){VIEWS=x.views;render()}}).catch(()=>{})
+ let k='quxoRead:'+id,seen=true;try{seen=!!localStorage.getItem(k)}catch{}
+ if(ok&&id&&POSTS.some(p=>p.id===id)&&!seen)fetch(API+'?id='+encodeURIComponent(id),{method:'POST'}).then(r=>{if(r.ok){try{localStorage.setItem(k,'1')}catch{}}}).catch(()=>{}).finally(load)
+ else load()})()
 }
 </script>
 <script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
