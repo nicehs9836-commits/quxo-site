@@ -1,0 +1,38 @@
+{
+ "name": "QUXO Genesis Holder #1",
+ "symbol": "QXGEN",
+ "description": "Limited 5-piece, non-transferable badge for QUXO's founding holders (No. 1 of 5). Artwork: Vincent van Gogh, Wheat Field with Cypresses (1889), The Metropolitan Museum of Art, public domain (CC0).",
+ "image": "https://quxo.me/nft/genesis/1.jpg",
+ "external_url": "https://quxo.me",
+ "attributes": [
+  {
+   "trait_type": "Edition",
+   "value": "1 / 5"
+  },
+  {
+   "trait_type": "Tier",
+   "value": "Genesis Holder"
+  },
+  {
+   "trait_type": "Round",
+   "value": "Presale Round 1"
+  },
+  {
+   "trait_type": "Transferable",
+   "value": "No"
+  },
+  {
+   "trait_type": "Artwork",
+   "value": "Van Gogh - Wheat Field with Cypresses (1889)"
+  }
+ ],
+ "properties": {
+  "files": [
+   {
+    "uri": "https://quxo.me/nft/genesis/1.jpg",
+    "type": "image/jpeg"
+   }
+  ],
+  "category": "image"
+ }
+}
