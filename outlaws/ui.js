@@ -30,9 +30,17 @@ const STR = {
     itFixed: '차 수리 +40%', itFull: '부스터 가득!', itStarDown: '수배 별이 곧 하나 내려가요', itRare: '희귀 꾸미기 아이템 획득!',
     shItems: '🧰 소모품', shWeap: '🏏 무기', shStyle: '🎨 꾸미기', shLeave: '가게 나가기', shDeal: '오늘의 특가', shDealNote: '매일 자정(한국 시간)에 바뀌어요', shFull: '가득 참', shWeapNote: '산 무기는 가방(🎒)에서 바꿔 들 수 있어요.', shStyleNote: '산 건 바로 장착돼요. 🎁 표시는 길에서 줍는 선물상자에서만 나와요.',
     itStyleNote: '🛒 표시는 NEON MART에서, 🎁 표시는 선물상자에서 얻을 수 있어요.', itAtShop: '지도의 🛒 NEON MART에서 살 수 있어요', shopHint: '🛒 NEON MART · 멈추면 가게에 들어가요',
+    qxTitle: 'QUXO 상점', qxSub: 'QUXO 코인으로 사는 한정 아이템이에요', qxDemo: '시험판이에요. 시험용 지갑으로 눌러볼 수 있고 실제 코인은 나가지 않아요.', qxConnected: w => `${w} 지갑으로 연결됐어요.`, qxDisconnect: '연결 끊기', qxRefresh: '새로 불러오기',
+    qxConnectNote: '지갑을 연결하면 QUXO로 살 수 있어요. 게임은 지갑 없이도 무료예요.', qxTestWallet: '시험용 지갑 연결', qxLoading: '불러오는 중…', qxOdds: '확률', qxOddsCos: s => `희귀 꾸미기 8종: ${s}. 이미 가진 게 나오면 $3,000로 바뀌어요.`,
+    qxFeeNote: '네트워크 수수료로 SOL이 아주 조금 나가요.', qxPay: n => `${n} QUXO 결제`, qxRules: '산 아이템은 지갑에 기록돼서 다른 기기에서도 같은 지갑을 연결하면 다시 받아요. 묶음(게임 머니·스타터 팩·선물상자)은 한 번만 게임에 들어가요. 되팔거나 환불할 수 없고, 대금은 QUXO 판매 지갑으로 들어가요. 게임 속 $는 QUXO로 바꿀 수 없어요.',
+    qxCheckWallet: '지갑에서 확인해 주세요.', qxSign: '지갑에서 서명해 주세요. 돈은 나가지 않아요.', qxSignCancel: '서명을 취소했어요.', qxConnFail: '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.', qxNoWallet: '이 지갑이 설치되어 있지 않아요.', qxRelogin: '지갑을 다시 연결해 주세요.',
+    qxConnectFirst: '먼저 지갑을 연결해 주세요.', qxOtherWallet: '로그인한 지갑과 달라요. 연결을 끊고 다시 연결해 주세요.', qxPreparing: '결제를 준비하고 있어요.', qxApprove: '지갑에서 승인해 주세요.', qxCancelled: '결제를 취소했어요.', qxWalletChanged: '지갑이 바뀌어서 멈췄어요. 돈은 나가지 않았어요.',
+    qxConfirming: '결제를 확인하고 있어요.', qxBought: '구매 완료!', qxSlow: '확인이 늦어지고 있어요. 다시 결제하지 말고 잠시 뒤 상점을 다시 열어 주세요.', qxFail: '결제하지 못했어요. 돈은 나가지 않았어요.',
+    qxErrQuxo: 'QUXO가 부족해요.', qxErrSol: '수수료로 낼 SOL이 조금 필요해요. 0.005 SOL 정도 넣어 주세요.', qxErrPending: '앞선 결제를 확인하고 있어요. 잠시 뒤 다시 열어 주세요.', qxErrClosed: '지금은 QUXO 상점이 쉬는 중이에요.', qxErrSlow: '잠시 뒤 다시 시도해 주세요.', qxErrOrder: '시간이 지났어요. 다시 눌러 주세요.', qxErrRejected: '결제가 처리되지 않았어요. 돈은 빠져나가지 않았어요.', qxErrOwned: '이미 가지고 있어요.',
+    qxInGarage: '차고에 들어왔어요', qxDup: '이미 있어서 $3,000로 바뀜', qxOnly: 'NEON MART의 💎 QUXO 탭에서 살 수 있어요',
     talk: '루나 ⭐', tutSub: '지도의 ⭐(루나)를 찾아가면 스토리가 시작돼요',
     help: '<b>PC</b> · 걷기/운전 WASD·방향키 · 타기/내리기 E · 주먹(걸을 때) F 또는 Space · 드리프트 Space · 부스터/달리기 Shift · 일시정지 Esc<br><b>휴대폰</b> · 왼쪽 동그라미를 가고 싶은 방향으로 끌기 · 오른쪽 버튼은 이름 그대로예요 (걸을 때: 타기·주먹·달리기 / 운전할 때: 내리기·브레이크·부스터·드리프트)<br>사람을 때리면 쓰러졌다가 일어나서 도망가요. 경찰이 보면 수배가 올라가고, 가끔 맞서 싸우는 사람(💢)도 있어요.',
-    note: '게임 속 돈($)은 게임 안에서만 쓰여요. QUXO 코인과는 관계없어요.' },
+    note: '게임은 무료예요. 게임 속 돈($)은 게임 안에서만 쓰이고 QUXO로 바꿀 수 없어요. NEON MART의 💎 탭에서 QUXO로 한정 아이템을 살 수 있어요.' },
   en: { start: 'Start', cont: 'Continue', newGame: 'New game', howto: 'Controls', beta: 'Beta', tagline: 'Rule the neon city. Run missions, lose the cops, collect rare rides.',
     enterHint: 'Press “Get in” (PC: E) to take the car', wreckedHint: 'Car is wrecked. Get out with E / “Get out”',
     btn: { ride: 'Get in', exit: 'Get out', punch: 'Punch', bat: 'Bat', baton: 'Baton', run: 'Run', nitro: 'Boost', drift: 'Drift', brake: 'Brake' }, tooFast: 'Too fast! Stop before getting out', rareFound: n => `⭐ Rare car "${n}" found! Store it at the garage (🔧) to collect it`,
@@ -61,9 +69,17 @@ const STR = {
     itFixed: 'Car repaired +40%', itFull: 'Boost full!', itStarDown: 'A wanted star will drop soon', itRare: 'Rare style item!',
     shItems: '🧰 Supplies', shWeap: '🏏 Weapons', shStyle: '🎨 Style', shLeave: 'Leave shop', shDeal: 'TODAY’S DEAL', shDealNote: 'changes daily at midnight KST', shFull: 'Full', shWeapNote: 'Switch weapons from your bag (🎒).', shStyleNote: 'Purchases are equipped right away. 🎁 styles only come from gift boxes.',
     itStyleNote: '🛒 items are sold at NEON MART, 🎁 items come from gift boxes.', itAtShop: 'Buy it at a NEON MART (🛒 on the map)', shopHint: '🛒 NEON MART · stop to go in',
+    qxTitle: 'QUXO Shop', qxSub: 'Limited items you buy with QUXO', qxDemo: 'Test build: try it with a test wallet, no real coins are spent.', qxConnected: w => `Connected: ${w}`, qxDisconnect: 'Disconnect', qxRefresh: 'Refresh',
+    qxConnectNote: 'Connect a wallet to buy with QUXO. The game itself is free without a wallet.', qxTestWallet: 'Connect test wallet', qxLoading: 'Loading…', qxOdds: 'Odds', qxOddsCos: s => `8 rare styles: ${s}. A duplicate turns into $3,000.`,
+    qxFeeNote: 'A tiny SOL network fee applies.', qxPay: n => `Pay ${n} QUXO`, qxRules: 'Purchases are recorded on your wallet, so connecting the same wallet on another device restores them. Bundles (cash, starter pack, gift boxes) go into the game once. No resale or refunds; payment goes to the QUXO sale wallet. In-game $ cannot be turned into QUXO.',
+    qxCheckWallet: 'Check your wallet.', qxSign: 'Sign in your wallet. No money is spent.', qxSignCancel: 'Signing cancelled.', qxConnFail: 'Could not connect. Try again shortly.', qxNoWallet: 'That wallet is not installed.', qxRelogin: 'Please connect your wallet again.',
+    qxConnectFirst: 'Connect your wallet first.', qxOtherWallet: 'Not the wallet you signed in with. Disconnect and connect again.', qxPreparing: 'Preparing payment…', qxApprove: 'Approve it in your wallet.', qxCancelled: 'Payment cancelled.', qxWalletChanged: 'Wallet changed, stopped. No money was spent.',
+    qxConfirming: 'Confirming payment…', qxBought: 'Purchased!', qxSlow: 'Confirmation is slow. Don’t pay again; reopen the shop shortly.', qxFail: 'Payment failed. No money was spent.',
+    qxErrQuxo: 'Not enough QUXO.', qxErrSol: 'You need a little SOL for fees (about 0.005 SOL).', qxErrPending: 'Checking an earlier payment. Reopen shortly.', qxErrClosed: 'The QUXO shop is closed right now.', qxErrSlow: 'Please try again shortly.', qxErrOrder: 'Timed out. Tap again.', qxErrRejected: 'Payment did not go through. No money was spent.', qxErrOwned: 'You already own it.',
+    qxInGarage: 'added to your garage', qxDup: 'duplicate, turned into $3,000', qxOnly: 'Sold in NEON MART’s 💎 QUXO tab',
     talk: 'Luna ⭐', tutSub: 'Find the ⭐ (Luna) on the map to start the story',
     help: '<b>PC</b> · Move/drive WASD·arrows · Get in/out E · Punch (on foot) F or Space · Drift Space · Boost/run Shift · Pause Esc<br><b>Phone</b> · Drag the left circle where you want to go · Right buttons say what they do (on foot: Get in·Punch·Run / driving: Get out·Brake·Boost·Drift)<br>Punched people fall, get up and run. Cops who see it raise your wanted level, and some tough guys (💢) fight back.',
-    note: 'In-game cash ($) only works inside the game. It has nothing to do with QUXO tokens.' } };
+    note: 'The game is free. In-game cash ($) stays in the game and cannot be turned into QUXO. NEON MART’s 💎 tab sells limited items for QUXO.' } };
 function L(k, ...a) { const v = (STR[LANG] || STR.en)[k]; return typeof v === 'function' ? v(...a) : (v ?? k); }
 const $ = id => document.getElementById(id);
 

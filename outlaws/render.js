@@ -13,7 +13,7 @@ function loadArt(done) {
     im.onerror = () => { bad++; if (--left === 0) fin(); };
     im.src = 'art/' + n + '.webp?v=1';
   }
-  function fin() { if (bad) return; artReady = true; buildArtTextures(); carCache.clear(); done && done(); }
+  function fin() { if (!ART.t_v0 || !ART.hero0) return; artReady = true; buildArtTextures(); carCache.clear(); done && done(); }
 }
 function spanTex(img, k, mirror, tint) { // texture covering k×k tiles (2k×2k when mirrored, to hide seams)
   const P = T * 2, n = mirror ? 2 * k : k, cv = mk(P * n, P * n), c = cv.getContext('2d');

@@ -304,7 +304,7 @@ function buy(kind) {
 }
 function sell(idx) {
   if (save.owned.length <= 1) return;
-  const e = save.owned[idx]; if (player.car && player.car.entry === e) return toast(L('notNow'));
+  const e = save.owned[idx]; if (e.quxo) return; if (player.car && player.car.entry === e) return toast(L('notNow'));
   const val = Math.round(MODELS[e.kind].price * .5 + (e.rare ? 2000 : 0));
   if (!confirm(L('sellQ', val))) return;
   save.owned.splice(idx, 1); save.cash += val;
@@ -340,7 +340,7 @@ function renderGarage(tab) {
       h += `<div class="gcar"><div class="gname">${c.rare ? '⭐ ' + RARE.find(r => r.id === c.rare).name : c.m.name}</div><div class="gsub">HP ${Math.round(c.hp)}% · ${own ? L('owned') : L('notOwned')}</div>
       <div class="grow">${own ? '' : `<button onclick="storeCurrent()">${L('store')}</button>`}<button onclick="repair()">${L('repair')} $${Math.ceil((100 - c.hp) * 3)}</button></div></div>`;
     }
-    h += `<h4>${L('myCars')} (${save.owned.length}/12)</h4><div class="glist">` + save.owned.map((o, i) => `<div class="gitem"><i style="background:${o.color}"></i>${carName(o)}<small>${MODELS[o.kind].name}</small><span class="grow2"><button onclick="takeOut(${i})">${L('takeOut')}</button>${save.owned.length > 1 ? `<button class="gs" onclick="sell(${i})">${L('sell')}</button>` : ''}</span></div>`).join('') + '</div>';
+    h += `<h4>${L('myCars')} (${save.owned.length}/12)</h4><div class="glist">` + save.owned.map((o, i) => `<div class="gitem"><i style="background:${o.color}"></i>${carName(o)}<small>${MODELS[o.kind].name}</small><span class="grow2"><button onclick="takeOut(${i})">${L('takeOut')}</button>${save.owned.length > 1 && !o.quxo ? `<button class="gs" onclick="sell(${i})">${L('sell')}</button>` : ''}</span></div>`).join('') + '</div>';
   } else if (tab === 'shop') {
     h += '<div class="glist">' + SHOP_ORDER.filter(k => MODELS[k].price > 0).map(k => { const m = MODELS[k], lock = lv < LV_REQ[k]; return `<button class="gitem ${lock ? 'dim' : ''}" onclick="buy('${k}')"><i style="background:${m.color}"></i>${m.name}<small>${lock ? '🔒 Lv ' + LV_REQ[k] : '$' + m.price.toLocaleString()} · ${L('spd')} ${Math.round(m.max / 9.2)} · ${L('acc')} ${Math.round(m.acc / 8.2)}</small></button>`; }).join('') + '</div>';
   } else if (tab === 'tune') {

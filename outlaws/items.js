@@ -13,11 +13,11 @@ const WEAPONS = {
   baton: { img: 'i_baton', ico: '🔦', lv: 6, price: 1800, dmg: 3, range: 34, arc: .5, cd: .7, car: 3, ko: '네온 전기봉', en: 'Neon baton', kd: ['한 방에 기절 · 짜릿한 전기 효과', 'One-hit stun · electric sparks'] },
 };
 const COS = {
-  hood: [['cyan', '#36f1ff', 0], ['pink', '#ff4fb8', 800], ['lime', '#7dff3b', 800], ['gold', '#ffd23b', 2000], ['purple', '#a04bff', -1], ['red', '#ff3b4f', -1], ['white', '#f4f4ff', -1]],
-  glow: [['none', '', 0], ['cyan', '#36f1ff', 1000], ['pink', '#ff4fb8', 1000], ['green', '#3bff9b', 1000], ['gold', '#ffd23b', -1], ['purple', '#a04bff', -1], ['rainbow', 'rainbow', -1]],
-  smoke: [['gray', 'rgba(170,170,180,', 0], ['pink', 'rgba(255,79,184,', 600], ['cyan', 'rgba(54,241,255,', 600], ['gold', 'rgba(255,210,59,', -1], ['purple', 'rgba(160,75,255,', -1]],
+  hood: [['cyan', '#36f1ff', 0], ['pink', '#ff4fb8', 800], ['lime', '#7dff3b', 800], ['gold', '#ffd23b', 2000], ['purple', '#a04bff', -1], ['red', '#ff3b4f', -1], ['white', '#f4f4ff', -1], ['quxo', 'quxo', -2], ['holo', 'holo', -2]],
+  glow: [['none', '', 0], ['cyan', '#36f1ff', 1000], ['pink', '#ff4fb8', 1000], ['green', '#3bff9b', 1000], ['gold', '#ffd23b', -1], ['purple', '#a04bff', -1], ['rainbow', 'rainbow', -1], ['quxo', 'quxo', -2]],
+  smoke: [['gray', 'rgba(170,170,180,', 0], ['pink', 'rgba(255,79,184,', 600], ['cyan', 'rgba(54,241,255,', 600], ['gold', 'rgba(255,210,59,', -1], ['purple', 'rgba(160,75,255,', -1], ['quxo', 'quxo', -2]],
 };
-const COS_NAMES = { cyan: ['시안', 'Cyan'], pink: ['핑크', 'Pink'], lime: ['라임', 'Lime'], gold: ['골드', 'Gold'], purple: ['퍼플', 'Purple'], red: ['레드', 'Red'], white: ['화이트', 'White'], none: ['없음', 'None'], green: ['그린', 'Green'], rainbow: ['무지개', 'Rainbow'], gray: ['기본 회색', 'Gray'] };
+const COS_NAMES = { cyan: ['시안', 'Cyan'], pink: ['핑크', 'Pink'], lime: ['라임', 'Lime'], gold: ['골드', 'Gold'], purple: ['퍼플', 'Purple'], red: ['레드', 'Red'], white: ['화이트', 'White'], none: ['없음', 'None'], green: ['그린', 'Green'], rainbow: ['무지개', 'Rainbow'], gray: ['기본 회색', 'Gray'], quxo: ['QUXO', 'QUXO'], holo: ['홀로그램', 'Holo'] };
 const COS_SLOT = { hood: ['후드 네온', 'Hoodie neon'], glow: ['차 바닥 조명', 'Car underglow'], smoke: ['드리프트 연기', 'Drift smoke'] };
 
 function invInit() {
@@ -28,6 +28,7 @@ function invInit() {
   if (!save.stats.picks) save.stats.picks = 0;
 }
 invInit();
+const cosSwatch = col => col === 'rainbow' || col === 'holo' ? 'linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a4f)' : col === 'quxo' ? 'linear-gradient(90deg,#ffcd3c 50%,#3cf0ff 50%)' : !col ? 'transparent' : col.startsWith('rgba') ? col + '1)' : col;
 const T2 = (o) => LANG === 'ko' ? o.ko : o.en;
 const cosVal = (slot) => (COS[slot].find(c => c[0] === save.cos[slot]) || COS[slot][0])[1];
 const weapon = () => WEAPONS[save.weapon] || WEAPONS.fist;
@@ -152,27 +153,31 @@ function weaponHit(f, hx, hy) { // returns true if something was hit
 // ---------- cosmetics ----------
 const tintCache = new Map();
 function heroArt(fr) {
-  const col = cosVal('hood'); if (save.cos.hood === 'cyan' || !col) return ART[fr];
+  let col = cosVal('hood'); if (save.cos.hood === 'cyan' || !col) return ART[fr];
+  if (col === 'holo') col = 'hsl' + Math.floor(time * 3) % 12;
   const key = fr + col; if (tintCache.has(key)) return tintCache.get(key);
   const im = ART[fr], cv = mk(im.width, im.height), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
-  const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, tg = hexRgb(col);
+  const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data;
+  const hsl = h => { const f = n => { const k = (n + h / 30) % 12, a = .9 * Math.min(.5, 1 - .5); return Math.round(255 * (.55 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
+  const tgAt = i => col === 'quxo' ? ((i / 4 / cv.width) < cv.height * .5 ? [255, 205, 60] : [60, 240, 255]) : col.startsWith('hsl') ? hsl(+col.slice(3) * 30) : hexRgb(col);
+  const fixed = col === 'quxo' || col.startsWith('hsl') ? null : hexRgb(col);
   for (let i = 0; i < p.length; i += 4) {
     const r = p[i], g = p[i + 1], b = p[i + 2];
-    if (b > 110 && g > 100 && b - r > 50 && g - r > 40) { const y = Math.min(1.2, (g + b) / 2 / 220); for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, tg[k] * y + (y > 1 ? 40 : 0)); }
+    if (b > 110 && g > 100 && b - r > 50 && g - r > 40) { const tg = fixed || tgAt(i), y = Math.min(1.2, (g + b) / 2 / 220); for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, tg[k] * y + (y > 1 ? 40 : 0)); }
   }
   c.putImageData(d, 0, 0); tintCache.set(key, cv); return cv;
 }
 function drawUnderglow(c) {
   const col0 = cosVal('glow'); if (!col0) return;
-  const col = col0 === 'rainbow' ? `hsl(${(time * 90) % 360},100%,60%)` : col0;
+  const col = col0 === 'rainbow' ? `hsl(${(time * 90) % 360},100%,60%)` : col0 === 'quxo' ? (Math.sin(time * 3) > 0 ? '#ffcd3c' : '#3cf0ff') : col0;
   const rx = c.m.wid * 1.15, ry = c.m.len * .78, pulse = .75 + Math.sin(time * 4) * .12;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.scale(1, ry / rx);
   const g = ctx.createRadialGradient(0, 0, rx * .2, 0, 0, rx); g.addColorStop(0, col); g.addColorStop(.55, col); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.globalAlpha = pulse * .6; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
 }
 function driftSmoke(c) {
-  const base = cosVal('smoke'), b = fwdOf(c.a + Math.PI);
-  for (const s of [-1, 1]) { const side = fwdOf(c.a + Math.PI / 2); parts.push({ x: c.x + b.x * c.m.len * .38 + side.x * s * c.m.wid * .4, y: c.y + b.y * c.m.len * .38 + side.y * s * c.m.wid * .4, vx: (Math.random() - .5) * 40 - c.vx * .1, vy: (Math.random() - .5) * 40 - c.vy * .1, life: .9, col: base + (save.cos.smoke === 'gray' ? '.30)' : '.45)'), size: 9 }); }
+  const b = fwdOf(c.a + Math.PI);
+  for (const s of [-1, 1]) { const base = save.cos.smoke === 'quxo' ? (s < 0 ? 'rgba(255,205,60,' : 'rgba(60,240,255,') : cosVal('smoke'); const side = fwdOf(c.a + Math.PI / 2); parts.push({ x: c.x + b.x * c.m.len * .38 + side.x * s * c.m.wid * .4, y: c.y + b.y * c.m.len * .38 + side.y * s * c.m.wid * .4, vx: (Math.random() - .5) * 40 - c.vx * .1, vy: (Math.random() - .5) * 40 - c.vy * .1, life: .9, col: base + (save.cos.smoke === 'gray' ? '.30)' : '.5)'), size: 9 }); }
 }
 
 // ---------- bag / shop UI ----------
@@ -194,8 +199,8 @@ function renderBag(tab) {
     for (const slot of ['hood', 'glow', 'smoke']) {
       h += `<h4>${COS_SLOT[slot][K ? 0 : 1]}</h4><div class="chips">` + COS[slot].map(([id, col, price]) => {
         const got = save.cos.owned.includes(slot + ':' + id), on = save.cos[slot] === id;
-        const sw = col === 'rainbow' ? 'linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a4f)' : col ? (col.startsWith('rgba') ? col + '1)' : col) : 'transparent';
-        const tag = on ? '✓' : got ? '' : price === -1 ? '🎁' : '🛒';
+        const sw = cosSwatch(col);
+        const tag = on ? '✓' : got ? '' : price === -1 ? '🎁' : price === -2 ? '💎' : '🛒';
         return `<button class="chip ${on ? 'on' : ''} ${got ? '' : 'lock'}" onclick="cosPick('${slot}','${id}')"><i style="background:${sw}"></i>${COS_NAMES[id][K ? 0 : 1]}<small>${tag}</small></button>`;
       }).join('') + '</div>';
     }
@@ -207,7 +212,7 @@ function buyItem(id) { const pr = priceOf('item', id); if (save.cash < pr || (sa
 function buyWeapon(id) { const w = WEAPONS[id], pr = priceOf('weapon', id); if (save.cash < pr || (save.lv || 1) < w.lv || save.weapons.includes(id)) return; save.cash -= pr; save.weapons.push(id); save.weapon = id; btnMode = ''; sfx('cash'); persist(); toast(w.ico + ' ' + (LANG === 'ko' ? w.ko : w.en) + ' · ' + L('itEquipped')); renderShop('weapons'); }
 function cosPick(slot, id) {
   const row = COS[slot].find(c => c[0] === id), key = slot + ':' + id;
-  if (!save.cos.owned.includes(key)) { toast(row[2] === -1 ? L('itBoxOnly') : L('itAtShop')); return; }
+  if (!save.cos.owned.includes(key)) { toast(row[2] === -1 ? L('itBoxOnly') : row[2] === -2 ? L('qxOnly') : L('itAtShop')); return; }
   save.cos[slot] = id; persist(); renderBag('style');
 }
 
@@ -227,7 +232,8 @@ function openShop() {
 }
 function closeShop() { $('shop').hidden = true; paused = shopWasPaused; last = performance.now(); }
 function renderShop(tab) {
-  shopTab = tab; const K = LANG === 'ko', lv = save.lv || 1, [dk, di] = todayDeal();
+  shopTab = tab;
+  if (tab === 'quxo') { document.querySelectorAll('#shop [data-stab]').forEach(b => b.classList.toggle('on', b.dataset.stab === tab)); $('shopCash').textContent = '$' + save.cash.toLocaleString(); return qOpenTab(); } const K = LANG === 'ko', lv = save.lv || 1, [dk, di] = todayDeal();
   document.querySelectorAll('#shop [data-stab]').forEach(b => b.classList.toggle('on', b.dataset.stab === tab));
   $('shopCash').textContent = '$' + save.cash.toLocaleString();
   const dObj = dk === 'item' ? ITEMS[di] : WEAPONS[di], dName = dk === 'item' ? T2(dObj)[0] : (K ? dObj.ko : dObj.en);
@@ -242,8 +248,8 @@ function renderShop(tab) {
     for (const slot of ['hood', 'glow', 'smoke']) {
       h += `<h4>${COS_SLOT[slot][K ? 0 : 1]}</h4><div class="chips">` + COS[slot].filter(r => r[2] !== 0).map(([id, col, price]) => {
         const got = save.cos.owned.includes(slot + ':' + id);
-        const sw = col === 'rainbow' ? 'linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a4f)' : col.startsWith('rgba') ? col + '1)' : col;
-        const tag = got ? '✓' : price === -1 ? '🎁' : '$' + price.toLocaleString();
+        const sw = cosSwatch(col);
+        const tag = got ? '✓' : price === -1 ? '🎁' : price === -2 ? '💎' : '$' + price.toLocaleString();
         return `<button class="chip ${got ? 'on' : ''} ${price === -1 && !got ? 'lock' : ''}" onclick="buyCos('${slot}','${id}')"><i style="background:${sw}"></i>${COS_NAMES[id][K ? 0 : 1]}<small>${tag}</small></button>`;
       }).join('') + '</div>';
     }
@@ -255,6 +261,7 @@ function buyCos(slot, id) {
   const row = COS[slot].find(c => c[0] === id), key = slot + ':' + id;
   if (save.cos.owned.includes(key)) { save.cos[slot] = id; persist(); toast('✓ ' + L('itEquipped')); return; }
   if (row[2] === -1) { toast(L('itBoxOnly')); return; }
+  if (row[2] === -2) { renderShop('quxo'); return; }
   if (save.cash < row[2]) { toast(L('noCash')); return; }
   save.cash -= row[2]; save.cos.owned.push(key); save.cos[slot] = id; sfx('cash'); persist(); toast('🎨 ' + COS_NAMES[id][LANG === 'ko' ? 0 : 1] + ' · ' + L('itEquipped')); renderShop('style');
 }

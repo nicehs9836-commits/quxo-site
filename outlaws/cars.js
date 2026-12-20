@@ -12,6 +12,7 @@ const MODELS = {
   van:     { name: 'Cargo Runner',  len: 66, wid: 30, acc: 380, max: 480, grip: 6.2, turn: 2.1, mass: 1.8, price: 1100, color: '#f2f2f2', kind: 'van' },
   suv:     { name: 'Shadow SUV',    len: 62, wid: 30, acc: 520, max: 620, grip: 6.8, turn: 2.4, mass: 1.6, price: 2200, color: '#202226', kind: 'suv' },
   roadster:{ name: 'Classic 59',    len: 54, wid: 27, acc: 520, max: 640, grip: 7.2, turn: 2.8, mass: 1.0, price: 3400, color: '#f3e7c8', kind: 'roadster' },
+  qcar:    { name: 'QUXO Entangler', len: 58, wid: 29, acc: 820, max: 920, grip: 9.0, turn: 3.0, mass: 1.0, price: 0,    color: '#121216', kind: 'super' },
   drift:   { name: 'Kanji Drift',   len: 55, wid: 27, acc: 640, max: 760, grip: 4.6, turn: 3.3, mass: 1.0, price: 3800, color: '#ff4fb8', kind: 'drift' },
 };
 const SHOP_ORDER = ['hatch', 'sedan', 'van', 'taxi', 'pickup', 'suv', 'roadster', 'muscle', 'drift', 'sports', 'super'];
