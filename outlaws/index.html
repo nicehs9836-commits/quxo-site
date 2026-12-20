@@ -37,6 +37,8 @@ button{font:inherit;cursor:pointer}
 #big span{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:10px;background:#000a;font-weight:800}
 #hint{position:fixed;z-index:6;left:50%;bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);padding:7px 14px;border-radius:12px;background:#000b;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
 #hint.on{opacity:1}
+body.touch .tc.tb{display:flex}
+body.touch #hint{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 200px);max-width:88vw;text-align:center;font-size:14px;word-break:keep-all}
 #arrow{position:fixed;z-index:5;left:0;top:0;width:44px;height:44px;pointer-events:none}
 #arrow:before{content:"";position:absolute;inset:6px;background:#ffd23b;clip-path:polygon(100% 50%,0 0,22% 50%,0 100%);filter:drop-shadow(0 0 6px #ffd23b)}
 #arrow span{position:absolute;left:0;right:0;top:46px;text-align:center;font:800 12px system-ui;color:#ffd23b;text-shadow:0 1px 2px #000}
@@ -51,7 +53,9 @@ button{font:inherit;cursor:pointer}
 body.touch .tc{display:block}
 #stick{position:fixed;z-index:6;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffffff14,#ffffff08);border:2px solid #ffffff26}
 #knob{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffaa,#36f1ff66);box-shadow:0 0 16px #36f1ff66}
-.tb{position:fixed;z-index:6;width:64px;height:64px;border-radius:50%;border:2px solid #ffffff33;background:#0a0a1ccc;color:#fff;font-size:26px;display:grid;place-items:center}
+.tb{position:fixed;z-index:6;width:70px;height:70px;border-radius:50%;border:2px solid #ffffff33;background:#0a0a1ccc;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;user-select:none;-webkit-user-select:none}
+.tb i{font-style:normal;font-size:24px;line-height:1}.tb b{font:800 11px system-ui;letter-spacing:-.2px;white-space:nowrap}.tb.dim{opacity:.45}
+#bBrake.punchy{border-color:#ffd23b}
 .tb.on{background:#36f1ff55}
 #bAct{right:max(96px,calc(env(safe-area-inset-right) + 90px));bottom:max(110px,calc(env(safe-area-inset-bottom) + 100px))}
 #bBoost{right:max(18px,env(safe-area-inset-right));bottom:max(110px,calc(env(safe-area-inset-bottom) + 100px))}
@@ -119,10 +123,10 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
 <div id="offer"><div id="oTitle"></div><div id="oDesc"></div><div class="row"><button class="btn y" id="oGo" data-l="go"></button><button class="btn g" id="oNo" data-l="later"></button></div></div>
 
 <div class="tc" id="stick"><div id="knob"></div></div>
-<button class="tc tb" id="bAct" aria-label="Enter or exit car">🚗</button>
-<button class="tc tb" id="bBoost" aria-label="Nitro">⚡</button>
-<button class="tc tb" id="bHand" aria-label="Drift">🛞</button>
-<button class="tc tb" id="bBrake" aria-label="Brake">✋</button>
+<button class="tc tb" id="bAct" aria-label="Get in or out"></button>
+<button class="tc tb" id="bBoost" aria-label="Boost"></button>
+<button class="tc tb" id="bHand" aria-label="Drift"></button>
+<button class="tc tb" id="bBrake" aria-label="Brake or punch"></button>
 
 <div class="panel" id="title"><div class="card">
  <div class="logo">NEON<br>OUTLAWS<small>OPEN CITY</small></div>
@@ -148,13 +152,13 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
  <div class="tbtns" style="margin-top:14px"><button class="btn g" id="gClose" data-l="close"></button></div>
 </div></div>
 
-<script src="world.js?v=2"></script>
-<script src="cars.js?v=2"></script>
-<script src="render.js?v=2"></script>
-<script src="game.js?v=2"></script>
-<script src="story.js?v=2"></script>
-<script src="missions.js?v=2"></script>
-<script src="ui.js?v=2"></script>
+<script src="world.js?v=3"></script>
+<script src="cars.js?v=3"></script>
+<script src="render.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="story.js?v=3"></script>
+<script src="missions.js?v=3"></script>
+<script src="ui.js?v=3"></script>
 <script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
 </body>
 </html>

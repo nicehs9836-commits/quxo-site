@@ -85,7 +85,7 @@ function nearestCar(p, maxD) {
 
 // ---------- pedestrians ----------
 const PED_COLORS = ['#e9e9f2', '#ffb13b', '#36f1ff', '#ff3fa4', '#7cff6b', '#c38bff', '#ff6b3b', '#6b8cff'];
-function makePed(x, y, panic) { return { x, y, a: Math.random() * 7, vx: 0, vy: 0, sp: 40 + Math.random() * 30, col: pick(PED_COLORS), skin: pick(['#f1c7a3', '#d9a27a', '#8d5a3b', '#f5d6b8']), t: 0, panic: panic ? 4 : 0, down: 0, step: Math.random() * 6 }; }
+function makePed(x, y, panic) { return { x, y, a: Math.random() * 7, vx: 0, vy: 0, hp: 3, tough: Math.random() < .2, mad: 0, ko: 0, flash: 0, sp: 40 + Math.random() * 30, col: pick(PED_COLORS), skin: pick(['#f1c7a3', '#d9a27a', '#8d5a3b', '#f5d6b8']), t: 0, panic: panic ? 4 : 0, down: 0, step: Math.random() * 6 }; }
 function walkable(x, y) { const t = at(Math.floor(x / T), Math.floor(y / T)); return t === TL.WALK || t === TL.PLAZA || t === TL.PARK || t === TL.LOT || t === TL.SAND; }
 function spawnPeds() {
   const want = 34;
@@ -101,7 +101,17 @@ function spawnPeds() {
 function stepPeds(dt) {
   for (const p of peds) {
     p.step += dt * (p.panic ? 14 : 8);
-    if (p.down > 0) { p.down -= dt; continue; }
+    p.flash = Math.max(0, p.flash - dt);
+    if (p.down > 0) { p.down -= dt; if (p.down <= 0 && p.ko) { p.ko = 0; p.hp = 3; p.panic = 5; p.mad = 0; } continue; }
+    if (p.kbx || p.kby) { p.x += p.kbx * dt; p.y += p.kby * dt; p.kbx *= .85; p.kby *= .85; if (Math.abs(p.kbx) + Math.abs(p.kby) < 5) p.kbx = p.kby = 0; collideWorld(p, 8); }
+    if (p.mad > 0 && player.onFoot) { // tough guys fight back
+      p.mad -= dt; const dx = player.x - p.x, dy = player.y - p.y, d = Math.hypot(dx, dy);
+      p.a = Math.atan2(dx, -dy); p.step += dt * 10;
+      if (d > 26) { p.x += dx / d * 120 * dt; p.y += dy / d * 120 * dt; collideWorld(p, 8); }
+      else if ((p.cd = (p.cd || 0) - dt) <= 0) { p.cd = .9; p.swing = .15; player.x += dx / d * 18; player.y += dy / d * 18; player.dizzy = .35; shake = Math.max(shake, 6); sfx('punch'); spark(player.x, player.y, '#ff4f6d'); }
+      p.swing = Math.max(0, (p.swing || 0) - dt);
+      continue;
+    }
     let fleeX = 0, fleeY = 0;
     for (const c of cars) { if (c.speed < 60) continue; const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy); if (d < 130) { fleeX += dx / d; fleeY += dy / d; p.panic = 3; } }
     if (p.panic > 0) {
@@ -164,6 +174,26 @@ function stepTrafficAI(c, dt) {
     ai.to = { i: nb[0], j: nb[1] }; ai.dir = nb[2];
   }
   driveTo(c, laneTarget(ai), ai.cruise, dt);
+}
+
+// ---------- fists (cartoon: knocked down, gets up and runs off) ----------
+function spark(x, y, col) { for (let k = 0; k < 7; k++) { const a = Math.random() * 7, v = 60 + Math.random() * 120; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .25, col, size: 3 }); } }
+function doPunch() {
+  player.punchT = .18; player.punchCd = .38; player.hand = 1 - (player.hand || 0);
+  const f = { x: Math.sin(player.a), y: -Math.cos(player.a) }, hx = player.x + f.x * 20, hy = player.y + f.y * 20;
+  let hit = null, best = 30;
+  for (const p of peds) { if (p.down > 0) continue; const d = Math.hypot(p.x - hx, p.y - hy); if (d < best) { best = d; hit = p; } }
+  if (!hit) { sfx('whoosh'); return; }
+  hit.hp--; hit.flash = .15; hit.kbx = f.x * 260; hit.kby = f.y * 260; shake = Math.max(shake, 4); sfx('punch'); spark(hx, hy, '#ffd23b');
+  pops.push({ x: hx, y: hy - 10, t: .5, txt: hit.hp <= 0 ? 'K.O.!' : pick(['POW!', 'BAM!', 'WHAM!']) });
+  for (const q of peds) if (q !== hit && dist(q, hit) < 220) q.panic = 4;
+  if (hit.hp <= 0) { hit.down = 4; hit.ko = 1; hit.mad = 0; hit.a = player.a; hit.kbx *= 1.6; hit.kby *= 1.6; crime(.8, true); ev('ko'); }
+  else { if (hit.tough) hit.mad = 6; else { hit.panic = 4; hit.a = player.a; } crime(.35, true); }
+}
+const pops = [];
+function drawPops() {
+  for (const p of pops) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, p.t * 3); ctx.font = '900 18px Impact,"Arial Black",system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText(p.txt, p.x, p.y); ctx.fillStyle = p.txt[0] === 'K' ? '#ff4fb8' : '#ffd23b'; ctx.fillText(p.txt, p.x, p.y); ctx.restore(); }
 }
 
 // ---------- police ----------
@@ -260,7 +290,9 @@ function stepCollisions() {
 function stepPlayer(dt) {
   const I = input.read();
   if (player.onFoot) {
-    const run = I.boost ? 1.7 : 1;
+    player.punchT = Math.max(0, (player.punchT || 0) - dt); player.punchCd = Math.max(0, (player.punchCd || 0) - dt); player.dizzy = Math.max(0, (player.dizzy || 0) - dt);
+    if (I.punch && player.punchCd <= 0 && !player.dizzy) doPunch();
+    const run = (I.boost ? 1.7 : 1) * (player.dizzy ? .3 : 1);
     let mx = I.mx, my = I.my;
     const m = Math.hypot(mx, my);
     if (m > .15) { player.a = Math.atan2(mx, -my); player.step += dt * 10 * run; }
@@ -320,10 +352,13 @@ function drawPed(p) {
   ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.down > 0 ? p.a + 1.2 : p.a);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(3, 4, 9, 7, 0, 0, 7); ctx.fill();
   if (p.down <= 0) { const sw = Math.sin(p.step) * 5; ctx.fillStyle = '#1a1a22'; ctx.fillRect(-6, -2 + sw, 4, 8); ctx.fillRect(2, -2 - sw, 4, 8); }
-  ctx.fillStyle = p.col; ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, 7); ctx.fill();
+  if (p.swing) { ctx.fillStyle = p.skin; ctx.beginPath(); ctx.arc(5, -13, 3.5, 0, 7); ctx.fill(); }
+  ctx.fillStyle = p.flash ? '#fff' : p.col; ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, 7); ctx.fill();
   ctx.fillStyle = p.skin; ctx.beginPath(); ctx.arc(0, -1, 4.5, 0, 7); ctx.fill();
   ctx.restore();
-  if (p.panic > 0 && p.down <= 0 && Math.sin(time * 10) > 0) { ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('!', p.x, p.y - 14); }
+  if (p.ko && p.down > 0) { for (let k = 0; k < 3; k++) { const a = time * 5 + k * 2.1; ctx.fillStyle = '#ffd23b'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText('★', p.x + Math.cos(a) * 11, p.y - 4 + Math.sin(a) * 5); } }
+  if (p.mad > 0 && p.down <= 0) { ctx.fillStyle = '#ff4f6d'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('💢', p.x, p.y - 15); }
+  else if (p.panic > 0 && p.down <= 0 && Math.sin(time * 10) > 0) { ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('!', p.x, p.y - 14); }
 }
 function drawHero() {
   const p = player;
@@ -333,7 +368,9 @@ function drawHero() {
   ctx.fillStyle = '#1b2236'; ctx.beginPath(); ctx.ellipse(0, 0, 11, 7.5, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = '#36f1ff'; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = '#2a3350'; ctx.beginPath(); ctx.arc(0, -1, 5.5, 0, 7); ctx.fill();
+  if (p.punchT > 0) { const ext = 8 + (1 - p.punchT / .18) * 10, sx = p.hand ? 6 : -6; ctx.fillStyle = '#1b2236'; ctx.fillRect(sx - 2, -ext, 4, ext); ctx.fillStyle = '#f1c7a3'; ctx.beginPath(); ctx.arc(sx, -ext - 2, 4, 0, 7); ctx.fill(); }
   ctx.restore();
+  if (p.dizzy > 0) { ctx.fillStyle = '#ffd23b'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('✦', p.x + Math.cos(time * 9) * 12, p.y - 14); }
   ctx.strokeStyle = 'rgba(54,241,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 18 + Math.sin(time * 4) * 2, 0, 7); ctx.stroke();
 }
 function drawWorld() {
@@ -355,6 +392,7 @@ function drawWorld() {
   for (const t of trees) if (vis(t)) drawTree(ctx, t);
   for (const b of buildings) { const bx = (b.x + b.w / 2) * T, by = (b.y + b.h / 2) * T; if (Math.abs(bx - camX) < hw + b.w * T && Math.abs(by - camY) < hh + b.h * T) drawBuilding(ctx, b, null, night, time); }
   for (const p of parts) { ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (p.col.startsWith('rgba') ? 2 - p.life : 1), 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; drawPops();
   ctx.globalAlpha = 1;
   drawLighting(x0, y0, x1, y1, vis);
 }
@@ -411,6 +449,7 @@ function frame(now) {
     stepDrift(dt);
     if (player.car) { const km = player.car.speed * dt / 33120; save.stats.km = (save.stats.km || 0) + km; kmAcc += km; if (kmAcc >= .5) { ev('km', kmAcc); kmAcc = 0; } if (player.car.boost) { nosAcc += dt; if (nosAcc >= 1) { ev('nitro', 1); nosAcc -= 1; } } }
     const dn = distOfXY(me().x, me().y); if (dn !== curDist) { curDist = dn; toast('📍 ' + (DISTRICTS[dn][LANG] || DISTRICTS[dn].en), 1600); }
+    for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t -= dt; p.y -= 40 * dt; if (p.t <= 0) pops.splice(i, 1); }
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) parts.splice(i, 1); }
     for (const c of cars) { c.x = Math.max(20, Math.min(W * T - 20, c.x)); c.y = Math.max(20, Math.min(H * T - 20, c.y)); }
     stepCamera(dt);

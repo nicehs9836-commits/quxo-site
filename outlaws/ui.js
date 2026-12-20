@@ -3,13 +3,14 @@
 let LANG = 'ko'; try { LANG = (localStorage.getItem('quxo-lang') || navigator.language || 'ko').startsWith('ko') ? 'ko' : 'en'; } catch {}
 const STR = {
   ko: { start: '게임 시작', cont: '이어하기', newGame: '처음부터', howto: '조작법', beta: '테스트 중', tagline: '네온 도시를 질주하라. 미션을 깨고, 경찰을 따돌리고, 차를 모아라.',
-    enterHint: '탑승: E / 🚗 버튼', wreckedHint: '차가 망가졌어요. 내리려면 E / 🚪', tooFast: '너무 빨라요! 멈춘 뒤에 내리세요', rareFound: n => `⭐ 희귀차 「${n}」 발견! 차고(🔧)에 보관하면 컬렉션에 추가돼요`,
+    enterHint: '「타기」 버튼(PC: E)을 누르면 차에 타요', wreckedHint: '차가 망가졌어요. E / 「내리기」 버튼으로 내리세요',
+    btn: { ride: '타기', exit: '내리기', punch: '주먹', run: '달리기', nitro: '부스터', drift: '드리프트', brake: '브레이크' }, tooFast: '너무 빨라요! 멈춘 뒤에 내리세요', rareFound: n => `⭐ 희귀차 「${n}」 발견! 차고(🔧)에 보관하면 컬렉션에 추가돼요`,
     wantedUp: '수배!', escaped: '경찰을 따돌렸다!', busted: 'BUSTED', bustedSub: n => `경찰서에서 풀려났어요 · 벌금 -$${n}`, bustedFail: '경찰에 잡혔어요', wrecked: '차가 망가졌어요!',
     passed: '미션 성공!', failed: '미션 실패', taxiLate: '손님이 화가 나서 내렸어요', timeUp: '시간 초과', leftCar: '차를 너무 오래 비웠어요', needCar: '차를 타고 와야 시작할 수 있어요', loseCopsFirst: '먼저 경찰을 따돌리세요',
     taxiPick: (n, N) => `🚕 손님 ${n}/${N} · 노란 표시로 가서 멈추세요`, taxiDrop: '🚕 목적지까지 모셔다 드리세요', fare: n => `🚕 요금 +$${n}`, taxiAll: '손님 모두 완료',
     delivTo: (n, N) => `📦 배달 ${n}/${N} · 표시된 곳에 멈추세요`, delivAll: '배달 3곳 완료', getawayGo: '💰 경찰을 피해 안전가옥(🏠)으로!', safeHome: '안전가옥 도착, 수배 해제',
     raceReady: '🏁 출발 준비!', raceStat: (a, b, p) => `🏁 체크포인트 ${a}/${b} · 현재 ${p}위`, race1: '1위!', race2: '2위', race3: '3위로 들어왔어요',
-    offer: { taxi: ['🚕 택시 미션', '손님 5명을 제시간에 태워다 주세요'], deliv: ['📦 배달 미션', '3곳에 시간 안에 배달하세요'], race: ['🏁 길거리 레이스', '라이벌 2명과 체크포인트 레이스. 1위 $900'], getaway: ['💰 도주 미션', '★★★ 수배 상태로 은신처까지 도망치세요'], drift: ['🛞 드리프트 챌린지', '60초 안에 드리프트 4,000점 (🛞 / Space)'], trial: ['⏱ 타임 어택', '시간 안에 체크포인트를 모두 통과하세요'] },
+    offer: { taxi: ['🚕 택시 미션', '손님 5명을 제시간에 태워다 주세요'], deliv: ['📦 배달 미션', '3곳에 시간 안에 배달하세요'], race: ['🏁 길거리 레이스', '라이벌 2명과 체크포인트 레이스. 1위 $900'], getaway: ['💰 도주 미션', '★★★ 수배 상태로 은신처까지 도망치세요'], drift: ['🛞 드리프트 챌린지', '60초 안에 드리프트 4,000점 (「드리프트」 버튼 / Space)'], trial: ['⏱ 타임 어택', '시간 안에 체크포인트를 모두 통과하세요'] },
     escapeGo: s => `🚨 ${s} 경찰을 따돌리세요! (시야에서 벗어나기)`, stealGet: '🚗 표시된 차에 타세요', stealBring: '🚗 차고(🔧)까지 몰고 오세요 · 망가지면 실패', stealBack: '🚗 목표 차로 다시 돌아가세요', carWrecked: '목표 차가 망가졌어요', delivered: '배달 완료',
     driftGo: (a, b) => `🛞 드리프트 ${a.toLocaleString()} / ${b.toLocaleString()}`, driftDone: '드리프트 목표 달성', driftLost: '💥 드리프트 콤보 끊김',
     trialStat: (a, b) => `⏱ 체크포인트 ${a}/${b}`, trialDone: '타임 어택 성공',
@@ -25,16 +26,17 @@ const STR = {
     up_eng: '엔진', up_grip: '핸들링', up_nos: '니트로', up_arm: '차체 강화', paintCost: '도색 1회 $150', colNote: '도시 곳곳에 숨은 희귀차를 찾아 차고에 보관하세요', hidden: '어딘가에 숨어 있어요',
     gMain: '차고', gShop: '구입', gTune: '튜닝', gPaint: '도색', gCol: '컬렉션', close: '나가기', pause: '일시정지', resume: '계속하기', title: '타이틀로', sound: '소리',
     talk: '루나 ⭐',
-    help: '<b>PC</b> · 걷기/운전 WASD·방향키 · 탑승/하차 E · 드리프트 Space · 니트로/달리기 Shift · 일시정지 Esc<br><b>휴대폰</b> · 왼쪽 조이스틱을 가고 싶은 방향으로 · 🚗 탑승/하차 · 🛞 드리프트 · ⚡ 니트로 · ✋ 브레이크',
+    help: '<b>PC</b> · 걷기/운전 WASD·방향키 · 타기/내리기 E · 주먹(걸을 때) F 또는 Space · 드리프트 Space · 부스터/달리기 Shift · 일시정지 Esc<br><b>휴대폰</b> · 왼쪽 동그라미를 가고 싶은 방향으로 끌기 · 오른쪽 버튼은 이름 그대로예요 (걸을 때: 타기·주먹·달리기 / 운전할 때: 내리기·브레이크·부스터·드리프트)<br>사람을 때리면 쓰러졌다가 일어나서 도망가요. 경찰이 보면 수배가 올라가고, 가끔 맞서 싸우는 사람(💢)도 있어요.',
     note: '게임 속 돈($)은 게임 안에서만 쓰여요. QUXO 코인과는 관계없어요.' },
   en: { start: 'Start', cont: 'Continue', newGame: 'New game', howto: 'Controls', beta: 'Beta', tagline: 'Rule the neon city. Run missions, lose the cops, collect rare rides.',
-    enterHint: 'Enter: E / 🚗', wreckedHint: 'Car is wrecked. Exit with E / 🚪', tooFast: 'Too fast! Stop before getting out', rareFound: n => `⭐ Rare car "${n}" found! Store it at the garage (🔧) to collect it`,
+    enterHint: 'Press “Get in” (PC: E) to take the car', wreckedHint: 'Car is wrecked. Get out with E / “Get out”',
+    btn: { ride: 'Get in', exit: 'Get out', punch: 'Punch', run: 'Run', nitro: 'Boost', drift: 'Drift', brake: 'Brake' }, tooFast: 'Too fast! Stop before getting out', rareFound: n => `⭐ Rare car "${n}" found! Store it at the garage (🔧) to collect it`,
     wantedUp: 'Wanted!', escaped: 'You lost the cops!', busted: 'BUSTED', bustedSub: n => `Released from the station · fine -$${n}`, bustedFail: 'You got busted', wrecked: 'Your car is wrecked!',
     passed: 'Mission passed!', failed: 'Mission failed', taxiLate: 'The passenger got out angry', timeUp: 'Out of time', leftCar: 'You left the car too long', needCar: 'Arrive in a car to start', loseCopsFirst: 'Lose the cops first',
     taxiPick: (n, N) => `🚕 Fare ${n}/${N} · stop at the yellow marker`, taxiDrop: '🚕 Drive the passenger to the drop-off', fare: n => `🚕 Fare +$${n}`, taxiAll: 'All fares done',
     delivTo: (n, N) => `📦 Drop ${n}/${N} · stop at the marker`, delivAll: 'All 3 delivered', getawayGo: '💰 Escape to the safehouse (🏠)!', safeHome: 'Safehouse reached, wanted level cleared',
     raceReady: '🏁 Get ready!', raceStat: (a, b, p) => `🏁 Checkpoint ${a}/${b} · Position ${p}`, race1: '1st place!', race2: '2nd place', race3: 'You finished 3rd',
-    offer: { taxi: ['🚕 Taxi', 'Pick up and drop off 5 passengers in time'], deliv: ['📦 Delivery', 'Deliver to 3 places before time runs out'], race: ['🏁 Street race', 'Checkpoint race vs 2 rivals. 1st pays $900'], getaway: ['💰 Getaway', 'Start at ★★★ and escape to the hideout'], drift: ['🛞 Drift challenge', '4,000 drift points in 60s (🛞 / Space)'], trial: ['⏱ Time attack', 'Hit every checkpoint before time runs out'] },
+    offer: { taxi: ['🚕 Taxi', 'Pick up and drop off 5 passengers in time'], deliv: ['📦 Delivery', 'Deliver to 3 places before time runs out'], race: ['🏁 Street race', 'Checkpoint race vs 2 rivals. 1st pays $900'], getaway: ['💰 Getaway', 'Start at ★★★ and escape to the hideout'], drift: ['🛞 Drift challenge', '4,000 drift points in 60s (“Drift” button / Space)'], trial: ['⏱ Time attack', 'Hit every checkpoint before time runs out'] },
     escapeGo: s => `🚨 ${s} Lose the cops! (get out of sight)`, stealGet: '🚗 Get in the marked car', stealBring: '🚗 Bring it to the garage (🔧) · don’t wreck it', stealBack: '🚗 Get back in the target car', carWrecked: 'The target car got wrecked', delivered: 'Delivered',
     driftGo: (a, b) => `🛞 Drift ${a.toLocaleString()} / ${b.toLocaleString()}`, driftDone: 'Drift goal reached', driftLost: '💥 Drift combo lost',
     trialStat: (a, b) => `⏱ Checkpoint ${a}/${b}`, trialDone: 'Time attack cleared',
@@ -50,23 +52,24 @@ const STR = {
     up_eng: 'Engine', up_grip: 'Handling', up_nos: 'Nitro', up_arm: 'Armor', paintCost: 'Paint job $150', colNote: 'Find rare cars hidden around the city and store them', hidden: 'Hidden somewhere',
     gMain: 'Garage', gShop: 'Buy', gTune: 'Tune', gPaint: 'Paint', gCol: 'Collection', close: 'Leave', pause: 'Paused', resume: 'Resume', title: 'Title', sound: 'Sound',
     talk: 'Luna ⭐',
-    help: '<b>PC</b> · Move/drive WASD·arrows · Enter/exit E · Drift Space · Nitro/run Shift · Pause Esc<br><b>Phone</b> · Push the left stick where you want to go · 🚗 enter/exit · 🛞 drift · ⚡ nitro · ✋ brake',
+    help: '<b>PC</b> · Move/drive WASD·arrows · Get in/out E · Punch (on foot) F or Space · Drift Space · Boost/run Shift · Pause Esc<br><b>Phone</b> · Drag the left circle where you want to go · Right buttons say what they do (on foot: Get in·Punch·Run / driving: Get out·Brake·Boost·Drift)<br>Punched people fall, get up and run. Cops who see it raise your wanted level, and some tough guys (💢) fight back.',
     note: 'In-game cash ($) only works inside the game. It has nothing to do with QUXO tokens.' } };
 function L(k, ...a) { const v = (STR[LANG] || STR.en)[k]; return typeof v === 'function' ? v(...a) : (v ?? k); }
 const $ = id => document.getElementById(id);
 
 // ---------- input ----------
 const keys = {}; let actQ = false;
-addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyE' || e.code === 'Enter') actQ = true; if (e.code === 'Escape') togglePause(); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); });
+let punchQ = false;
+addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyE' || e.code === 'Enter') actQ = true; if (e.code === 'KeyF' || e.code === 'Space') punchQ = true; if (e.code === 'Escape') togglePause(); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const joy = { on: false, id: null, cx: 0, cy: 0, x: 0, y: 0 }, tb = { hand: 0, boost: 0, brake: 0 };
 const input = { read() {
   const k = c => keys[c] ? 1 : 0;
   const kx = k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft'), ky = k('KeyS') + k('ArrowDown') - k('KeyW') - k('ArrowUp');
-  const a = actQ; actQ = false;
-  if (joy.on || tb.hand || tb.boost || tb.brake) return { joy: true, mx: joy.x, my: joy.y, hand: tb.hand, boost: tb.boost, brake: tb.brake, actionPressed: a };
+  const a = actQ; actQ = false; const pu = punchQ; punchQ = false;
+  if (joy.on || tb.hand || tb.boost || tb.brake) return { joy: true, mx: joy.x, my: joy.y, hand: tb.hand, boost: tb.boost, brake: tb.brake, actionPressed: a, punch: pu };
   const m = Math.hypot(kx, ky) || 1;
-  return { joy: false, mx: kx / m, my: ky / m, steer: kx, gas: ky < 0, rev: ky > 0, hand: k('Space'), boost: k('ShiftLeft') || k('ShiftRight'), actionPressed: a };
+  return { joy: false, mx: kx / m, my: ky / m, steer: kx, gas: ky < 0, rev: ky > 0, hand: k('Space'), boost: k('ShiftLeft') || k('ShiftRight'), actionPressed: a, punch: pu };
 } };
 function setupTouch() {
   const pad = $('stick'), knob = $('knob');
@@ -76,7 +79,7 @@ function setupTouch() {
   pad.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === joy.id) move(t); e.preventDefault(); }, { passive: false });
   const end = e => { for (const t of e.changedTouches) if (t.identifier === joy.id) { joy.on = false; joy.x = joy.y = 0; knob.style.transform = ''; } };
   pad.addEventListener('touchend', end); pad.addEventListener('touchcancel', end);
-  const hold = (id, key) => { const b = $(id); b.addEventListener('touchstart', e => { tb[key] = 1; b.classList.add('on'); e.preventDefault(); }, { passive: false }); const up = () => { tb[key] = 0; b.classList.remove('on'); }; b.addEventListener('touchend', up); b.addEventListener('touchcancel', up); };
+  const hold = (id, key) => { const b = $(id); b.addEventListener('touchstart', e => { if (key === 'brake' && player.onFoot) punchQ = true; tb[key] = 1; b.classList.add('on'); e.preventDefault(); }, { passive: false }); const up = () => { tb[key] = 0; b.classList.remove('on'); }; b.addEventListener('touchend', up); b.addEventListener('touchcancel', up); };
   hold('bHand', 'hand'); hold('bBoost', 'boost'); hold('bBrake', 'brake');
   $('bAct').addEventListener('touchstart', e => { actQ = true; e.preventDefault(); }, { passive: false });
   $('bAct').addEventListener('click', () => { actQ = true; });
@@ -88,6 +91,7 @@ addEventListener('touchstart', () => document.body.classList.add('touch'), { onc
 let toastT = 0, bigT = 0, hintTxt = '';
 function toast(t, ms = 1800) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); }
 function bigMsg(t, sub, col, ms = 2400) { const el = $('big'); el.innerHTML = `<b style="color:${col}">${t}</b>${sub ? `<span>${sub}</span>` : ''}`; el.classList.add('on'); clearTimeout(bigT); bigT = setTimeout(() => el.classList.remove('on'), ms); }
+let btnMode = '';
 function hint(t) { if (t === hintTxt) return; hintTxt = t; $('hint').textContent = t; $('hint').classList.toggle('on', !!t); }
 function setMissionText(t) { $('mtext').textContent = t; $('mission').classList.toggle('on', !!t); }
 function showOffer(m) {
@@ -104,6 +108,14 @@ const mini = $('mini'), mctx = mini.getContext('2d');
 function drawHUD(dt) {
   if (paused && !$('title').hidden) return;
   $('cash').textContent = '$' + save.cash.toLocaleString();
+  const B = L('btn'), foot = player.onFoot, near = foot && nearestCar(player, 75), md = (foot ? 'f' : 'c') + (near ? 1 : 0) + LANG;
+  if (md !== btnMode) { btnMode = md;
+    const set = (id, ic, tx) => { const b = $(id); b.innerHTML = `<i>${ic}</i><b>${tx}</b>`; };
+    set('bAct', foot ? '🚗' : '🚪', foot ? B.ride : B.exit); $('bAct').classList.toggle('dim', foot && !near);
+    set('bBrake', foot ? '👊' : '🛑', foot ? B.punch : B.brake);
+    set('bBoost', foot ? '🏃' : '⚡', foot ? B.run : B.nitro);
+    set('bHand', '🛞', B.drift); $('bHand').style.visibility = foot ? 'hidden' : '';
+  }
   const lv = save.lv || 1, need = xpNeed(lv); $('lvl').textContent = 'Lv ' + lv; $('xpbar').style.width = Math.min(100, (save.xp || 0) / need * 100) + '%';
   const st = $('stars'); const s = '★'.repeat(wanted.stars) + '☆'.repeat(5 - wanted.stars);
   if (st.textContent !== s) st.textContent = s;
@@ -152,7 +164,7 @@ function engineSound() {
 function sfx(name, v = 1) {
   if (!AC || muted) return;
   const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.connect(g); g.connect(AC.destination);
-  const P = { door: [180, 120, .08, 'square', .05], crash: [90, 40, .25, 'sawtooth', Math.min(.2, v / 1500)], cash: [880, 1320, .18, 'sine', .07], fail: [300, 120, .5, 'triangle', .08], start: [520, 780, .2, 'sine', .07], cp: [700, 1100, .12, 'sine', .07], beep: [600, 600, .15, 'square', .05], go: [900, 900, .35, 'square', .06], alert: [500, 900, .3, 'square', .05], busted: [200, 90, .7, 'sawtooth', .07] }[name];
+  const P = { door: [180, 120, .08, 'square', .05], crash: [90, 40, .25, 'sawtooth', Math.min(.2, v / 1500)], cash: [880, 1320, .18, 'sine', .07], fail: [300, 120, .5, 'triangle', .08], start: [520, 780, .2, 'sine', .07], cp: [700, 1100, .12, 'sine', .07], beep: [600, 600, .15, 'square', .05], go: [900, 900, .35, 'square', .06], alert: [500, 900, .3, 'square', .05], busted: [200, 90, .7, 'sawtooth', .07], punch: [160, 60, .09, 'square', .09], whoosh: [400, 200, .08, 'sine', .03] }[name];
   if (!P) return; o.type = P[3]; o.frequency.setValueAtTime(P[0], t); o.frequency.exponentialRampToValueAtTime(P[1], t + P[2]);
   g.gain.setValueAtTime(P[4], t); g.gain.exponentialRampToValueAtTime(.0001, t + P[2] + .05); o.start(t); o.stop(t + P[2] + .1);
 }
