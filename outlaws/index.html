@@ -37,6 +37,13 @@ button{font:inherit;cursor:pointer}
 #big span{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:10px;background:#000a;font-weight:800}
 #hint{position:fixed;z-index:6;left:50%;bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);padding:7px 14px;border-radius:12px;background:#000b;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
 #hint.on{opacity:1}
+#bBag{position:fixed;z-index:6;right:14px;top:max(214px,calc(env(safe-area-inset-top) + 204px));height:38px;padding:0 12px;border-radius:12px;border:1px solid #ffd23b66;background:#0b0b1ecc;color:#fff;display:flex;align-items:center;gap:6px;font:800 13px system-ui}#bBag i{font-style:normal;font-size:18px}
+body.touch #bBag{top:calc(max(10px,env(safe-area-inset-top)) + 48px);right:170px;width:40px;height:40px;padding:0;justify-content:center}body.touch #bBag b{display:none}
+@media (max-width:420px){body.touch #bBag{right:150px}}
+#bag .card{text-align:left}.ghead{display:flex;justify-content:space-between;align-items:center}.ghead h2{margin:0}#bagCash{color:#3bff9b;font-size:18px}
+.gitem .ico{font-size:20px;margin-right:6px}.gitem .cnt{color:#ffd23b;font-weight:900}.gitem.sel{border-color:#ffd23b;background:#ffd23b14}
+.grow2 button:disabled{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff0c;color:#fff;font-weight:800;font-size:13px}.chip i{width:16px;height:16px;border-radius:50%;border:1px solid #fff6}.chip small{color:#ffd23b;font-size:11px}.chip.on{border-color:#ffd23b;background:#ffd23b22}.chip.lock{opacity:.7}
 body.touch .tc.tb{display:flex}
 body.touch #hint{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 200px);max-width:88vw;text-align:center;font-size:14px;word-break:keep-all}
 #arrow{position:fixed;z-index:5;left:0;top:0;width:44px;height:44px;pointer-events:none}
@@ -118,6 +125,7 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
 <div id="drift"></div>
 <canvas id="mini" width="300" height="300"></canvas>
 <button id="bPause" aria-label="Pause">⏸</button>
+<button id="bBag" aria-label="Bag"><i>🎒</i><b data-l="bag"></b></button>
 <div id="mission"><span id="mtext"></span><span id="mtimer" hidden></span></div>
 <div id="dash"><div id="spd">0</div><div><small>km/h</small><div class="bar"><i id="hpbar"></i></div><div class="bar"><i id="nosbar"></i></div></div></div>
 <div id="toast"></div><div id="big"></div><div id="hint"></div>
@@ -142,6 +150,10 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
  <a class="home" href="../">← quxo.me</a>
 </div></div>
 
+<div class="panel" id="bag" hidden><div class="card"><div class="ghead"><h2 data-l="bag"></h2><b id="bagCash"></b></div>
+ <div class="gtabs"><button data-btab="inv" onclick="renderBag('inv')" data-l="tabInv"></button><button data-btab="shop" onclick="renderBag('shop')" data-l="tabShop"></button><button data-btab="style" onclick="renderBag('style')" data-l="tabStyle"></button></div>
+ <div id="bagBody"></div>
+ <div class="tbtns" style="margin-top:14px"><button class="btn y" onclick="closeBag()" data-l="close"></button></div></div></div>
 <div class="panel" id="pause" hidden><div class="card"><h2 data-l="pause"></h2>
  <div class="tbtns"><button class="btn y" id="pResume" data-l="resume"></button></div>
  <div id="info"></div>
@@ -155,14 +167,15 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
  <div class="tbtns" style="margin-top:14px"><button class="btn g" id="gClose" data-l="close"></button></div>
 </div></div>
 
-<script src="world.js?v=5"></script>
-<script src="cars.js?v=5"></script>
-<script src="render.js?v=5"></script>
-<script src="game.js?v=5"></script>
-<script src="story.js?v=5"></script>
-<script src="missions.js?v=5"></script>
-<script src="music.js?v=5"></script>
-<script src="ui.js?v=5"></script>
+<script src="world.js"></script>
+<script src="cars.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+<script src="story.js"></script>
+<script src="missions.js"></script>
+<script src="items.js?v=6"></script>
+<script src="music.js"></script>
+<script src="ui.js"></script>
 <script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
 </body>
 </html>

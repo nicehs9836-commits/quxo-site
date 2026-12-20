@@ -4,7 +4,7 @@ let LANG = 'ko'; try { LANG = (localStorage.getItem('quxo-lang') || navigator.la
 const STR = {
   ko: { start: '게임 시작', cont: '이어하기', newGame: '처음부터', howto: '조작법', beta: '테스트 중', tagline: '네온 도시를 질주하라. 미션을 깨고, 경찰을 따돌리고, 차를 모아라.',
     enterHint: '「타기」 버튼(PC: E)을 누르면 차에 타요', wreckedHint: '차가 망가졌어요. E / 「내리기」 버튼으로 내리세요',
-    btn: { ride: '타기', exit: '내리기', punch: '주먹', run: '달리기', nitro: '부스터', drift: '드리프트', brake: '브레이크' }, tooFast: '너무 빨라요! 멈춘 뒤에 내리세요', rareFound: n => `⭐ 희귀차 「${n}」 발견! 차고(🔧)에 보관하면 컬렉션에 추가돼요`,
+    btn: { ride: '타기', exit: '내리기', punch: '주먹', bat: '방망이', baton: '전기봉', run: '달리기', nitro: '부스터', drift: '드리프트', brake: '브레이크' }, tooFast: '너무 빨라요! 멈춘 뒤에 내리세요', rareFound: n => `⭐ 희귀차 「${n}」 발견! 차고(🔧)에 보관하면 컬렉션에 추가돼요`,
     wantedUp: '수배!', escaped: '경찰을 따돌렸다!', busted: 'BUSTED', bustedSub: n => `경찰서에서 풀려났어요 · 벌금 -$${n}`, bustedFail: '경찰에 잡혔어요', wrecked: '차가 망가졌어요!',
     passed: '미션 성공!', failed: '미션 실패', taxiLate: '손님이 화가 나서 내렸어요', timeUp: '시간 초과', leftCar: '차를 너무 오래 비웠어요', needCar: '차를 타고 와야 시작할 수 있어요', loseCopsFirst: '먼저 경찰을 따돌리세요',
     taxiPick: (n, N) => `🚕 손님 ${n}/${N} · 노란 표시로 가서 멈추세요`, taxiDrop: '🚕 목적지까지 모셔다 드리세요', fare: n => `🚕 요금 +$${n}`, taxiAll: '손님 모두 완료',
@@ -25,12 +25,15 @@ const STR = {
     owned: '내 차', notOwned: '내 차 아님', store: '이 차 보관하기', repair: '수리', myCars: '내 차고', takeOut: '꺼내서 타기', spd: '속도', acc: '가속',
     up_eng: '엔진', up_grip: '핸들링', up_nos: '니트로', up_arm: '차체 강화', paintCost: '도색 1회 $150', colNote: '도시 곳곳에 숨은 희귀차를 찾아 차고에 보관하세요', hidden: '어딘가에 숨어 있어요',
     gMain: '차고', gShop: '구입', gTune: '튜닝', gPaint: '도색', gCol: '컬렉션', close: '나가기', pause: '일시정지', resume: '계속하기', title: '타이틀로', sound: '소리', music: '음악',
+    bag: '가방', tabInv: '🎒 가방', tabShop: '🛒 상점', tabStyle: '🎨 꾸미기', itUse: '아이템', itUseBtn: '사용', itWeapon: '무기', itEquip: '들기', itEquipped: '들고 있음', itOwned: '보유 중', itConsum: '소모품', itMax: n => `종류마다 최대 ${n}개`, itFistNote: '기본 무기 · 세 번 때리면 K.O.',
+    itShopNote: '어디서든 가방을 열어 살 수 있어요. 무기는 레벨이 오르면 열려요.', itBoxNote: '🎁 표시는 길에서 줍는 선물상자에서만 나와요.', itBoxOnly: '선물상자(🎁)에서만 얻을 수 있어요', itNeedCar: '차에 타고 있을 때 쓸 수 있어요', itNoCops: '지금은 수배 중이 아니에요', itBribed: '💵 뇌물이 통했어요! 수배 해제',
+    itFixed: '차 수리 +40%', itFull: '부스터 가득!', itStarDown: '수배 별이 곧 하나 내려가요', itRare: '희귀 꾸미기 아이템 획득!',
     talk: '루나 ⭐', tutSub: '지도의 ⭐(루나)를 찾아가면 스토리가 시작돼요',
     help: '<b>PC</b> · 걷기/운전 WASD·방향키 · 타기/내리기 E · 주먹(걸을 때) F 또는 Space · 드리프트 Space · 부스터/달리기 Shift · 일시정지 Esc<br><b>휴대폰</b> · 왼쪽 동그라미를 가고 싶은 방향으로 끌기 · 오른쪽 버튼은 이름 그대로예요 (걸을 때: 타기·주먹·달리기 / 운전할 때: 내리기·브레이크·부스터·드리프트)<br>사람을 때리면 쓰러졌다가 일어나서 도망가요. 경찰이 보면 수배가 올라가고, 가끔 맞서 싸우는 사람(💢)도 있어요.',
     note: '게임 속 돈($)은 게임 안에서만 쓰여요. QUXO 코인과는 관계없어요.' },
   en: { start: 'Start', cont: 'Continue', newGame: 'New game', howto: 'Controls', beta: 'Beta', tagline: 'Rule the neon city. Run missions, lose the cops, collect rare rides.',
     enterHint: 'Press “Get in” (PC: E) to take the car', wreckedHint: 'Car is wrecked. Get out with E / “Get out”',
-    btn: { ride: 'Get in', exit: 'Get out', punch: 'Punch', run: 'Run', nitro: 'Boost', drift: 'Drift', brake: 'Brake' }, tooFast: 'Too fast! Stop before getting out', rareFound: n => `⭐ Rare car "${n}" found! Store it at the garage (🔧) to collect it`,
+    btn: { ride: 'Get in', exit: 'Get out', punch: 'Punch', bat: 'Bat', baton: 'Baton', run: 'Run', nitro: 'Boost', drift: 'Drift', brake: 'Brake' }, tooFast: 'Too fast! Stop before getting out', rareFound: n => `⭐ Rare car "${n}" found! Store it at the garage (🔧) to collect it`,
     wantedUp: 'Wanted!', escaped: 'You lost the cops!', busted: 'BUSTED', bustedSub: n => `Released from the station · fine -$${n}`, bustedFail: 'You got busted', wrecked: 'Your car is wrecked!',
     passed: 'Mission passed!', failed: 'Mission failed', taxiLate: 'The passenger got out angry', timeUp: 'Out of time', leftCar: 'You left the car too long', needCar: 'Arrive in a car to start', loseCopsFirst: 'Lose the cops first',
     taxiPick: (n, N) => `🚕 Fare ${n}/${N} · stop at the yellow marker`, taxiDrop: '🚕 Drive the passenger to the drop-off', fare: n => `🚕 Fare +$${n}`, taxiAll: 'All fares done',
@@ -51,6 +54,9 @@ const STR = {
     owned: 'Yours', notOwned: 'Not yours', store: 'Store this car', repair: 'Repair', myCars: 'My garage', takeOut: 'Drive it', spd: 'Speed', acc: 'Accel',
     up_eng: 'Engine', up_grip: 'Handling', up_nos: 'Nitro', up_arm: 'Armor', paintCost: 'Paint job $150', colNote: 'Find rare cars hidden around the city and store them', hidden: 'Hidden somewhere',
     gMain: 'Garage', gShop: 'Buy', gTune: 'Tune', gPaint: 'Paint', gCol: 'Collection', close: 'Leave', pause: 'Paused', resume: 'Resume', title: 'Title', sound: 'Sound', music: 'Music',
+    bag: 'Bag', tabInv: '🎒 Bag', tabShop: '🛒 Shop', tabStyle: '🎨 Style', itUse: 'Items', itUseBtn: 'Use', itWeapon: 'Weapons', itEquip: 'Equip', itEquipped: 'Equipped', itOwned: 'Owned', itConsum: 'Consumables', itMax: n => `Max ${n} of each`, itFistNote: 'Default · 3 hits for a K.O.',
+    itShopNote: 'Open the bag anywhere to shop. Weapons unlock as you level up.', itBoxNote: '🎁 items only come from gift boxes found on the street.', itBoxOnly: 'Only from gift boxes (🎁)', itNeedCar: 'Use it while driving', itNoCops: 'You are not wanted right now', itBribed: '💵 The bribe worked! Wanted cleared',
+    itFixed: 'Car repaired +40%', itFull: 'Boost full!', itStarDown: 'A wanted star will drop soon', itRare: 'Rare style item!',
     talk: 'Luna ⭐', tutSub: 'Find the ⭐ (Luna) on the map to start the story',
     help: '<b>PC</b> · Move/drive WASD·arrows · Get in/out E · Punch (on foot) F or Space · Drift Space · Boost/run Shift · Pause Esc<br><b>Phone</b> · Drag the left circle where you want to go · Right buttons say what they do (on foot: Get in·Punch·Run / driving: Get out·Brake·Boost·Drift)<br>Punched people fall, get up and run. Cops who see it raise your wanted level, and some tough guys (💢) fight back.',
     note: 'In-game cash ($) only works inside the game. It has nothing to do with QUXO tokens.' } };
@@ -60,7 +66,7 @@ const $ = id => document.getElementById(id);
 // ---------- input ----------
 const keys = {}; let actQ = false;
 let punchQ = false;
-addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyE' || e.code === 'Enter') actQ = true; if (e.code === 'KeyF' || e.code === 'Space') punchQ = true; if (e.code === 'Escape') togglePause(); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); });
+addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true; if (e.code === 'KeyE' || e.code === 'Enter') actQ = true; if (e.code === 'KeyF' || e.code === 'Space') punchQ = true; if ((e.code === 'KeyI' || e.code === 'KeyB') && $('pause').hidden) { $('bag').hidden ? openBag() : closeBag(); } if (e.code === 'Escape') togglePause(); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const joy = { on: false, id: null, cx: 0, cy: 0, x: 0, y: 0 }, tb = { hand: 0, boost: 0, brake: 0 };
 const input = { read() {
@@ -83,6 +89,7 @@ function setupTouch() {
   hold('bHand', 'hand'); hold('bBoost', 'boost'); hold('bBrake', 'brake');
   $('bAct').addEventListener('touchstart', e => { actQ = true; e.preventDefault(); }, { passive: false });
   $('bAct').addEventListener('click', () => { actQ = true; });
+  $('bBag').addEventListener('click', () => openBag());
 }
 const isTouch = matchMedia('(pointer:coarse)').matches;
 addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true, passive: true });
@@ -108,11 +115,11 @@ const mini = $('mini'), mctx = mini.getContext('2d');
 function drawHUD(dt) {
   if (paused && !$('title').hidden) return;
   $('cash').textContent = '$' + save.cash.toLocaleString();
-  const B = L('btn'), foot = player.onFoot, near = foot && nearestCar(player, 75), md = (foot ? 'f' : 'c') + (near ? 1 : 0) + LANG;
+  const B = L('btn'), foot = player.onFoot, near = foot && nearestCar(player, 75), md = (foot ? 'f' : 'c') + (near ? 1 : 0) + LANG + save.weapon;
   if (md !== btnMode) { btnMode = md;
     const set = (id, ic, tx) => { const b = $(id); b.innerHTML = `<i>${ic}</i><b>${tx}</b>`; };
     set('bAct', foot ? '🚗' : '🚪', foot ? B.ride : B.exit); $('bAct').classList.toggle('dim', foot && !near);
-    set('bBrake', foot ? '👊' : '🛑', foot ? B.punch : B.brake);
+    set('bBrake', foot ? weapon().ico : '🛑', foot ? B[save.weapon === 'fist' ? 'punch' : save.weapon] : B.brake);
     set('bBoost', foot ? '🏃' : '⚡', foot ? B.run : B.nitro);
     set('bHand', '🛞', B.drift); $('bHand').style.visibility = foot ? 'hidden' : '';
   }
@@ -133,6 +140,7 @@ function drawHUD(dt) {
   for (let d = 0; d < 4; d++) if (!unlocked[d]) { mctx.fillStyle = 'rgba(0,0,0,.55)'; const x0 = d % 2 ? XF * Z : 0, y0 = d >= 2 ? YF * Z : 0; mctx.fillRect(x0, y0, d % 2 ? (W - XF) * Z : XF * Z, d >= 2 ? (H - YF) * Z : YF * Z); }
   const dot = (o, col, r) => { mctx.fillStyle = col; mctx.beginPath(); mctx.arc(o.x / T * Z, o.y / T * Z, r / sc, 0, 7); mctx.fill(); };
   for (const m of activeMarkers()) dot(m, (MK[m.type] || MK.target)[1], 5);
+  for (const k of pickups) if (k.kind === 'box') dot(k, '#ffd23b', 2.5);
   if (!mission) { dot(GARAGE, '#36f1ff', 4); const ss = storySpot(); if (ss) dot(ss, Math.floor(time * 3) % 2 ? '#c46bff' : '#fff', 6); }
   for (const o of cars) if (o.role === 'cop') dot(o, Math.floor(time * 6) % 2 ? '#ff2a3a' : '#2a6bff', 3.5); else if (o.role === 'racer') dot(o, o.color, 3);
   mctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -172,6 +180,7 @@ function sfx(name, v = 1) {
 // ---------- menus & boot ----------
 function togglePause() {
   if (!$('title').hidden || !$('garage').hidden) return;
+  if (!$('bag').hidden) { closeBag(); return; }
   paused = !paused; $('pause').hidden = !paused; last = performance.now();
   if (paused) renderInfo();
 }

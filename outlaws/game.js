@@ -179,16 +179,11 @@ function stepTrafficAI(c, dt) {
 // ---------- fists (cartoon: knocked down, gets up and runs off) ----------
 function spark(x, y, col) { for (let k = 0; k < 7; k++) { const a = Math.random() * 7, v = 60 + Math.random() * 120; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .25, col, size: 3 }); } }
 function doPunch() {
-  player.punchT = .18; player.punchCd = .38; player.hand = 1 - (player.hand || 0);
-  const f = { x: Math.sin(player.a), y: -Math.cos(player.a) }, hx = player.x + f.x * 20, hy = player.y + f.y * 20;
-  let hit = null, best = 30;
-  for (const p of peds) { if (p.down > 0) continue; const d = Math.hypot(p.x - hx, p.y - hy); if (d < best) { best = d; hit = p; } }
-  if (!hit) { sfx('whoosh'); return; }
-  hit.hp--; hit.flash = .15; hit.kbx = f.x * 260; hit.kby = f.y * 260; shake = Math.max(shake, 4); sfx('punch'); spark(hx, hy, '#ffd23b');
-  pops.push({ x: hx, y: hy - 10, t: .5, txt: hit.hp <= 0 ? 'K.O.!' : pick(['POW!', 'BAM!', 'WHAM!']) });
-  for (const q of peds) if (q !== hit && dist(q, hit) < 220) q.panic = 4;
-  if (hit.hp <= 0) { hit.down = 4; hit.ko = 1; hit.mad = 0; hit.a = player.a; hit.kbx *= 1.6; hit.kby *= 1.6; crime(.8, true); ev('ko'); }
-  else { if (hit.tough) hit.mad = 6; else { hit.panic = 4; hit.a = player.a; } crime(.35, true); }
+  const w = weapon();
+  player.punchT = save.weapon === 'fist' ? .18 : .26; player.punchCd = w.cd; player.hand = 1 - (player.hand || 0);
+  const f = { x: Math.sin(player.a), y: -Math.cos(player.a) }, reach = save.weapon === 'fist' ? 20 : 28, hx = player.x + f.x * reach, hy = player.y + f.y * reach;
+  if (!weaponHit(f, hx, hy)) { sfx('whoosh'); return; }
+  shake = Math.max(shake, save.weapon === 'fist' ? 4 : 6); sfx('punch'); spark(hx, hy, save.weapon === 'baton' ? '#7ff6ff' : '#ffd23b');
 }
 const pops = [];
 function drawPops() {
@@ -224,7 +219,7 @@ function stepCopAI(c, dt) {
   const p = me(), d = dist(c, p);
   c.siren += dt;
   if (c.hp <= 0) { c.throttle = 0; c.brake = 1; return; }
-  if (d < 480 && los(c, p)) {
+  if (d < 480 && !(wanted.blindT > 0) && los(c, p)) {
     const lead = { x: p.x + (p.vx || 0) * .35, y: p.y + (p.vy || 0) * .35 };
     driveTo(c, lead, c.ai.cruise, dt, false);
     if (d < 140 && (player.onFoot || (player.car && player.car.speed < 60))) { c.throttle = 0; c.brake = 1; }
@@ -239,6 +234,7 @@ function stepCopAI(c, dt) {
   }
 }
 function stepWanted(dt) {
+  if (wanted.blindT > 0) wanted.blindT -= dt;
   if (!wanted.stars) { wanted.heat = Math.max(0, wanted.heat - dt * .05); return; }
   const p = me();
   // busted: police right next to you while you are stopped
@@ -320,7 +316,7 @@ function stepPlayer(dt) {
     hint(c.hp <= 0 ? L('wreckedHint') : '');
     if (I.actionPressed) exitCar();
     // skid marks
-    if ((c.slide > 110 || (c.hand && c.speed > 120)) && c.speed > 80) { const b = fwdOf(c.a + Math.PI); skids.push({ x: c.x + b.x * c.m.len * .35, y: c.y + b.y * c.m.len * .35, a: c.a, t: time }); if (skids.length > 500) skids.shift(); }
+    if ((c.slide > 110 || (c.hand && c.speed > 120)) && c.speed > 80) { const b = fwdOf(c.a + Math.PI); skids.push({ x: c.x + b.x * c.m.len * .35, y: c.y + b.y * c.m.len * .35, a: c.a, t: time }); if (skids.length > 500) skids.shift(); if (Math.random() < .55) driftSmoke(c); }
     if (c.boost) parts.push({ x: c.x - fwdOf(c.a).x * c.m.len * .55, y: c.y - fwdOf(c.a).y * c.m.len * .55, vx: -c.vx * .2, vy: -c.vy * .2, life: .25, col: '#36f1ff', size: 4 });
   }
 }
@@ -341,6 +337,7 @@ function drawCar(c) {
   const sp = carSprite(c.kind, c.color);
   ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
   ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(5, 7, c.m.wid * .62, c.m.len * .56, 0, 0, 7); ctx.fill();
+  if (c === player.car) drawUnderglow(c);
   ctx.drawImage(sp.cv, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
   if (c.kind === 'police' && c.role === 'cop') { const on = Math.floor(c.siren * 8) % 2; ctx.fillStyle = on ? '#ff2a3a' : '#2a6bff'; ctx.fillRect(-c.m.wid / 2 + 4, -c.m.len * .02, c.m.wid / 2 - 4, 5); ctx.fillStyle = on ? '#2a6bff' : '#ff2a3a'; ctx.fillRect(0, -c.m.len * .02, c.m.wid / 2 - 4, 5); }
   if (c.hp <= 0) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-c.m.wid / 2, -c.m.len / 2, c.m.wid, c.m.len); }
@@ -375,11 +372,17 @@ function drawPed(p) {
 function drawHero() {
   const p = player;
   if (artReady) {
-    const moving = Math.hypot(p.vx, p.vy) > 20, fr = moving ? ['hero1', 'hero2', 'hero3', 'hero2'][Math.floor(p.step / 1.6) % 4] : 'hero0', im = ART[fr], h = 36, w = h * im.width / im.height;
+    const moving = Math.hypot(p.vx, p.vy) > 20, fr = moving ? ['hero1', 'hero2', 'hero3', 'hero2'][Math.floor(p.step / 1.6) % 4] : 'hero0', im = heroArt(fr), h = 36, w = h * im.width / im.height;
     ctx.save(); ctx.translate(p.x, p.y);
     ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(3, 5, 12, 9, 0, 0, 7); ctx.fill();
     ctx.rotate(p.a); ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    if (p.punchT > 0) { const ext = 12 + (1 - p.punchT / .18) * 10, sx = p.hand ? 8 : -8; ctx.fillStyle = '#20263a'; ctx.fillRect(sx - 2.5, -ext, 5, ext - 4); ctx.fillStyle = '#e0b08a'; ctx.beginPath(); ctx.arc(sx, -ext - 2, 4.5, 0, 7); ctx.fill(); }
+    if (save.weapon !== 'fist') {
+      const sw = p.punchT > 0 ? (1 - p.punchT / .26) : 0, ang = p.punchT > 0 ? -1.3 + sw * 2.4 : .5;
+      ctx.save(); ctx.translate(9, -4); ctx.rotate(ang);
+      if (save.weapon === 'bat') { ctx.fillStyle = '#c8955a'; ctx.beginPath(); ctx.moveTo(-1.5, 0); ctx.lineTo(1.5, 0); ctx.lineTo(3.5, -24); ctx.lineTo(-3.5, -24); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3a2a1a'; ctx.fillRect(-1.8, -2, 3.6, 6); }
+      else { ctx.shadowColor = '#36f1ff'; ctx.shadowBlur = 10; ctx.fillStyle = '#1a2030'; ctx.fillRect(-2, -4, 4, 8); ctx.fillStyle = '#7ff6ff'; ctx.fillRect(-1.6, -22, 3.2, 18); ctx.shadowBlur = 0; }
+      ctx.fillStyle = '#e0b08a'; ctx.beginPath(); ctx.arc(0, 2, 4, 0, 7); ctx.fill(); ctx.restore();
+    } else if (p.punchT > 0) { const ext = 12 + (1 - p.punchT / .18) * 10, sx = p.hand ? 8 : -8; ctx.fillStyle = '#20263a'; ctx.fillRect(sx - 2.5, -ext, 5, ext - 4); ctx.fillStyle = '#e0b08a'; ctx.beginPath(); ctx.arc(sx, -ext - 2, 4.5, 0, 7); ctx.fill(); }
     ctx.restore();
     if (p.dizzy > 0) { ctx.fillStyle = '#ffd23b'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('✦', p.x + Math.cos(time * 9) * 12, p.y - 16); }
     ctx.strokeStyle = 'rgba(54,241,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 21 + Math.sin(time * 4) * 2, 0, 7); ctx.stroke();
@@ -409,12 +412,13 @@ function drawWorld() {
   for (const s of skids) if (vis(s)) { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillRect(-11, -3, 5, 6); ctx.fillRect(6, -3, 5, 6); ctx.restore(); }
   drawMarkers(ctx);
   for (const f of fountains) if (vis(f)) drawFountain(ctx, f, time);
+  drawPickups(vis);
   for (const p of peds) if (vis(p)) drawPed(p);
   if (player.onFoot) drawHero();
   for (const c of cars) if (vis(c)) drawCar(c);
   for (const t of trees) if (vis(t)) drawTree(ctx, t);
   for (const b of buildings) { const bx = (b.x + b.w / 2) * T, by = (b.y + b.h / 2) * T; if (Math.abs(bx - camX) < hw + b.w * T && Math.abs(by - camY) < hh + b.h * T) drawBuilding(ctx, b, null, night, time); }
-  for (const p of parts) { ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (p.col.startsWith('rgba') ? 2 - p.life : 1), 0, 7); ctx.fill(); }
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (p.col.startsWith('rgba') ? Math.max(.3, 2 - p.life) : 1), 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1; drawPops();
   ctx.globalAlpha = 1;
   drawLighting(x0, y0, x1, y1, vis);
@@ -466,7 +470,8 @@ function frame(now) {
     }
     stepCollisions();
     stepPeds(dt);
-    if (frameN % 30 === 0) { spawnTraffic(); spawnPeds(); spawnCops(); }
+    if (frameN % 30 === 0) { spawnTraffic(); spawnPeds(); spawnCops(); spawnPickups(); }
+    stepPickups();
     stepWanted(dt);
     stepMission(dt);
     stepDrift(dt);
