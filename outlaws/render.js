@@ -51,6 +51,17 @@ function drawGround(c, x0, y0, x1, y1, time) {
       c.fillStyle = 'rgba(120,220,255,.12)'; c.fillRect(px + ((k * 1.7) % T), py + k, 18, 2); c.fillRect(px + ((k * 3.1 + 20) % T), py + ((k + 30) % T), 12, 2);
       continue;
     }
+    if (t === TL.FENCE) {
+      const o = fenceOrig.get(y * W + x), on = tileName(x, y, o === undefined ? TL.GRASS : o);
+      if (on) c.drawImage(TEX[on], px, py, T + .5, T + .5);
+      const vert = x === XF;
+      c.fillStyle = '#15151c'; vert ? c.fillRect(px + T / 2 - 9, py, 18, T + .5) : c.fillRect(px, py + T / 2 - 9, T + .5, 18);
+      c.fillStyle = '#ffd23b';
+      for (let k = 0; k < T; k += 16) vert ? c.fillRect(px + T / 2 - 9, py + k, 18, 8) : c.fillRect(px + k, py + T / 2 - 9, 8, 18);
+      c.fillStyle = (Math.floor(time * 2) + x + y) % 2 ? '#ff3b5c' : '#5a1020';
+      c.beginPath(); c.arc(px + T / 2, py + T / 2, 4, 0, 7); c.fill();
+      continue;
+    }
     const n = tileName(x, y, t); if (n) c.drawImage(TEX[n], px, py, T + .5, T + .5);
     if (t === TL.BRIDGE) {
       const rx = isRoadX(x);
@@ -124,7 +135,7 @@ function drawFountain(c, f, time) {
 let MINI = null;
 function buildMinimap() {
   const s = 2; MINI = mk(W * s, H * s); const c = MINI.getContext('2d');
-  const col = { [TL.GRASS]: '#1c2f22', [TL.ROAD]: '#5b5f73', [TL.BRIDGE]: '#5b5f73', [TL.WALK]: '#2c2e38', [TL.BLD]: '#14151c', [TL.PARK]: '#244a2c', [TL.WATER]: '#0f4a6e', [TL.OCEAN]: '#0b2f4f', [TL.LOT]: '#2a2b34', [TL.PLAZA]: '#3a3542', [TL.SAND]: '#8a7048' };
+  const col = { [TL.FENCE]: '#ffd23b', [TL.GRASS]: '#1c2f22', [TL.ROAD]: '#5b5f73', [TL.BRIDGE]: '#5b5f73', [TL.WALK]: '#2c2e38', [TL.BLD]: '#14151c', [TL.PARK]: '#244a2c', [TL.WATER]: '#0f4a6e', [TL.OCEAN]: '#0b2f4f', [TL.LOT]: '#2a2b34', [TL.PLAZA]: '#3a3542', [TL.SAND]: '#8a7048' };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { c.fillStyle = col[at(x, y)]; c.fillRect(x * s, y * s, s, s); }
   for (const b of buildings) if (b.tag) { c.fillStyle = { garage: '#36f1ff', police: '#3b6bff', safe: '#ff3fa4', station: '#ffd23b' }[b.tag]; c.fillRect(b.x * s, b.y * s, b.w * s, b.h * s); }
 }

@@ -5,7 +5,7 @@ const S = 12;               // road spacing (tiles)
 const G = 11;               // intersections per axis
 const CITY = (G - 1) * S + 2;
 const W = CITY + 10, H = CITY; // beach on the east side
-const TL = { GRASS: 0, ROAD: 1, WALK: 2, BLD: 3, PARK: 4, WATER: 5, LOT: 6, PLAZA: 7, SAND: 8, BRIDGE: 9, OCEAN: 10 };
+const TL = { GRASS: 0, ROAD: 1, WALK: 2, BLD: 3, PARK: 4, WATER: 5, LOT: 6, PLAZA: 7, SAND: 8, BRIDGE: 9, OCEAN: 10, FENCE: 11 };
 const map = new Uint8Array(W * H);
 const bmap = new Int16Array(W * H).fill(-1); // building id per tile
 const buildings = [], trees = [], fountains = [], lamps = [], parkedSpots = [];
@@ -22,7 +22,33 @@ const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) map[y * W + x
 const isRoadX = x => x <= CITY - 1 && (x % S === 0 || x % S === 1);
 const isRoadY = y => y <= CITY - 1 && (y % S === 0 || y % S === 1);
 const isRoad = t => t === TL.ROAD || t === TL.BRIDGE;
-const solidTile = t => t === TL.BLD || t === TL.WATER || t === TL.OCEAN;
+const solidTile = t => t === TL.BLD || t === TL.WATER || t === TL.OCEAN || t === TL.FENCE;
+// ---- districts: 4 quadrants split by fences through the middle of block column/row 4
+const XF = 4 * S + 7, YF = 4 * S + 7;
+const DISTRICTS = [
+  { ko: '다운타운', en: 'Downtown', col: '#36f1ff' }, { ko: '네온 하이츠', en: 'Neon Heights', col: '#ff3fa4' },
+  { ko: '하버', en: 'Harbor', col: '#ffb13b' }, { ko: '선셋 비치', en: 'Sunset Beach', col: '#3bff9b' }];
+const unlocked = [true, false, false, false];
+const distOfXY = (x, y) => (x >= XF * T ? 1 : 0) + (y >= YF * T ? 2 : 0);
+const distOfNode = (i, j) => (i >= 5 ? 1 : 0) + (j >= 5 ? 2 : 0);
+const nodeOpen = (i, j) => unlocked[distOfNode(i, j)];
+const openAt = (x, y) => unlocked[distOfXY(x, y)];
+const fenceOrig = new Map();
+function applyFences() {
+  const want = (x, y) => { // is this fence tile still closed?
+    if (x === XF && y === YF) return !unlocked.every(Boolean);
+    if (x === XF) { const top = y < YF; return !(unlocked[top ? 0 : 2] && unlocked[top ? 1 : 3]); }
+    const left = x < XF; return !(unlocked[left ? 0 : 1] && unlocked[left ? 2 : 3]);
+  };
+  const touch = (x, y) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const k = y * W + x;
+    if (!fenceOrig.has(k)) { const t = map[k]; if (t === TL.BLD || t === TL.WATER || t === TL.OCEAN) return; fenceOrig.set(k, t); }
+    map[k] = want(x, y) ? TL.FENCE : fenceOrig.get(k);
+  };
+  for (let y = 0; y < H; y++) touch(XF, y);
+  for (let x = 0; x < W; x++) touch(x, YF);
+}
 
 const PALETTES = [
   ['#2b2f45', '#383d5a', '#ff3fa4'], ['#23343f', '#2e4552', '#36f1ff'], ['#3a2a3f', '#4a3651', '#ffb13b'],
@@ -115,13 +141,14 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // N E S W
 function laneOffset(dir) { // returns [dx,dy] perpendicular offset
   return [[T / 2, 0], [0, T / 2], [-T / 2, 0], [0, -T / 2]][dir];
 }
-function nodeNeighbors(i, j) { return DIRS.map((d, k) => [i + d[0], j + d[1], k]).filter(([a, b]) => a >= 0 && b >= 0 && a < G && b < G); }
+function nodeNeighbors(i, j) { return DIRS.map((d, k) => [i + d[0], j + d[1], k]).filter(([a, b]) => a >= 0 && b >= 0 && a < G && b < G && nodeOpen(a, b) && nodeOpen(i, j)); }
 
 // a random point on a sidewalk next to a road (for pickups, peds)
-function randomCurb(minDistFrom, minDist = 0) {
+function randomCurb(minDistFrom, minDist = 0, any = false, district = -1) {
   for (let tries = 0; tries < 400; tries++) {
     const x = ri(1, CITY - 2), y = ri(1, CITY - 2);
-    if (at(x, y) !== TL.WALK) continue;
+    const dd = distOfXY((x + .5) * T, (y + .5) * T);
+    if (at(x, y) !== TL.WALK || (!any && !unlocked[dd]) || (district >= 0 && dd !== district)) continue;
     if (!(isRoad(at(x + 1, y)) || isRoad(at(x - 1, y)) || isRoad(at(x, y + 1)) || isRoad(at(x, y - 1)))) continue;
     const p = { x: (x + .5) * T, y: (y + .5) * T };
     if (minDistFrom && Math.hypot(p.x - minDistFrom.x, p.y - minDistFrom.y) < minDist) continue;
@@ -147,3 +174,4 @@ function doorOf(b) { // in front of the building, on its parking apron
 }
 
 genCity();
+applyFences();

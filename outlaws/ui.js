@@ -6,30 +6,50 @@ const STR = {
     enterHint: '탑승: E / 🚗 버튼', wreckedHint: '차가 망가졌어요. 내리려면 E / 🚪', tooFast: '너무 빨라요! 멈춘 뒤에 내리세요', rareFound: n => `⭐ 희귀차 「${n}」 발견! 차고(🔧)에 보관하면 컬렉션에 추가돼요`,
     wantedUp: '수배!', escaped: '경찰을 따돌렸다!', busted: 'BUSTED', bustedSub: n => `경찰서에서 풀려났어요 · 벌금 -$${n}`, bustedFail: '경찰에 잡혔어요', wrecked: '차가 망가졌어요!',
     passed: '미션 성공!', failed: '미션 실패', taxiLate: '손님이 화가 나서 내렸어요', timeUp: '시간 초과', leftCar: '차를 너무 오래 비웠어요', needCar: '차를 타고 와야 시작할 수 있어요', loseCopsFirst: '먼저 경찰을 따돌리세요',
-    taxiPick: n => `🚕 손님 ${n}/5 · 노란 표시로 가서 멈추세요`, taxiDrop: '🚕 목적지까지 모셔다 드리세요', fare: n => `🚕 요금 +$${n}`, taxiAll: '손님 5명 완료 보너스',
-    delivTo: n => `📦 배달 ${n}/3 · 표시된 곳에 멈추세요`, delivAll: '배달 3곳 완료', getawayGo: '💰 경찰을 피해 안전가옥(🏠)으로!', safeHome: '안전가옥 도착, 수배 해제',
+    taxiPick: (n, N) => `🚕 손님 ${n}/${N} · 노란 표시로 가서 멈추세요`, taxiDrop: '🚕 목적지까지 모셔다 드리세요', fare: n => `🚕 요금 +$${n}`, taxiAll: '손님 모두 완료',
+    delivTo: (n, N) => `📦 배달 ${n}/${N} · 표시된 곳에 멈추세요`, delivAll: '배달 3곳 완료', getawayGo: '💰 경찰을 피해 안전가옥(🏠)으로!', safeHome: '안전가옥 도착, 수배 해제',
     raceReady: '🏁 출발 준비!', raceStat: (a, b, p) => `🏁 체크포인트 ${a}/${b} · 현재 ${p}위`, race1: '1위!', race2: '2위', race3: '3위로 들어왔어요',
-    offer: { taxi: ['🚕 택시 미션', '손님 5명을 제시간에 태워다 주세요'], deliv: ['📦 배달 미션', '3곳에 시간 안에 배달하세요'], race: ['🏁 길거리 레이스', '라이벌 2명과 체크포인트 레이스. 1위 $900'], getaway: ['💰 도주 미션', '★★★ 수배 상태로 안전가옥까지 도망치세요'] },
+    offer: { taxi: ['🚕 택시 미션', '손님 5명을 제시간에 태워다 주세요'], deliv: ['📦 배달 미션', '3곳에 시간 안에 배달하세요'], race: ['🏁 길거리 레이스', '라이벌 2명과 체크포인트 레이스. 1위 $900'], getaway: ['💰 도주 미션', '★★★ 수배 상태로 은신처까지 도망치세요'], drift: ['🛞 드리프트 챌린지', '60초 안에 드리프트 4,000점 (🛞 / Space)'], trial: ['⏱ 타임 어택', '시간 안에 체크포인트를 모두 통과하세요'] },
+    escapeGo: s => `🚨 ${s} 경찰을 따돌리세요! (시야에서 벗어나기)`, stealGet: '🚗 표시된 차에 타세요', stealBring: '🚗 차고(🔧)까지 몰고 오세요 · 망가지면 실패', stealBack: '🚗 목표 차로 다시 돌아가세요', carWrecked: '목표 차가 망가졌어요', delivered: '배달 완료',
+    driftGo: (a, b) => `🛞 드리프트 ${a.toLocaleString()} / ${b.toLocaleString()}`, driftDone: '드리프트 목표 달성', driftLost: '💥 드리프트 콤보 끊김',
+    trialStat: (a, b) => `⏱ 체크포인트 ${a}/${b}`, trialDone: '타임 어택 성공',
+    followFind: '🕵️ 검은 세단을 찾아 가까이 가세요', followStat: n => `🕵️ 미행 중 · ${n}초 남음 · 너무 붙으면 들켜요`, followClose: n => `🕵️ 놓치겠어요! ${n}초 안에 따라잡으세요`, lostHim: '목표를 놓쳤어요', spotted: '너무 가까이 붙어서 들켰어요', followDone: '미행 성공',
+    takedownStat: n => `💥 목표 차량 내구도 ${n}% · 들이받으세요`, takenDown: '목표 정지',
+    race2need1: '스토리 레이스는 1위를 해야 해요', retry: '루나(⭐)에게 다시 가면 재도전', legend: '도시의 전설', legendSub: '스토리 완료! 이제 도시는 네 거야', newChapter: '새 챕터 시작 · 지도의 ⭐로 가세요', opened: '새 지역 개방',
+    lvUp: n => `레벨 업! 보너스 +$${n}`, needLv: n => `레벨 ${n}부터 살 수 있어요`, notNow: '지금은 할 수 없어요', sell: '팔기', sellQ: n => `이 차를 $${n}에 팔까요?`, hiddenIn: d => `${d} 어딘가`,
+    story: '스토리', daily: '오늘의 도전과제', ach: '업적', stats: '기록', lv: '레벨', storyProg: (a, b) => `스토리 ${a}/${b}`, storyNext: '다음 미션', storyEnd: '스토리를 모두 끝냈어요!',
+    stMiss: '미션 성공', stWins: '레이스 우승', stTaxi: '택시 손님', stKm: '주행 거리', stBust: '체포', stDrift: '최고 드리프트', reset: '매일 자정(한국 시간)에 바뀌어요',
     go: '시작', later: '나중에', noCops: '경찰차는 보관할 수 없어요', alreadyOwned: '이미 내 차예요', garageFull: '차고가 꽉 찼어요 (12대)', rareStored: '⭐ 희귀차 컬렉션 추가! 보너스 +$500', stored: '차고에 보관했어요',
     noCash: '돈이 부족해요', bought: n => `${n} 구입!`, storeFirst: '먼저 이 차를 차고에 보관(내 차로 등록)하세요', noDamage: '수리할 곳이 없어요',
     owned: '내 차', notOwned: '내 차 아님', store: '이 차 보관하기', repair: '수리', myCars: '내 차고', takeOut: '꺼내서 타기', spd: '속도', acc: '가속',
     up_eng: '엔진', up_grip: '핸들링', up_nos: '니트로', up_arm: '차체 강화', paintCost: '도색 1회 $150', colNote: '도시 곳곳에 숨은 희귀차를 찾아 차고에 보관하세요', hidden: '어딘가에 숨어 있어요',
     gMain: '차고', gShop: '구입', gTune: '튜닝', gPaint: '도색', gCol: '컬렉션', close: '나가기', pause: '일시정지', resume: '계속하기', title: '타이틀로', sound: '소리',
+    talk: '루나 ⭐',
     help: '<b>PC</b> · 걷기/운전 WASD·방향키 · 탑승/하차 E · 드리프트 Space · 니트로/달리기 Shift · 일시정지 Esc<br><b>휴대폰</b> · 왼쪽 조이스틱을 가고 싶은 방향으로 · 🚗 탑승/하차 · 🛞 드리프트 · ⚡ 니트로 · ✋ 브레이크',
     note: '게임 속 돈($)은 게임 안에서만 쓰여요. QUXO 코인과는 관계없어요.' },
   en: { start: 'Start', cont: 'Continue', newGame: 'New game', howto: 'Controls', beta: 'Beta', tagline: 'Rule the neon city. Run missions, lose the cops, collect rare rides.',
     enterHint: 'Enter: E / 🚗', wreckedHint: 'Car is wrecked. Exit with E / 🚪', tooFast: 'Too fast! Stop before getting out', rareFound: n => `⭐ Rare car "${n}" found! Store it at the garage (🔧) to collect it`,
     wantedUp: 'Wanted!', escaped: 'You lost the cops!', busted: 'BUSTED', bustedSub: n => `Released from the station · fine -$${n}`, bustedFail: 'You got busted', wrecked: 'Your car is wrecked!',
     passed: 'Mission passed!', failed: 'Mission failed', taxiLate: 'The passenger got out angry', timeUp: 'Out of time', leftCar: 'You left the car too long', needCar: 'Arrive in a car to start', loseCopsFirst: 'Lose the cops first',
-    taxiPick: n => `🚕 Fare ${n}/5 · stop at the yellow marker`, taxiDrop: '🚕 Drive the passenger to the drop-off', fare: n => `🚕 Fare +$${n}`, taxiAll: '5-fare bonus',
-    delivTo: n => `📦 Drop ${n}/3 · stop at the marker`, delivAll: 'All 3 delivered', getawayGo: '💰 Escape to the safehouse (🏠)!', safeHome: 'Safehouse reached, wanted level cleared',
+    taxiPick: (n, N) => `🚕 Fare ${n}/${N} · stop at the yellow marker`, taxiDrop: '🚕 Drive the passenger to the drop-off', fare: n => `🚕 Fare +$${n}`, taxiAll: 'All fares done',
+    delivTo: (n, N) => `📦 Drop ${n}/${N} · stop at the marker`, delivAll: 'All 3 delivered', getawayGo: '💰 Escape to the safehouse (🏠)!', safeHome: 'Safehouse reached, wanted level cleared',
     raceReady: '🏁 Get ready!', raceStat: (a, b, p) => `🏁 Checkpoint ${a}/${b} · Position ${p}`, race1: '1st place!', race2: '2nd place', race3: 'You finished 3rd',
-    offer: { taxi: ['🚕 Taxi', 'Pick up and drop off 5 passengers in time'], deliv: ['📦 Delivery', 'Deliver to 3 places before time runs out'], race: ['🏁 Street race', 'Checkpoint race vs 2 rivals. 1st pays $900'], getaway: ['💰 Getaway', 'Start at ★★★ and escape to the safehouse'] },
+    offer: { taxi: ['🚕 Taxi', 'Pick up and drop off 5 passengers in time'], deliv: ['📦 Delivery', 'Deliver to 3 places before time runs out'], race: ['🏁 Street race', 'Checkpoint race vs 2 rivals. 1st pays $900'], getaway: ['💰 Getaway', 'Start at ★★★ and escape to the hideout'], drift: ['🛞 Drift challenge', '4,000 drift points in 60s (🛞 / Space)'], trial: ['⏱ Time attack', 'Hit every checkpoint before time runs out'] },
+    escapeGo: s => `🚨 ${s} Lose the cops! (get out of sight)`, stealGet: '🚗 Get in the marked car', stealBring: '🚗 Bring it to the garage (🔧) · don’t wreck it', stealBack: '🚗 Get back in the target car', carWrecked: 'The target car got wrecked', delivered: 'Delivered',
+    driftGo: (a, b) => `🛞 Drift ${a.toLocaleString()} / ${b.toLocaleString()}`, driftDone: 'Drift goal reached', driftLost: '💥 Drift combo lost',
+    trialStat: (a, b) => `⏱ Checkpoint ${a}/${b}`, trialDone: 'Time attack cleared',
+    followFind: '🕵️ Find the black sedan and get close', followStat: n => `🕵️ Tailing · ${n}s left · don’t get too close`, followClose: n => `🕵️ Losing it! Catch up in ${n}s`, lostHim: 'You lost the target', spotted: 'Too close, you were spotted', followDone: 'Tail complete',
+    takedownStat: n => `💥 Target health ${n}% · ram it`, takenDown: 'Target stopped',
+    race2need1: 'Story races need 1st place', retry: 'Go back to Luna (⭐) to retry', legend: 'CITY LEGEND', legendSub: 'Story complete! The city is yours', newChapter: 'New chapter · head to the ⭐ on the map', opened: 'New district open',
+    lvUp: n => `Level up! Bonus +$${n}`, needLv: n => `Unlocks at level ${n}`, notNow: 'Not right now', sell: 'Sell', sellQ: n => `Sell this car for $${n}?`, hiddenIn: d => `Somewhere in ${d}`,
+    story: 'Story', daily: 'Daily challenges', ach: 'Achievements', stats: 'Stats', lv: 'Level', storyProg: (a, b) => `Story ${a}/${b}`, storyNext: 'Next mission', storyEnd: 'You finished the story!',
+    stMiss: 'Missions passed', stWins: 'Race wins', stTaxi: 'Taxi fares', stKm: 'Distance', stBust: 'Busted', stDrift: 'Best drift', reset: 'Resets daily at midnight (KST)',
     go: 'Start', later: 'Later', noCops: 'You can’t store police cars', alreadyOwned: 'Already yours', garageFull: 'Garage is full (12)', rareStored: '⭐ Rare car collected! Bonus +$500', stored: 'Stored in your garage',
     noCash: 'Not enough cash', bought: n => `Bought ${n}!`, storeFirst: 'Store this car first to make it yours', noDamage: 'Nothing to repair',
     owned: 'Yours', notOwned: 'Not yours', store: 'Store this car', repair: 'Repair', myCars: 'My garage', takeOut: 'Drive it', spd: 'Speed', acc: 'Accel',
     up_eng: 'Engine', up_grip: 'Handling', up_nos: 'Nitro', up_arm: 'Armor', paintCost: 'Paint job $150', colNote: 'Find rare cars hidden around the city and store them', hidden: 'Hidden somewhere',
     gMain: 'Garage', gShop: 'Buy', gTune: 'Tune', gPaint: 'Paint', gCol: 'Collection', close: 'Leave', pause: 'Paused', resume: 'Resume', title: 'Title', sound: 'Sound',
+    talk: 'Luna ⭐',
     help: '<b>PC</b> · Move/drive WASD·arrows · Enter/exit E · Drift Space · Nitro/run Shift · Pause Esc<br><b>Phone</b> · Push the left stick where you want to go · 🚗 enter/exit · 🛞 drift · ⚡ nitro · ✋ brake',
     note: 'In-game cash ($) only works inside the game. It has nothing to do with QUXO tokens.' } };
 function L(k, ...a) { const v = (STR[LANG] || STR.en)[k]; return typeof v === 'function' ? v(...a) : (v ?? k); }
@@ -72,7 +92,10 @@ function hint(t) { if (t === hintTxt) return; hintTxt = t; $('hint').textContent
 function setMissionText(t) { $('mtext').textContent = t; $('mission').classList.toggle('on', !!t); }
 function showOffer(m) {
   if (m.type === 'garage') return;
-  const [t, d] = L('offer')[m.type]; $('oTitle').textContent = t; $('oDesc').textContent = d; $('offer').classList.add('on');
+  let t, d;
+  if (m.type === 'story') { const cur = storyCur(); if (!cur) return; const tx = cur.m[LANG] || cur.m.en; t = '⭐ ' + (cur.ch.title[LANG] || cur.ch.title.en) + ' · ' + tx[0]; d = '“' + tx[1] + '” · $' + cur.m.pay.toLocaleString(); }
+  else [t, d] = L('offer')[m.type];
+  $('oTitle').textContent = t; $('oDesc').textContent = d; $('offer').classList.add('on');
   $('oGo').onclick = () => startMission(m.type); $('oNo').onclick = () => { hideOffer(); offerCool = 6; };
 }
 function hideOffer() { $('offer').classList.remove('on'); }
@@ -81,6 +104,7 @@ const mini = $('mini'), mctx = mini.getContext('2d');
 function drawHUD(dt) {
   if (paused && !$('title').hidden) return;
   $('cash').textContent = '$' + save.cash.toLocaleString();
+  const lv = save.lv || 1, need = xpNeed(lv); $('lvl').textContent = 'Lv ' + lv; $('xpbar').style.width = Math.min(100, (save.xp || 0) / need * 100) + '%';
   const st = $('stars'); const s = '★'.repeat(wanted.stars) + '☆'.repeat(5 - wanted.stars);
   if (st.textContent !== s) st.textContent = s;
   st.classList.toggle('hot', wanted.stars > 0 && Math.floor(time * 3) % 2 === 0 && time - wanted.lastSeen > 3);
@@ -94,9 +118,10 @@ function drawHUD(dt) {
   const sc = sz / (span * Z);
   mctx.setTransform(sc, 0, 0, sc, sz / 2 - p.x / T * Z * sc, sz / 2 - p.y / T * Z * sc);
   mctx.drawImage(MINI, 0, 0);
+  for (let d = 0; d < 4; d++) if (!unlocked[d]) { mctx.fillStyle = 'rgba(0,0,0,.55)'; const x0 = d % 2 ? XF * Z : 0, y0 = d >= 2 ? YF * Z : 0; mctx.fillRect(x0, y0, d % 2 ? (W - XF) * Z : XF * Z, d >= 2 ? (H - YF) * Z : YF * Z); }
   const dot = (o, col, r) => { mctx.fillStyle = col; mctx.beginPath(); mctx.arc(o.x / T * Z, o.y / T * Z, r / sc, 0, 7); mctx.fill(); };
   for (const m of activeMarkers()) dot(m, (MK[m.type] || MK.target)[1], 5);
-  if (!mission) dot(GARAGE, '#36f1ff', 4);
+  if (!mission) { dot(GARAGE, '#36f1ff', 4); const ss = storySpot(); if (ss) dot(ss, Math.floor(time * 3) % 2 ? '#c46bff' : '#fff', 6); }
   for (const o of cars) if (o.role === 'cop') dot(o, Math.floor(time * 6) % 2 ? '#ff2a3a' : '#2a6bff', 3.5); else if (o.role === 'racer') dot(o, o.color, 3);
   mctx.setTransform(1, 0, 0, 1, 0, 0);
   mctx.save(); mctx.translate(sz / 2, sz / 2); mctx.rotate(player.onFoot ? player.a : c.a);
@@ -136,6 +161,18 @@ function sfx(name, v = 1) {
 function togglePause() {
   if (!$('title').hidden || !$('garage').hidden) return;
   paused = !paused; $('pause').hidden = !paused; last = performance.now();
+  if (paused) renderInfo();
+}
+function renderInfo() {
+  const K = LANG === 'ko', lv = save.lv || 1, cur = storyCur(), D = dailies();
+  let h = `<div class="ilv"><b>${L('lv')} ${lv}</b><div class="bar wide"><i style="width:${Math.min(100, (save.xp || 0) / xpNeed(lv) * 100)}%;background:#ffd23b"></i></div><small>${save.xp || 0} / ${xpNeed(lv)} XP</small></div>`;
+  h += `<h4>⭐ ${L('story')} · ${L('storyProg', storyDoneCount(), STORY_TOTAL)}</h4><p class="gnote">${cur ? (cur.ch.title[LANG] || cur.ch.title.en) + ' · ' + L('storyNext') + ': ' + (cur.m[LANG] || cur.m.en)[0] : L('storyEnd')}</p>`;
+  h += `<p class="gnote">${DISTRICTS.map((d, i) => (unlocked[i] ? '🔓 ' : '🔒 ') + (d[LANG] || d.en)).join(' · ')}</p>`;
+  h += `<h4>📅 ${L('daily')}</h4>` + D.ids.map(id => { const c = DAILY_POOL.find(x => x.id === id), p = Math.min(c.n, Math.round(D.prog[id] || 0)), done = D.done.includes(id); return `<div class="dly ${done ? 'ok' : ''}"><span>${done ? '✅' : '⬜'} ${K ? c.ko : c.en}</span><small>${done ? 'DONE' : p.toLocaleString() + ' / ' + c.n.toLocaleString()} · $${c.cash}</small></div>`; }).join('') + `<p class="gnote">${L('reset')}</p>`;
+  h += `<h4>🏆 ${L('ach')} (${(save.ach || []).length}/${ACH.length})</h4><div class="achs">` + ACH.map(([id, ko, en]) => `<span class="${(save.ach || []).includes(id) ? 'got' : ''}">${K ? ko : en}</span>`).join('') + '</div>';
+  const st = save.stats;
+  h += `<h4>📊 ${L('stats')}</h4><div class="sts"><span>${L('stMiss')} <b>${st.missions || 0}</b></span><span>${L('stWins')} <b>${st.wins || 0}</b></span><span>${L('stTaxi')} <b>${st.taxi || 0}</b></span><span>${L('stKm')} <b>${(st.km || 0).toFixed(1)} km</b></span><span>${L('stDrift')} <b>${(st.driftBest || 0).toLocaleString()}</b></span><span>${L('stBust')} <b>${st.busted || 0}</b></span></div>`;
+  $('info').innerHTML = h;
 }
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -145,6 +182,7 @@ function begin(fresh) {
   audio();
   if (fresh) { try { localStorage.removeItem(SAVE_KEY); } catch {} location.reload(); return; }
   $('title').hidden = true; paused = false; last = performance.now();
+  dailies(); checkAch();
   if (!player.car && player.onFoot && player.x === 0) {
     const e = save.owned[0];
     const c = makeCar(e.kind, GARAGE.x, GARAGE.y + 30, Math.PI, { color: e.color, up: e.up, entry: e, role: 'parked', rare: e.rare });

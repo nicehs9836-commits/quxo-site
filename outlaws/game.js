@@ -33,13 +33,13 @@ function spawnPlayerAt(p, inCarKind, color, up) {
 // parked cars in lots + rare cars
 for (const s of parkedSpots) if (Math.random() < .55) { const k = pick(TRAFFIC_KINDS); cars.push(makeCar(k, s.x, s.y, s.a, { color: pick(TRAFFIC_COLORS), role: 'parked' })); }
 const rareSpots = [];
-for (const r of RARE) {
-  const p = randomCurb(GARAGE, 1500);
+RARE.forEach((r, k) => {
+  const p = randomCurb(GARAGE, 1500, true, k % 4);
   const rp = roadNear(p); const dx = rp.x - p.x, dy = rp.y - p.y;
   const a = Math.abs(dx) > Math.abs(dy) ? 0 : Math.PI / 2;
   const c = makeCar(r.kind, p.x, p.y, a, { color: r.color, role: 'parked', rare: r.id });
   cars.push(c); rareSpots.push(c);
-}
+});
 
 // ---------- helpers ----------
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -62,7 +62,7 @@ function enterCar(c) {
     crime(c.role === 'cop' ? 2.2 : .6, true);
     if (c.role === 'cop') wanted.stars = Math.max(wanted.stars, 2);
   }
-  if (c.rare && !save.rares.includes(c.rare)) toast(L('rareFound', RARE.find(r => r.id === c.rare).name), 4200);
+  if (c.rare && !save.rares.includes(c.rare)) { toast(L('rareFound', RARE.find(r => r.id === c.rare).name), 4200); if (!c.spotted) { c.spotted = 1; ev('rareSpot'); } }
   c.role = 'player'; c.ai = null; c.siren = 0;
   player.car = c; player.onFoot = false;
   sfx('door');
@@ -94,7 +94,7 @@ function spawnPeds() {
   while (peds.length < want && tries++ < 40) {
     const p = me(), a = Math.random() * 7, r = 500 + Math.random() * 700;
     const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
-    if (!walkable(x, y) || onScreen({ x, y }, 40)) continue;
+    if (!walkable(x, y) || !openAt(x, y) || onScreen({ x, y }, 40)) continue;
     peds.push(makePed(x, y));
   }
 }
@@ -130,7 +130,7 @@ function spawnTraffic() {
   for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; if ((c.role === 'traffic' || (c.role === 'cop' && wanted.stars === 0)) && dist(c, p) > 1700 && !onScreen(c, 200)) cars.splice(i, 1); }
   let n = cars.filter(c => c.role === 'traffic').length, tries = 0;
   while (n < want && tries++ < 30) {
-    const i = ri(0, G - 1), j = ri(0, G - 1), nb = pick(nodeNeighbors(i, j));
+    const i = ri(0, G - 1), j = ri(0, G - 1); if (!nodeOpen(i, j)) continue; const nbs = nodeNeighbors(i, j); if (!nbs.length) continue; const nb = pick(nbs);
     const a = nodePos(i, j), b = nodePos(nb[0], nb[1]), f = .2 + Math.random() * .6, o = laneOffset(nb[2]);
     const x = a.x + (b.x - a.x) * f + o[0], y = a.y + (b.y - a.y) * f + o[1];
     const d = Math.hypot(x - p.x, y - p.y);
@@ -172,16 +172,17 @@ function crime(amount, visibleOnly) {
   if (!seen && visibleOnly && Math.random() < .5) return;
   wanted.heat += amount;
   const s = Math.min(5, Math.floor(wanted.heat));
-  if (s > wanted.stars) { wanted.stars = s; wanted.lastSeen = time; toast('★'.repeat(s) + ' ' + L('wantedUp'), 1800); sfx('alert'); }
+  if (s > wanted.stars) { wanted.stars = s; wanted._from = Math.max(wanted._from || 0, s); wanted.lastSeen = time; toast('★'.repeat(s) + ' ' + L('wantedUp'), 1800); sfx('alert'); }
 }
-function setStars(n) { wanted.stars = n; wanted.heat = Math.max(wanted.heat, n); wanted.lastSeen = time; }
-function clearWanted() { wanted.stars = 0; wanted.heat = 0; for (const c of cars) if (c.role === 'cop') { c.role = 'traffic'; c.siren = 0; c.ai = { to: nodeOf(c.x, c.y), dir: 0, cruise: 200 }; } }
+function setStars(n) { wanted._from = Math.max(wanted._from || 0, n); wanted.stars = n; wanted.heat = Math.max(wanted.heat, n); wanted.lastSeen = time; }
+function clearWanted() { wanted.stars = 0; wanted.heat = 0; wanted._from = 0; for (const c of cars) if (c.role === 'cop') { c.role = 'traffic'; c.siren = 0; c.ai = { to: nodeOf(c.x, c.y), dir: 0, cruise: 200 }; } }
 function spawnCops() {
   if (!wanted.stars) return;
   const want = [0, 1, 2, 3, 5, 7][wanted.stars], p = me();
   let n = cars.filter(c => c.role === 'cop').length, tries = 0;
   while (n < want && tries++ < 20) {
     const i = ri(0, G - 1), j = ri(0, G - 1), pos = nodePos(i, j), d = dist(pos, p);
+    if (!nodeOpen(i, j)) continue;
     if (d < 700 || d > 1400 || onScreen(pos, 100)) continue;
     const c = makeCar('police', pos.x, pos.y, headingTo(pos, p), { role: 'cop' });
     c.ai = { to: { i, j }, dir: 0, cruise: 520 + wanted.stars * 40 };
@@ -216,7 +217,7 @@ function stepWanted(dt) {
   if (near && slow) { wanted.bustT += dt; if (wanted.bustT > (player.onFoot ? 1.2 : 2.2)) busted(); }
   else wanted.bustT = Math.max(0, wanted.bustT - dt * 2);
   // escape: out of sight long enough drops a star
-  if (time - wanted.lastSeen > 9 + wanted.stars * 1.5) { wanted.stars--; wanted.heat = wanted.stars; wanted.lastSeen = time; if (!wanted.stars) { toast(L('escaped'), 2200); clearWanted(); onEscaped(); } }
+  if (time - wanted.lastSeen > 9 + wanted.stars * 1.5) { wanted.stars--; wanted.heat = wanted.stars; wanted.lastSeen = time; if (!wanted.stars) { toast(L('escaped'), 2200); onEscaped(); clearWanted(); } }
 }
 function busted() {
   const lose = Math.floor(save.cash * .1);
@@ -224,7 +225,7 @@ function busted() {
   missionFail(L('bustedFail'));
   if (player.car) { const c = player.car; player.car = null; player.onFoot = true; c.role = 'parked'; }
   clearWanted(); wanted.bustT = 0;
-  player.x = POLICE.x; player.y = POLICE.y; player.onFoot = true;
+  const rp = unlocked[1] ? POLICE : { x: GARAGE.x + 70, y: GARAGE.y }; player.x = rp.x; player.y = rp.y; player.onFoot = true;
   bigMsg(L('busted'), L('bustedSub', lose), '#3b8bff');
   sfx('busted'); persist();
 }
@@ -236,7 +237,7 @@ function damage(c, impact) {
   c.hp = Math.max(0, c.hp - (impact - 180) * .05 * st.arm);
   shake = Math.min(14, shake + impact / 60);
   for (let k = 0; k < 6; k++) parts.push({ x: c.x, y: c.y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .5) * 260, life: .4, col: '#ffd23b', size: 2 });
-  if (c.role === 'player') { sfx('crash', impact); if (c.hp <= 0) toast(L('wrecked'), 2600); }
+  if (c.role === 'player') { sfx('crash', impact); bankDrift(true); if (c.hp <= 0) toast(L('wrecked'), 2600); }
 }
 function stepCollisions() {
   for (const c of cars) { const hit = collideWorld(c, c.r * .8); if (hit) damage(c, hit); }
@@ -387,7 +388,7 @@ function drawLighting(x0, y0, x1, y1, vis) {
 }
 
 // ---------- loop ----------
-let last = performance.now(), frameN = 0;
+let last = performance.now(), frameN = 0, kmAcc = 0, nosAcc = 0, curDist = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (!paused) {
@@ -398,6 +399,7 @@ function frame(now) {
       if (c.role === 'traffic') stepTrafficAI(c, dt);
       else if (c.role === 'cop') stepCopAI(c, dt);
       else if (c.role === 'racer') stepRacerAI(c, dt);
+      else if (c.role === 'target') stepTargetAI(c, dt);
       else if (c.role === 'parked') { c.throttle = 0; c.steer = 0; c.hand = 1; c.brake = 1; }
       stepCar(c, dt);
     }
@@ -406,6 +408,9 @@ function frame(now) {
     if (frameN % 30 === 0) { spawnTraffic(); spawnPeds(); spawnCops(); }
     stepWanted(dt);
     stepMission(dt);
+    stepDrift(dt);
+    if (player.car) { const km = player.car.speed * dt / 33120; save.stats.km = (save.stats.km || 0) + km; kmAcc += km; if (kmAcc >= .5) { ev('km', kmAcc); kmAcc = 0; } if (player.car.boost) { nosAcc += dt; if (nosAcc >= 1) { ev('nitro', 1); nosAcc -= 1; } } }
+    const dn = distOfXY(me().x, me().y); if (dn !== curDist) { curDist = dn; toast('📍 ' + (DISTRICTS[dn][LANG] || DISTRICTS[dn].en), 1600); }
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) parts.splice(i, 1); }
     for (const c of cars) { c.x = Math.max(20, Math.min(W * T - 20, c.x)); c.y = Math.max(20, Math.min(H * T - 20, c.y)); }
     stepCamera(dt);
