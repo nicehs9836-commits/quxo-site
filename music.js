@@ -1,6 +1,8 @@
 // QUXO Christmas music: public-domain carols, arranged and played live with Web Audio (no recordings).
 (()=>{
 if(window.__quxoMusic)return;window.__quxoMusic=1;
+// 크리스마스까지만: 2026-12-25 23:59:59 UTC 가 지나면 버튼이 나타나지 않는다
+if(Date.now()>=Date.UTC(2026,11,26,0,0,0))return;
 const N=s=>{const m=/^([A-G])(#|b)?(\d)$/.exec(s),b={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 12*(+m[3]+1)+b};
 const P=str=>str.trim().split(/\s+/).map(t=>{const[n,d]=t.split(':');return[n==='r'?null:N(n),+d]});
 const CH={C:['C3','E3','G3'],F:['F3','A3','C4'],G:['G2','B2','D3','F3'],D:['D3','F#3','A3','C4'],Am:['A2','C3','E3']};
