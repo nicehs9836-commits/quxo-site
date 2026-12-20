@@ -31,7 +31,7 @@ function spawnPlayerAt(p, inCarKind, color, up) {
   if (inCarKind) { const c = makeCar(inCarKind, p.x, p.y, Math.PI, { color, role: 'player', owned: true, up: up || { eng: 0, grip: 0, nos: 0, arm: 0 } }); cars.push(c); enterCar(c); }
 }
 // parked cars in lots + rare cars
-for (const s of parkedSpots) if (Math.random() < .55) { const k = pick(TRAFFIC_KINDS); cars.push(makeCar(k, s.x, s.y, s.a, { color: pick(TRAFFIC_COLORS), role: 'parked' })); }
+for (const s of parkedSpots) if (Math.random() < .55) { const k = pick(TRAFFIC_KINDS); cars.push(makeCar(k, s.x, s.y, s.a, { color: Math.random() < .6 ? MODELS[k].color : pick(TRAFFIC_COLORS), role: 'parked' })); }
 const rareSpots = [];
 RARE.forEach((r, k) => {
   const p = randomCurb(GARAGE, 1500, true, k % 4);
@@ -85,7 +85,7 @@ function nearestCar(p, maxD) {
 
 // ---------- pedestrians ----------
 const PED_COLORS = ['#e9e9f2', '#ffb13b', '#36f1ff', '#ff3fa4', '#7cff6b', '#c38bff', '#ff6b3b', '#6b8cff'];
-function makePed(x, y, panic) { return { x, y, a: Math.random() * 7, vx: 0, vy: 0, hp: 3, tough: Math.random() < .2, mad: 0, ko: 0, flash: 0, sp: 40 + Math.random() * 30, col: pick(PED_COLORS), skin: pick(['#f1c7a3', '#d9a27a', '#8d5a3b', '#f5d6b8']), t: 0, panic: panic ? 4 : 0, down: 0, step: Math.random() * 6 }; }
+function makePed(x, y, panic) { return { x, y, a: Math.random() * 7, vx: 0, vy: 0, hp: 3, tough: Math.random() < .2, mad: 0, ko: 0, flash: 0, look: pick(['ped_biz', 'ped_hood', 'ped_courier', 'ped_biz', 'ped_hood']), sp: 40 + Math.random() * 30, col: pick(PED_COLORS), skin: pick(['#f1c7a3', '#d9a27a', '#8d5a3b', '#f5d6b8']), t: 0, panic: panic ? 4 : 0, down: 0, step: Math.random() * 6 }; }
 function walkable(x, y) { const t = at(Math.floor(x / T), Math.floor(y / T)); return t === TL.WALK || t === TL.PLAZA || t === TL.PARK || t === TL.LOT || t === TL.SAND; }
 function spawnPeds() {
   const want = 34;
@@ -146,7 +146,7 @@ function spawnTraffic() {
     const d = Math.hypot(x - p.x, y - p.y);
     if (d < 500 || d > 1500 || onScreen({ x, y }, 120)) continue;
     if (cars.some(c => Math.hypot(c.x - x, c.y - y) < 120)) continue;
-    const c = makeCar(pick(TRAFFIC_KINDS), x, y, [0, Math.PI / 2, Math.PI, -Math.PI / 2][nb[2]], { color: pick(TRAFFIC_COLORS), role: 'traffic' });
+    const tk = pick(TRAFFIC_KINDS), c = makeCar(tk, x, y, [0, Math.PI / 2, Math.PI, -Math.PI / 2][nb[2]], { color: Math.random() < .6 ? MODELS[tk].color : pick(TRAFFIC_COLORS), role: 'traffic' });
     c.ai = { to: { i: nb[0], j: nb[1] }, dir: nb[2], cruise: 170 + Math.random() * 90, wait: 0 };
     const f2 = fwdOf(c.a); c.vx = f2.x * 150; c.vy = f2.y * 150;
     cars.push(c); n++;
@@ -349,6 +349,17 @@ function drawCar(c) {
   if (c.smoke > 0 && Math.random() < .3) parts.push({ x: c.x, y: c.y, vx: (Math.random() - .5) * 30, vy: -30 - Math.random() * 30, life: 1.2, col: c.hp <= 0 ? 'rgba(40,40,40,.5)' : 'rgba(120,120,130,.35)', size: 10 });
 }
 function drawPed(p) {
+  if (artReady && ART[p.look]) {
+    const im = ART[p.look], h = 30, w = h * im.width / im.height, bob = p.down > 0 ? 0 : Math.sin(p.step) * .06;
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(3, 4, 10, 8, 0, 0, 7); ctx.fill();
+    ctx.rotate(p.down > 0 ? p.a + 1.4 : p.a + bob * 1.5);
+    if (p.flash) ctx.filter = 'brightness(2.2)';
+    ctx.drawImage(im, -w / 2, -h / 2 * (1 + bob), w, h * (1 + bob));
+    ctx.filter = 'none';
+    if (p.swing) { ctx.fillStyle = '#d9a27a'; ctx.beginPath(); ctx.arc(6, -17, 4, 0, 7); ctx.fill(); }
+    ctx.restore();
+  } else {
   ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.down > 0 ? p.a + 1.2 : p.a);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(3, 4, 9, 7, 0, 0, 7); ctx.fill();
   if (p.down <= 0) { const sw = Math.sin(p.step) * 5; ctx.fillStyle = '#1a1a22'; ctx.fillRect(-6, -2 + sw, 4, 8); ctx.fillRect(2, -2 - sw, 4, 8); }
@@ -356,12 +367,24 @@ function drawPed(p) {
   ctx.fillStyle = p.flash ? '#fff' : p.col; ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, 7); ctx.fill();
   ctx.fillStyle = p.skin; ctx.beginPath(); ctx.arc(0, -1, 4.5, 0, 7); ctx.fill();
   ctx.restore();
+  }
   if (p.ko && p.down > 0) { for (let k = 0; k < 3; k++) { const a = time * 5 + k * 2.1; ctx.fillStyle = '#ffd23b'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText('★', p.x + Math.cos(a) * 11, p.y - 4 + Math.sin(a) * 5); } }
   if (p.mad > 0 && p.down <= 0) { ctx.fillStyle = '#ff4f6d'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('💢', p.x, p.y - 15); }
   else if (p.panic > 0 && p.down <= 0 && Math.sin(time * 10) > 0) { ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('!', p.x, p.y - 14); }
 }
 function drawHero() {
   const p = player;
+  if (artReady) {
+    const moving = Math.hypot(p.vx, p.vy) > 20, fr = moving ? ['hero1', 'hero2', 'hero3', 'hero2'][Math.floor(p.step / 1.6) % 4] : 'hero0', im = ART[fr], h = 36, w = h * im.width / im.height;
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(3, 5, 12, 9, 0, 0, 7); ctx.fill();
+    ctx.rotate(p.a); ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    if (p.punchT > 0) { const ext = 12 + (1 - p.punchT / .18) * 10, sx = p.hand ? 8 : -8; ctx.fillStyle = '#20263a'; ctx.fillRect(sx - 2.5, -ext, 5, ext - 4); ctx.fillStyle = '#e0b08a'; ctx.beginPath(); ctx.arc(sx, -ext - 2, 4.5, 0, 7); ctx.fill(); }
+    ctx.restore();
+    if (p.dizzy > 0) { ctx.fillStyle = '#ffd23b'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('✦', p.x + Math.cos(time * 9) * 12, p.y - 16); }
+    ctx.strokeStyle = 'rgba(54,241,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 21 + Math.sin(time * 4) * 2, 0, 7); ctx.stroke();
+    return;
+  }
   ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
   ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(3, 5, 11, 8, 0, 0, 7); ctx.fill();
   const sw = Math.sin(p.step) * 6; ctx.fillStyle = '#101018'; ctx.fillRect(-7, -2 + sw, 5, 10); ctx.fillRect(2, -2 - sw, 5, 10);

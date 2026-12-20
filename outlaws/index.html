@@ -72,9 +72,11 @@ body.touch #bPause{top:max(10px,env(safe-area-inset-top));right:170px}
 /* panels */
 .panel{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:#02020acc;backdrop-filter:blur(4px)}
 .card{width:min(92vw,520px);max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:linear-gradient(160deg,#16163a,#0b0b1e);border:1px solid #ffffff22;box-shadow:0 20px 60px #000c}
-#title{background:radial-gradient(ellipse at 50% 30%,#2a0f4acc,#04040ee6 70%)}
-#title .card{text-align:center;background:linear-gradient(160deg,#1a0f3acc,#0b0b1ecc)}
-.logo{font:900 clamp(44px,11vw,78px)/.95 Impact,"Arial Black",system-ui;letter-spacing:.05em;background:linear-gradient(180deg,#fff,#ff4fb8 55%,#9b4bff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff3fa488)}
+#title{background:linear-gradient(180deg,#04040e55,#04040ecc 75%),url(art/title.webp?v=1) center/cover no-repeat,#04040e}
+#title .card{text-align:center;background:linear-gradient(160deg,#1a0f3ab8,#0b0b1ed9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tart{margin:-20px -20px 14px;border-radius:21px 21px 0 0;overflow:hidden;aspect-ratio:3/2;max-height:34vh;position:relative}.tart img{width:100%;height:100%;object-fit:cover;display:block}.tart:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#120c2a)}
+#title .tart+.logo{margin-top:-58px;position:relative}
+.logo{font:900 clamp(40px,10vw,72px)/.95 Impact,"Arial Black",system-ui;letter-spacing:.05em;background:linear-gradient(180deg,#fff,#ff4fb8 55%,#9b4bff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff3fa488)}
 .logo small{display:block;font-size:.42em;letter-spacing:.5em;background:linear-gradient(90deg,#36f1ff,#9bf);-webkit-background-clip:text;color:transparent;margin-top:6px}
 .tag{display:inline-block;margin:12px 0 4px;padding:3px 10px;border-radius:8px;background:#ff3b5c;font:900 12px system-ui;letter-spacing:.08em}
 .tline{color:#cbd;margin:6px 0 16px}
@@ -129,6 +131,7 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
 <button class="tc tb" id="bBrake" aria-label="Brake or punch"></button>
 
 <div class="panel" id="title"><div class="card">
+ <div class="tart"><img src="art/title.webp?v=1" alt=""></div>
  <div class="logo">NEON<br>OUTLAWS<small>OPEN CITY</small></div>
  <div class="tag" data-l="beta"></div>
  <p class="tline" data-l="tagline"></p>
@@ -152,13 +155,13 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
  <div class="tbtns" style="margin-top:14px"><button class="btn g" id="gClose" data-l="close"></button></div>
 </div></div>
 
-<script src="world.js?v=3"></script>
-<script src="cars.js?v=3"></script>
-<script src="render.js?v=3"></script>
-<script src="game.js?v=3"></script>
-<script src="story.js?v=3"></script>
-<script src="missions.js?v=3"></script>
-<script src="ui.js?v=3"></script>
+<script src="world.js?v=4"></script>
+<script src="cars.js?v=4"></script>
+<script src="render.js?v=4"></script>
+<script src="game.js?v=4"></script>
+<script src="story.js?v=4"></script>
+<script src="missions.js?v=4"></script>
+<script src="ui.js?v=4"></script>
 <script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
 </body>
 </html>

@@ -29,6 +29,26 @@ const RARE = [
   { id: 'r8', kind: 'pickup', color: '#9b4bff', name: 'Neon Ranger' },
 ];
 
+const hexRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const lum = ([r, g, b]) => (.2126 * r + .7152 * g + .0722 * b) / 255;
+// painted car, recolored when it isn't the model's own paint (keeps shading, windows and tyres)
+function artCar(kind, color) {
+  const m = MODELS[kind], im = ART['car_' + kind], h = m.len * 1.08, w = h * im.width / im.height, Z = 2;
+  const cv = document.createElement('canvas'); cv.width = Math.round(w * Z); cv.height = Math.round(h * Z);
+  const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, cv.width, cv.height);
+  if (color && color.toLowerCase() !== m.color.toLowerCase()) {
+    const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, tg = hexRgb(color), base = Math.max(.12, lum(hexRgb(m.color))) / (lum(hexRgb(color)) > .6 ? 1.45 : 1);
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx > 150 && (mx - mn) > 110 && Math.abs(r - hexRgb(m.color)[0]) > 90 && (r > 200 && g < 90)) continue; // keep red tail-lights on non-red cars
+      const y = lum([r, g, b]) / base, spec = Math.max(0, y - 1);
+      for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, tg[k] * Math.min(y, 1) + 255 * Math.min(1, spec * .8));
+    }
+    c.putImageData(d, 0, 0);
+  }
+  return { cv, w, h };
+}
 function shade(hex, f) { // f<0 darker, f>0 lighter
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
@@ -41,6 +61,7 @@ const carCache = new Map();
 function carSprite(kind, color) {
   const key = kind + color;
   if (carCache.has(key)) return carCache.get(key);
+  if (typeof artReady !== 'undefined' && artReady && ART['car_' + kind]) { const o = artCar(kind, color); carCache.set(key, o); return o; }
   const m = MODELS[kind], Z = 2, pad = 8;
   const cw = (m.wid + pad * 2) * Z, ch = (m.len + pad * 2) * Z;
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;

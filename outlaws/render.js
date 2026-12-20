@@ -1,7 +1,51 @@
 // NEON OUTLAWS · rendering: tile textures, buildings, lights, minimap
 'use strict';
 const TEX = {};
-const art = { tiles: null, cars: null }; // optional painted art (filled in later)
+// ---------- painted art (loaded after start; procedural art is the fallback) ----------
+const ART = {}; let artReady = false;
+const ART_FILES = ['t_v0', 't_v1', 't_h0', 't_h1', 't_inter', 't_walk', 't_park', 't_water', 't_lot', 't_sand', 'r_shop', 'r_pad', 'r_tank', 'r_neon', 'r_build', 'fountain', 'tree',
+  'hero0', 'hero1', 'hero2', 'hero3', 'ped_biz', 'ped_hood', 'ped_courier', 'ped_cop', ...Object.keys(MODELS).map(k => 'car_' + k)];
+function loadArt(done) {
+  let left = ART_FILES.length, bad = 0;
+  for (const n of ART_FILES) {
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => { ART[n] = im; if (--left === 0) fin(); };
+    im.onerror = () => { bad++; if (--left === 0) fin(); };
+    im.src = 'art/' + n + '.webp?v=1';
+  }
+  function fin() { if (bad) return; artReady = true; buildArtTextures(); carCache.clear(); done && done(); }
+}
+function spanTex(img, k, mirror, tint) { // texture covering k×k tiles (2k×2k when mirrored, to hide seams)
+  const P = T * 2, n = mirror ? 2 * k : k, cv = mk(P * n, P * n), c = cv.getContext('2d');
+  for (let j = 0; j < (mirror ? 2 : 1); j++) for (let i = 0; i < (mirror ? 2 : 1); i++) {
+    c.save(); c.translate(i * P * k + (i ? P * k : 0), j * P * k + (j ? P * k : 0)); c.scale(i ? -1 : 1, j ? -1 : 1); c.drawImage(img, 0, 0, P * k, P * k); c.restore();
+  }
+  if (tint) { c.fillStyle = tint; c.fillRect(0, 0, cv.width, cv.height); }
+  return { cv, kx: n, ky: n };
+}
+function buildArtTextures() {
+  const P = T * 2;
+  const strip = (img, vert) => { const cv = mk(vert ? P : P * 3, vert ? P * 3 : P); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); return { cv, kx: vert ? 1 : 3, ky: vert ? 3 : 1 }; };
+  TEX.v0 = strip(ART.t_v0, 1); TEX.v1 = strip(ART.t_v1, 1); TEX.h0 = strip(ART.t_h0, 0); TEX.h1 = strip(ART.t_h1, 0);
+  TEX.inter = { cv: (() => { const cv = mk(P * 2, P * 2); cv.getContext('2d').drawImage(ART.t_inter, 0, 0, P * 2, P * 2); return cv; })(), kx: 2, ky: 2 };
+  const zebra = (base, vert, edgeAt) => { const cv = mk(P, P), c = cv.getContext('2d'); c.drawImage(base.cv, 0, 0, P, P, 0, 0, P, P); c.scale(2, 2);
+    c.fillStyle = 'rgba(240,240,250,.82)'; for (let k = 6; k < T; k += 12) vert ? c.fillRect(k, 8, 6, T - 16) : c.fillRect(8, k, T - 16, 6); return cv; };
+  TEX.zv0 = zebra(TEX.v0, true); TEX.zv1 = zebra(TEX.v1, true); TEX.zh0 = zebra(TEX.h0, false); TEX.zh1 = zebra(TEX.h1, false);
+  TEX.bridge = TEX.inter;
+  TEX.walk = spanTex(ART.t_walk, 2, false);
+  TEX.plaza = spanTex(ART.t_walk, 3, false, 'rgba(90,40,120,.18)');
+  TEX.park = spanTex(ART.t_park, 3, true);
+  TEX.grass = spanTex(ART.t_park, 3, true, 'rgba(0,10,0,.25)');
+  TEX.lot = spanTex(ART.t_lot, 3, false);
+  TEX.sand = spanTex(ART.t_sand, 3, true);
+  TEX.water = spanTex(ART.t_water, 3, true);
+  TEX.ocean = spanTex(ART.t_water, 3, true, 'rgba(0,20,60,.35)');
+}
+function tileTex(c, n, x, y, px, py) {
+  const t = TEX[n]; if (!t) return;
+  if (t.kx) { const sw = t.cv.width / t.kx, sh = t.cv.height / t.ky; c.drawImage(t.cv, (x % t.kx) * sw, (y % t.ky) * sh, sw, sh, px, py, T + .5, T + .5); }
+  else c.drawImage(t, px, py, T + .5, T + .5);
+}
 function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function noiseFill(c, w, h, base, amt, n) {
   c.fillStyle = base; c.fillRect(0, 0, w, h);
@@ -45,6 +89,12 @@ const tileName = (x, y, t) => {
 function drawGround(c, x0, y0, x1, y1, time) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const t = at(x, y), px = x * T, py = y * T;
+    if ((t === TL.WATER || t === TL.OCEAN) && artReady) {
+      tileTex(c, t === TL.OCEAN ? 'ocean' : 'water', x, y, px, py);
+      const k = (time * 18 + x * 37 + y * 23) % T;
+      c.fillStyle = 'rgba(160,230,255,.10)'; c.fillRect(px + ((k * 1.7) % T), py + k, 18, 2);
+      continue;
+    }
     if (t === TL.WATER || t === TL.OCEAN) {
       c.fillStyle = t === TL.OCEAN ? '#0b2a4a' : '#0c3550'; c.fillRect(px, py, T + .5, T + .5);
       const k = (time * 18 + x * 37 + y * 23) % T;
@@ -53,7 +103,7 @@ function drawGround(c, x0, y0, x1, y1, time) {
     }
     if (t === TL.FENCE) {
       const o = fenceOrig.get(y * W + x), on = tileName(x, y, o === undefined ? TL.GRASS : o);
-      if (on) c.drawImage(TEX[on], px, py, T + .5, T + .5);
+      if (on) tileTex(c, on, x, y, px, py);
       const vert = x === XF;
       c.fillStyle = '#15151c'; vert ? c.fillRect(px + T / 2 - 9, py, 18, T + .5) : c.fillRect(px, py + T / 2 - 9, T + .5, 18);
       c.fillStyle = '#ffd23b';
@@ -62,14 +112,14 @@ function drawGround(c, x0, y0, x1, y1, time) {
       c.beginPath(); c.arc(px + T / 2, py + T / 2, 4, 0, 7); c.fill();
       continue;
     }
-    const n = tileName(x, y, t); if (n) c.drawImage(TEX[n], px, py, T + .5, T + .5);
+    const n = tileName(x, y, t); if (n) tileTex(c, n, x, y, px, py);
     if (t === TL.BRIDGE) {
       const rx = isRoadX(x);
       c.fillStyle = '#8a8fa6';
       if (rx && !isRoadX(x - 1)) c.fillRect(px, py, 5, T + .5);
       if (rx && !isRoadX(x + 1)) c.fillRect(px + T - 5, py, 5, T + .5);
     }
-    if (t === TL.WALK) { // curbs
+    if (t === TL.WALK && !artReady) { // curbs
       c.fillStyle = '#5a5d6e';
       if (isRoad(at(x - 1, y))) c.fillRect(px, py, 3, T); if (isRoad(at(x + 1, y))) c.fillRect(px + T - 3, py, 3, T);
       if (isRoad(at(x, y - 1))) c.fillRect(px, py, T, 3); if (isRoad(at(x, y + 1))) c.fillRect(px, py + T - 3, T, 3);
@@ -85,6 +135,20 @@ function drawBuilding(c, b, cam, night, time) {
   c.beginPath(); c.moveTo(x + w, y + 4); c.lineTo(x + w + hgt, y + hgt + 4); c.lineTo(x + w + hgt, y + h + hgt); c.lineTo(x + hgt, y + h + hgt); c.lineTo(x, y + h); c.lineTo(x + w, y + h); c.closePath(); c.fill();
   // walls (fake 3D lip)
   c.fillStyle = shade(b.pal[0], -.35); c.fillRect(x, y + h - 6, w, 6);
+  const roofImg = artReady && { ac: b.id % 3 || b.tag ? 'r_shop' : 'r_build', tank: 'r_tank', pad: 'r_pad', neon: 'r_neon', garden: 'garden' }[b.roof];
+  if (roofImg) {
+    const rx = x + 3, ry = y + 3, rw = w - 6, rh = h - 9;
+    c.save(); c.beginPath(); c.rect(rx, ry, rw, rh); c.clip();
+    if (roofImg === 'garden') { c.fillStyle = '#1a2a1e'; c.fillRect(rx, ry, rw, rh); const pt = TEX.park.cv; c.drawImage(pt, 0, 0, Math.min(pt.width, rw * 2), Math.min(pt.height, rh * 2), rx + 8, ry + 8, Math.min(pt.width / 2, rw - 16), Math.min(pt.height / 2, rh - 16)); }
+    else {
+      const im = ART[roofImg], s = Math.max(rw / im.width, rh / im.height);
+      c.translate(rx + rw / 2, ry + rh / 2); if (b.id % 2 && roofImg !== 'r_pad') c.scale(-1, 1);
+      c.drawImage(im, -im.width * s / 2, -im.height * s / 2, im.width * s, im.height * s);
+    }
+    c.restore();
+    c.fillStyle = 'rgba(8,6,20,' + (.05 + (b.id % 4) * .06) + ')'; c.fillRect(rx, ry, rw, rh);
+    c.strokeStyle = shade(b.pal[1], .1); c.lineWidth = 3; c.strokeRect(x + 4.5, y + 4.5, w - 9, h - 12);
+  } else {
   // roof
   const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, b.pal[1]); g.addColorStop(1, b.pal[0]);
   c.fillStyle = g; c.fillRect(x + 3, y + 3, w - 6, h - 9);
@@ -106,6 +170,7 @@ function drawBuilding(c, b, cam, night, time) {
     c.fillStyle = '#2b5a35'; c.fillRect(x + 12, y + 12, w - 24, h - 30);
     c.fillStyle = '#3f7d48'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + 20 + ((k * 61 + rs * 300) % Math.max(10, w - 40)), y + 20 + ((k * 43 + rs * 200) % Math.max(10, h - 50)), 7, 0, 7); c.fill(); }
   }
+  }
   // neon trim + sign
   const neon = b.pal[2], glow = night > .2;
   if (b.roof === 'neon' || b.sign || b.tag) {
@@ -119,12 +184,16 @@ function drawBuilding(c, b, cam, night, time) {
 }
 
 function drawTree(c, t) {
+  if (artReady) { const s = t.r * 2.5; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(t.x + 6, t.y + 8, t.r * .95, 0, 7); c.fill();
+    c.save(); c.translate(t.x, t.y); c.rotate((t.x * 7 + t.y * 13) % 6.28); c.drawImage(ART.tree, -s / 2, -s / 2, s, s); c.restore(); return; }
   c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(t.x + 6, t.y + 8, t.r, 0, 7); c.fill();
   const g = c.createRadialGradient(t.x - t.r * .3, t.y - t.r * .3, 2, t.x, t.y, t.r);
   g.addColorStop(0, '#4f9a5a'); g.addColorStop(1, '#1d4a26');
   c.fillStyle = g; c.beginPath(); c.arc(t.x, t.y, t.r, 0, 7); c.fill();
 }
 function drawFountain(c, f, time) {
+  if (artReady) { const s = f.r * 2.85; c.drawImage(ART.fountain, f.x - s / 2, f.y - s / 2, s, s);
+    c.strokeStyle = 'rgba(190,240,255,.35)'; c.lineWidth = 2; for (let k = 0; k < 3; k++) { const r = 8 + ((time * 24 + k * 16) % (f.r * .55)); c.beginPath(); c.arc(f.x, f.y, r, 0, 7); c.stroke(); } return; }
   c.fillStyle = '#6b6f80'; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill();
   c.fillStyle = '#1b5a7a'; c.beginPath(); c.arc(f.x, f.y, f.r - 8, 0, 7); c.fill();
   c.strokeStyle = 'rgba(160,230,255,.5)'; c.lineWidth = 2;
