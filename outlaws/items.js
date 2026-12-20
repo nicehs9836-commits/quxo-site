@@ -178,7 +178,7 @@ function driftSmoke(c) {
 // ---------- bag / shop UI ----------
 let bagTab = 'inv', bagWasPaused = false;
 function openBag(tab) {
-  if (!$('title').hidden || !$('garage').hidden || !$('pause').hidden) return;
+  if (!$('title').hidden || !$('garage').hidden || !$('pause').hidden || !$('shop').hidden) return;
   bagWasPaused = paused; paused = true; $('bag').hidden = false; renderBag(tab || bagTab);
 }
 function closeBag() { $('bag').hidden = true; paused = bagWasPaused; last = performance.now(); }
@@ -190,31 +190,71 @@ function renderBag(tab) {
   if (tab === 'inv') {
     h += `<h4>${L('itUse')}</h4><div class="glist">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it); return `<div class="gitem ${n ? '' : 'dim'}">${icoHtml(it)}${nm} <span class="cnt">×${n}</span><small>${ds}</small><span class="grow2"><button ${n ? '' : 'disabled'} onclick="if(useItem('${id}'))closeBag();else renderBag('inv')">${L('itUseBtn')}</button></span></div>`; }).join('') + '</div>';
     h += `<h4>${L('itWeapon')}</h4><div class="glist">` + save.weapons.map(id => { const w = WEAPONS[id], on = save.weapon === id; return `<div class="gitem ${on ? 'sel' : ''}">${icoHtml(w)}${K ? w.ko : w.en}<small>${w.kd ? w.kd[K ? 0 : 1] : L('itFistNote')}</small><span class="grow2"><button ${on ? 'disabled' : ''} onclick="save.weapon='${id}';persist();btnMode='';renderBag('inv')">${on ? L('itEquipped') : L('itEquip')}</button></span></div>`; }).join('') + '</div>';
-  } else if (tab === 'shop') {
-    h += `<h4>${L('itConsum')} <small>(${L('itMax', ITEM_MAX)})</small></h4><div class="glist">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it), full = n >= ITEM_MAX; return `<div class="gitem">${icoHtml(it)}${nm} <span class="cnt">×${n}</span><small>${ds}</small><span class="grow2"><button ${full || save.cash < it.price ? 'disabled' : ''} onclick="buyItem('${id}')">$${it.price}</button></span></div>`; }).join('') + '</div>';
-    h += `<h4>${L('itWeapon')}</h4><div class="glist">` + Object.entries(WEAPONS).filter(([id]) => id !== 'fist').map(([id, w]) => { const got = save.weapons.includes(id), lock = lv < w.lv; return `<div class="gitem ${lock ? 'dim' : ''}">${icoHtml(w)}${K ? w.ko : w.en}<small>${w.kd[K ? 0 : 1]}</small><span class="grow2"><button ${got || lock || save.cash < w.price ? 'disabled' : ''} onclick="buyWeapon('${id}')">${got ? L('itOwned') : lock ? '🔒 Lv ' + w.lv : '$' + w.price.toLocaleString()}</button></span></div>`; }).join('') + '</div>';
-    h += `<p class="gnote">${L('itShopNote')}</p>`;
   } else {
     for (const slot of ['hood', 'glow', 'smoke']) {
       h += `<h4>${COS_SLOT[slot][K ? 0 : 1]}</h4><div class="chips">` + COS[slot].map(([id, col, price]) => {
         const got = save.cos.owned.includes(slot + ':' + id), on = save.cos[slot] === id;
         const sw = col === 'rainbow' ? 'linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a4f)' : col ? (col.startsWith('rgba') ? col + '1)' : col) : 'transparent';
-        const tag = on ? '✓' : got ? '' : price === -1 ? '🎁' : '$' + price.toLocaleString();
+        const tag = on ? '✓' : got ? '' : price === -1 ? '🎁' : '🛒';
         return `<button class="chip ${on ? 'on' : ''} ${got ? '' : 'lock'}" onclick="cosPick('${slot}','${id}')"><i style="background:${sw}"></i>${COS_NAMES[id][K ? 0 : 1]}<small>${tag}</small></button>`;
       }).join('') + '</div>';
     }
-    h += `<p class="gnote">${L('itBoxNote')}</p>`;
+    h += `<p class="gnote">${L('itStyleNote')}</p>`;
   }
   $('bagBody').innerHTML = h;
 }
-function buyItem(id) { const it = ITEMS[id]; if (save.cash < it.price || (save.inv[id] || 0) >= ITEM_MAX) return; save.cash -= it.price; save.inv[id] = (save.inv[id] || 0) + 1; sfx('cash'); persist(); renderBag('shop'); }
-function buyWeapon(id) { const w = WEAPONS[id]; if (save.cash < w.price || (save.lv || 1) < w.lv || save.weapons.includes(id)) return; save.cash -= w.price; save.weapons.push(id); save.weapon = id; btnMode = ''; sfx('cash'); persist(); toast(w.ico + ' ' + (LANG === 'ko' ? w.ko : w.en) + ' · ' + L('itEquipped')); renderBag('shop'); }
+function buyItem(id) { const pr = priceOf('item', id); if (save.cash < pr || (save.inv[id] || 0) >= ITEM_MAX) return; save.cash -= pr; save.inv[id] = (save.inv[id] || 0) + 1; sfx('cash'); persist(); renderShop('items'); }
+function buyWeapon(id) { const w = WEAPONS[id], pr = priceOf('weapon', id); if (save.cash < pr || (save.lv || 1) < w.lv || save.weapons.includes(id)) return; save.cash -= pr; save.weapons.push(id); save.weapon = id; btnMode = ''; sfx('cash'); persist(); toast(w.ico + ' ' + (LANG === 'ko' ? w.ko : w.en) + ' · ' + L('itEquipped')); renderShop('weapons'); }
 function cosPick(slot, id) {
   const row = COS[slot].find(c => c[0] === id), key = slot + ':' + id;
-  if (!save.cos.owned.includes(key)) {
-    if (row[2] === -1) { toast(L('itBoxOnly')); return; }
-    if (save.cash < row[2]) { toast(L('noCash')); return; }
-    save.cash -= row[2]; save.cos.owned.push(key); sfx('cash');
-  }
+  if (!save.cos.owned.includes(key)) { toast(row[2] === -1 ? L('itBoxOnly') : L('itAtShop')); return; }
   save.cos[slot] = id; persist(); renderBag('style');
+}
+
+// ---------- NEON MART (shops in each district) ----------
+const DEAL_POOL = [['item', 'repair'], ['item', 'nitro'], ['item', 'smoke'], ['item', 'bribe'], ['weapon', 'bat'], ['weapon', 'baton'], ['item', 'smoke'], ['item', 'bribe']];
+function todayDeal() { const d = today(); let h = 7; for (const ch of d) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return DEAL_POOL[h % DEAL_POOL.length]; }
+function priceOf(kind, id) {
+  const base = kind === 'item' ? ITEMS[id].price : kind === 'weapon' ? WEAPONS[id].price : (COS[id.split(':')[0]].find(c => c[0] === id.split(':')[1]) || [])[2];
+  const [dk, di] = todayDeal(); return dk === kind && di === id ? Math.round(base * .7 / 10) * 10 : base;
+}
+const CLERK = { ko: ['어서 와! 오늘 특가 놓치지 마.', '경찰한테 쫓기면 연막탄이 최고지.', '방망이는 레벨 3부터 팔 수 있어.', '선물상자에서만 나오는 물건도 있다고.', '부스터는 많을수록 좋아!'], en: ['Welcome! Don’t miss today’s deal.', 'Smoke bombs are the best when cops are on you.', 'I can sell you a bat from level 3.', 'Some styles only come from gift boxes.', 'You can never have too much boost!'] };
+let shopTab = 'items', shopWasPaused = false;
+function openShop() {
+  if (!$('title').hidden || !$('garage').hidden || !$('pause').hidden || !$('bag').hidden) return;
+  shopWasPaused = paused; paused = true; $('shop').hidden = false;
+  $('clerk').textContent = '“' + pick(CLERK[LANG === 'ko' ? 'ko' : 'en']) + '”'; renderShop(shopTab); sfx('door');
+}
+function closeShop() { $('shop').hidden = true; paused = shopWasPaused; last = performance.now(); }
+function renderShop(tab) {
+  shopTab = tab; const K = LANG === 'ko', lv = save.lv || 1, [dk, di] = todayDeal();
+  document.querySelectorAll('#shop [data-stab]').forEach(b => b.classList.toggle('on', b.dataset.stab === tab));
+  $('shopCash').textContent = '$' + save.cash.toLocaleString();
+  const dObj = dk === 'item' ? ITEMS[di] : WEAPONS[di], dName = dk === 'item' ? T2(dObj)[0] : (K ? dObj.ko : dObj.en);
+  let h = `<div class="deal"><img src="art/${dObj.img}.webp?v=1" alt=""><div><b>${L('shDeal')}</b><span>${dName}</span><small><s>$${dObj.price.toLocaleString()}</s> → $${priceOf(dk, di).toLocaleString()} · ${L('shDealNote')}</small></div></div>`;
+  const card = (img, name, desc, badge, btn, dis, act, deal) => `<div class="scard ${deal ? 'hot' : ''}">${deal ? '<i class="tag">-30%</i>' : ''}<div class="sart"><img src="art/${img}.webp?v=1" alt=""></div><b>${name}</b>${badge ? `<span class="cnt">${badge}</span>` : ''}<small>${desc}</small><button ${dis ? 'disabled' : ''} onclick="${act}">${btn}</button></div>`;
+  if (tab === 'items') {
+    h += `<div class="sgrid">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it), pr = priceOf('item', id), full = n >= ITEM_MAX; return card(it.img, nm, ds, (K ? '보유 ' : 'Have ') + n + '/' + ITEM_MAX, full ? L('shFull') : '$' + pr.toLocaleString(), full || save.cash < pr, `buyItem('${id}')`, dk === 'item' && di === id); }).join('') + '</div>';
+  } else if (tab === 'weapons') {
+    h += `<div class="sgrid">` + Object.entries(WEAPONS).filter(([id]) => id !== 'fist').map(([id, w]) => { const got = save.weapons.includes(id), lock = lv < w.lv, pr = priceOf('weapon', id); return card(w.img, K ? w.ko : w.en, w.kd[K ? 0 : 1], got ? L('itOwned') : '', got ? L('itOwned') : lock ? '🔒 Lv ' + w.lv : '$' + pr.toLocaleString(), got || lock || save.cash < pr, `buyWeapon('${id}')`, dk === 'weapon' && di === id); }).join('') + '</div>';
+    h += `<p class="gnote">${L('shWeapNote')}</p>`;
+  } else {
+    for (const slot of ['hood', 'glow', 'smoke']) {
+      h += `<h4>${COS_SLOT[slot][K ? 0 : 1]}</h4><div class="chips">` + COS[slot].filter(r => r[2] !== 0).map(([id, col, price]) => {
+        const got = save.cos.owned.includes(slot + ':' + id);
+        const sw = col === 'rainbow' ? 'linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a4f)' : col.startsWith('rgba') ? col + '1)' : col;
+        const tag = got ? '✓' : price === -1 ? '🎁' : '$' + price.toLocaleString();
+        return `<button class="chip ${got ? 'on' : ''} ${price === -1 && !got ? 'lock' : ''}" onclick="buyCos('${slot}','${id}')"><i style="background:${sw}"></i>${COS_NAMES[id][K ? 0 : 1]}<small>${tag}</small></button>`;
+      }).join('') + '</div>';
+    }
+    h += `<p class="gnote">${L('shStyleNote')}</p>`;
+  }
+  $('shopBody').innerHTML = h;
+}
+function buyCos(slot, id) {
+  const row = COS[slot].find(c => c[0] === id), key = slot + ':' + id;
+  if (save.cos.owned.includes(key)) { save.cos[slot] = id; persist(); toast('✓ ' + L('itEquipped')); return; }
+  if (row[2] === -1) { toast(L('itBoxOnly')); return; }
+  if (save.cash < row[2]) { toast(L('noCash')); return; }
+  save.cash -= row[2]; save.cos.owned.push(key); save.cos[slot] = id; sfx('cash'); persist(); toast('🎨 ' + COS_NAMES[id][LANG === 'ko' ? 0 : 1] + ' · ' + L('itEquipped')); renderShop('style');
 }

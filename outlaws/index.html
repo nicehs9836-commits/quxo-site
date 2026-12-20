@@ -43,6 +43,20 @@ body.touch #bBag{top:calc(max(10px,env(safe-area-inset-top)) + 48px);right:170px
 #bag .card{text-align:left}.ghead{display:flex;justify-content:space-between;align-items:center}.ghead h2{margin:0}#bagCash{color:#3bff9b;font-size:18px}
 .gitem .ico{font-size:20px;margin-right:6px}.gitem img.ico{width:46px;height:46px;object-fit:contain;display:block;margin:0 0 4px;filter:drop-shadow(0 3px 6px #0008)}.tb i img{width:30px;height:30px;object-fit:contain;display:block}.gitem .cnt{color:#ffd23b;font-weight:900}.gitem.sel{border-color:#ffd23b;background:#ffd23b14}
 .grow2 button:disabled{opacity:.45}
+.shopcard{text-align:left;background:linear-gradient(165deg,#1d0b2e,#0a0a1c 60%,#071a14)!important;border-color:#3bff9b55!important}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px}#shopCash{color:#3bff9b;font-size:18px}
+.sign{font:900 clamp(30px,8vw,42px)/1 Impact,"Arial Black",system-ui;letter-spacing:.04em;display:flex;gap:10px;animation:flick 4s infinite}
+.sign .n1{color:#ffd6f0;text-shadow:0 0 6px #ff4fb8,0 0 18px #ff4fb8,0 0 34px #ff4fb8}.sign .n2{color:#d9ffe9;text-shadow:0 0 6px #3bff9b,0 0 18px #3bff9b,0 0 34px #3bff9b}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}95%{opacity:1}97%{opacity:.7}}
+#clerk{margin:8px 0 12px;color:#cfc3e8;font-style:italic;font-size:14px}
+.deal{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;margin-bottom:12px;background:linear-gradient(90deg,#ff4fb826,#ffd23b1f);border:1px solid #ffd23b88}
+.deal img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 10px #000a)}.deal b{display:block;color:#ffd23b;font-size:13px;letter-spacing:.05em}.deal span{display:block;font-weight:900;font-size:17px}.deal small{color:#cbd}.deal s{opacity:.6}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.scard{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:#ffffff0a;border:1px solid #ffffff1f}
+.scard.hot{border-color:#ffd23b;box-shadow:0 0 18px #ffd23b33}.scard .tag{position:absolute;top:8px;right:8px;font-style:normal;font:900 12px system-ui;background:#ff3b5c;color:#fff;padding:3px 7px;border-radius:8px}
+.sart{height:92px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 60%,#ffffff14,transparent 70%)}.sart img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 6px 10px #000b);transition:transform .2s}.scard:hover .sart img{transform:scale(1.08) rotate(-4deg)}
+.scard b{font-size:15px}.scard .cnt{color:#ffd23b;font-weight:800;font-size:12px}.scard small{color:#9ab;font-size:12px;line-height:1.35;flex:1}
+.scard button{margin-top:6px;min-height:38px;border-radius:10px;border:0;background:linear-gradient(#ffe066,#f2a72b);color:#231500;font-weight:900}.scard button:disabled{opacity:.45}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff0c;color:#fff;font-weight:800;font-size:13px}.chip i{width:16px;height:16px;border-radius:50%;border:1px solid #fff6}.chip small{color:#ffd23b;font-size:11px}.chip.on{border-color:#ffd23b;background:#ffd23b22}.chip.lock{opacity:.7}
 body.touch .tc.tb{display:flex}
 body.touch #hint{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 200px);max-width:88vw;text-align:center;font-size:14px;word-break:keep-all}
@@ -151,9 +165,15 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
 </div></div>
 
 <div class="panel" id="bag" hidden><div class="card"><div class="ghead"><h2 data-l="bag"></h2><b id="bagCash"></b></div>
- <div class="gtabs"><button data-btab="inv" onclick="renderBag('inv')" data-l="tabInv"></button><button data-btab="shop" onclick="renderBag('shop')" data-l="tabShop"></button><button data-btab="style" onclick="renderBag('style')" data-l="tabStyle"></button></div>
+ <div class="gtabs"><button data-btab="inv" onclick="renderBag('inv')" data-l="tabInv"></button><button data-btab="style" onclick="renderBag('style')" data-l="tabStyle"></button></div>
  <div id="bagBody"></div>
  <div class="tbtns" style="margin-top:14px"><button class="btn y" onclick="closeBag()" data-l="close"></button></div></div></div>
+<div class="panel" id="shop" hidden><div class="card shopcard">
+ <div class="shead"><div class="sign"><span class="n1">NEON</span><span class="n2">MART</span></div><b id="shopCash"></b></div>
+ <p id="clerk"></p>
+ <div class="gtabs"><button data-stab="items" onclick="renderShop('items')" data-l="shItems"></button><button data-stab="weapons" onclick="renderShop('weapons')" data-l="shWeap"></button><button data-stab="style" onclick="renderShop('style')" data-l="shStyle"></button></div>
+ <div id="shopBody"></div>
+ <div class="tbtns" style="margin-top:14px"><button class="btn y" onclick="closeShop()" data-l="shLeave"></button></div></div></div>
 <div class="panel" id="pause" hidden><div class="card"><h2 data-l="pause"></h2>
  <div class="tbtns"><button class="btn y" id="pResume" data-l="resume"></button></div>
  <div id="info"></div>
@@ -167,15 +187,15 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
  <div class="tbtns" style="margin-top:14px"><button class="btn g" id="gClose" data-l="close"></button></div>
 </div></div>
 
-<script src="world.js?v=7"></script>
-<script src="cars.js?v=7"></script>
-<script src="render.js?v=7"></script>
-<script src="game.js?v=7"></script>
-<script src="story.js?v=7"></script>
-<script src="missions.js?v=7"></script>
-<script src="items.js?v=7"></script>
-<script src="music.js?v=7"></script>
-<script src="ui.js?v=7"></script>
+<script src="world.js?v=8"></script>
+<script src="cars.js?v=8"></script>
+<script src="render.js?v=8"></script>
+<script src="game.js?v=8"></script>
+<script src="story.js?v=8"></script>
+<script src="missions.js?v=8"></script>
+<script src="items.js?v=8"></script>
+<script src="music.js?v=8"></script>
+<script src="ui.js?v=8"></script>
 <script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
 </body>
 </html>

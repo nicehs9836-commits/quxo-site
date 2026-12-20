@@ -8,9 +8,10 @@ const MARKERS = [];
     add(['drift', 'trial', 'drift', 'trial'][d], 1);
   }
   MARKERS.push({ type: 'garage', x: GARAGE.x, y: GARAGE.y, d: 0 });
+  for (const b of buildings) if (b.tag === 'shop') { const p = doorOf(b); MARKERS.push({ type: 'shop', x: p.x, y: p.y, d: distOfXY(p.x, p.y) }); }
 })();
 function placeDistrictMarkers() {} // markers already exist; they show once the district opens
-const MK = { taxi: ['🚕', '#ffd23b'], deliv: ['📦', '#ff9b3b'], race: ['🏁', '#3bff9b'], getaway: ['💰', '#ff3b5c'], drift: ['🛞', '#ff3fa4'], trial: ['⏱', '#36f1ff'], garage: ['🔧', '#36f1ff'], target: ['', '#ffd23b'], safe: ['🏠', '#ff3fa4'], cp: ['', '#3bff9b'], story: ['⭐', '#c46bff'], car: ['', '#ff3fa4'] };
+const MK = { taxi: ['🚕', '#ffd23b'], deliv: ['📦', '#ff9b3b'], race: ['🏁', '#3bff9b'], getaway: ['💰', '#ff3b5c'], drift: ['🛞', '#ff3fa4'], trial: ['⏱', '#36f1ff'], garage: ['🔧', '#36f1ff'], shop: ['🛒', '#3bff9b'], target: ['', '#ffd23b'], safe: ['🏠', '#ff3fa4'], cp: ['', '#3bff9b'], story: ['⭐', '#c46bff'], car: ['', '#ff3fa4'] };
 let mission = null;
 function freeMarkers() { const list = MARKERS.filter(m => unlocked[m.d]); const s = storySpot(); if (s) list.push(s); return list; }
 function activeMarkers() {
@@ -22,6 +23,7 @@ function drawMarkers(c) {
     const [icon, col] = MK[m.type] || MK.target, pul = 1 + Math.sin(time * 4) * .08, r = (m.type === 'cp' ? 100 : m.type === 'car' ? 54 : 62) * pul;
     c.fillStyle = col + '22'; c.beginPath(); c.arc(m.x, m.y, r, 0, 7); c.fill();
     c.strokeStyle = col; c.lineWidth = m.type === 'story' ? 6 : 4; c.setLineDash([14, 10]); c.lineDashOffset = -time * 40; c.beginPath(); c.arc(m.x, m.y, r, 0, 7); c.stroke(); c.setLineDash([]);
+    if (m.type === 'shop' && artReady) { const s = 54, bob = Math.sin(time * 3) * 4; c.drawImage(ART.i_box, m.x - s / 2, m.y - s / 2 - 8 + bob, s, s); c.font = '900 13px system-ui'; c.textAlign = 'center'; c.fillStyle = '#3bff9b'; c.fillText('SHOP', m.x, m.y + 30); continue; }
     if (icon) { c.font = '34px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(icon, m.x, m.y - 2 + Math.sin(time * 3) * 4); }
   }
   if (mission && mission.cps) { const n = mission.cps[mission.cpi + 1]; if (n) { c.strokeStyle = 'rgba(59,255,155,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(n.x, n.y, 70, 0, 7); c.stroke(); } }
@@ -29,14 +31,16 @@ function drawMarkers(c) {
 }
 
 // ---------- offers ----------
-let offer = null, offerCool = 0, garageArmed = false;
+let offer = null, offerCool = 0, garageArmed = false, shopArmed = true;
 function stepMission(dt) {
   offerCool = Math.max(0, offerCool - dt);
   const p = me();
   if (!mission) {
     if (dist(GARAGE, p) > 220) garageArmed = true;
+    if (MARKERS.every(m => m.type !== 'shop' || dist(m, p) > 220)) shopArmed = true;
     let found = null;
     for (const m of freeMarkers()) if (dist(m, p) < 80) found = m;
+    if (found && found.type === 'shop') { if (shopArmed && (player.onFoot || player.car.speed < 120)) { shopArmed = false; openShop(); } return; }
     if (found && found.type === 'garage') { if (garageArmed && !player.onFoot && player.car.speed < 120) { garageArmed = false; openGarage(); } return; }
     if (found && found !== offer && offerCool <= 0) { offer = found; showOffer(found); }
     if (!found && offer) { offer = null; hideOffer(); }

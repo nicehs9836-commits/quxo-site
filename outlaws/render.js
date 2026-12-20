@@ -135,7 +135,7 @@ function drawBuilding(c, b, cam, night, time) {
   c.beginPath(); c.moveTo(x + w, y + 4); c.lineTo(x + w + hgt, y + hgt + 4); c.lineTo(x + w + hgt, y + h + hgt); c.lineTo(x + hgt, y + h + hgt); c.lineTo(x, y + h); c.lineTo(x + w, y + h); c.closePath(); c.fill();
   // walls (fake 3D lip)
   c.fillStyle = shade(b.pal[0], -.35); c.fillRect(x, y + h - 6, w, 6);
-  const roofImg = artReady && { ac: b.id % 3 || b.tag ? 'r_shop' : 'r_build', tank: 'r_tank', pad: 'r_pad', neon: 'r_neon', garden: 'garden' }[b.roof];
+  const roofImg = artReady && { shop: 'r_shop', ac: b.id % 3 || b.tag ? 'r_shop' : 'r_build', tank: 'r_tank', pad: 'r_pad', neon: 'r_neon', garden: 'garden' }[b.roof];
   if (roofImg) {
     const rx = x + 3, ry = y + 3, rw = w - 6, rh = h - 9;
     c.save(); c.beginPath(); c.rect(rx, ry, rw, rh); c.clip();
@@ -177,8 +177,17 @@ function drawBuilding(c, b, cam, night, time) {
     c.strokeStyle = neon; c.globalAlpha = glow ? .35 : .15; c.lineWidth = 8; c.strokeRect(x + 4.5, y + 4.5, w - 9, h - 12);
     c.globalAlpha = glow ? .95 : .5; c.lineWidth = 2; c.strokeRect(x + 4.5, y + 4.5, w - 9, h - 12); c.globalAlpha = 1;
   }
+  if (b.tag === 'shop') { // big neon "NEON MART" sign across the roof
+    const cx = x + w / 2, cy = y + h / 2 - 4, bw = w * .78, bh = h * .38, fl = night > .2 ? (Math.sin(time * 7) > -.95 ? 1 : .4) : .7;
+    c.fillStyle = '#0a0612e6'; rr(c, cx - bw / 2, cy - bh / 2, bw, bh, 10); c.fill();
+    c.save(); c.shadowColor = '#3bff9b'; c.shadowBlur = 18 * fl; c.strokeStyle = '#3bff9b'; c.lineWidth = 3; rr(c, cx - bw / 2 + 4, cy - bh / 2 + 4, bw - 8, bh - 8, 8); c.stroke();
+    c.font = `900 ${bh * .36}px Impact,"Arial Black",system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.shadowColor = '#ff4fb8'; c.shadowBlur = 22 * fl; c.fillStyle = fl > .5 ? '#ffd6f0' : '#ff4fb8'; c.fillText('NEON', cx - bw * .21, cy + 1);
+    c.shadowColor = '#3bff9b'; c.fillStyle = fl > .5 ? '#d9ffe9' : '#3bff9b'; c.fillText('MART', cx + bw * .23, cy + 1); c.restore();
+    if (artReady && ART.i_cash) { const s2 = bh * .55; c.drawImage(ART.i_box, x + 10, y + h - s2 - 12, s2, s2); c.drawImage(ART.i_nitro, x + w - s2 - 10, y + h - s2 - 12, s2, s2); }
+  }
   if (b.tag) {
-    const icon = { garage: '🔧', police: '🚓', safe: '🏠', station: '🏁' }[b.tag];
+    const icon = { garage: '🔧', police: '🚓', safe: '🏠', station: '🏁', shop: '' }[b.tag];
     c.font = `${Math.min(w, h) * .38}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(icon, x + w / 2, y + h / 2 - 4);
   }
 }
@@ -206,5 +215,5 @@ function buildMinimap() {
   const s = 2; MINI = mk(W * s, H * s); const c = MINI.getContext('2d');
   const col = { [TL.FENCE]: '#ffd23b', [TL.GRASS]: '#1c2f22', [TL.ROAD]: '#5b5f73', [TL.BRIDGE]: '#5b5f73', [TL.WALK]: '#2c2e38', [TL.BLD]: '#14151c', [TL.PARK]: '#244a2c', [TL.WATER]: '#0f4a6e', [TL.OCEAN]: '#0b2f4f', [TL.LOT]: '#2a2b34', [TL.PLAZA]: '#3a3542', [TL.SAND]: '#8a7048' };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { c.fillStyle = col[at(x, y)]; c.fillRect(x * s, y * s, s, s); }
-  for (const b of buildings) if (b.tag) { c.fillStyle = { garage: '#36f1ff', police: '#3b6bff', safe: '#ff3fa4', station: '#ffd23b' }[b.tag]; c.fillRect(b.x * s, b.y * s, b.w * s, b.h * s); }
+  for (const b of buildings) if (b.tag) { c.fillStyle = { garage: '#36f1ff', police: '#3b6bff', safe: '#ff3fa4', station: '#ffd23b', shop: '#3bff9b' }[b.tag]; c.fillRect(b.x * s, b.y * s, b.w * s, b.h * s); }
 }

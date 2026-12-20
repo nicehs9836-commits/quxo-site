@@ -61,7 +61,7 @@ function genCity() {
     if (x >= CITY) { set(x, y, x >= W - 5 ? TL.OCEAN : TL.SAND); continue; }
     set(x, y, (isRoadX(x) || isRoadY(y)) ? TL.ROAD : TL.GRASS);
   }
-  const special = { garage: [2, 3], police: [6, 2], safe: [8, 7], station: [4, 8] };
+  const special = { garage: [2, 3], police: [6, 2], safe: [8, 7], station: [4, 8], shop0: [3, 1], shop1: [8, 3], shop2: [1, 7], shop3: [6, 8] };
   for (let bj = 0; bj < G - 1; bj++) for (let bi = 0; bi < G - 1; bi++) {
     const x0 = bi * S + 2, y0 = bj * S + 2; // 10x10 interior
     for (let y = y0; y < y0 + 10; y++) for (let x = x0; x < x0 + 10; x++)
@@ -115,6 +115,11 @@ function fillBlock(kind, x0, y0, bi, bj) { // 8x8 inner area
     for (let y = y0; y < y0 + 8; y++) for (let x = x0; x < x0 + 8; x++) set(x, y, TL.LOT);
     for (let row = 0; row < 2; row++) for (let k = 0; k < 7; k++)
       parkedSpots.push({ x: (x0 + .5 + k + .1) * T, y: (y0 + 1.6 + row * 4.4) * T, a: row ? Math.PI : 0 });
+    return;
+  }
+  if (kind.startsWith('shop')) {
+    addBuilding(x0 + 1, y0 + 1, 6, 4, { pal: ['#2a1238', '#3a1a4d', '#3bff9b'], height: 2, roof: 'shop', tag: 'shop' });
+    for (let y = y0 + 5; y < y0 + 8; y++) for (let x = x0; x < x0 + 8; x++) set(x, y, TL.LOT);
     return;
   }
   if (kind === 'garage' || kind === 'police' || kind === 'safe' || kind === 'station') {
