@@ -24,7 +24,7 @@ const STR = {
     noCash: '돈이 부족해요', bought: n => `${n} 구입!`, storeFirst: '먼저 이 차를 차고에 보관(내 차로 등록)하세요', noDamage: '수리할 곳이 없어요',
     owned: '내 차', notOwned: '내 차 아님', store: '이 차 보관하기', repair: '수리', myCars: '내 차고', takeOut: '꺼내서 타기', spd: '속도', acc: '가속',
     up_eng: '엔진', up_grip: '핸들링', up_nos: '니트로', up_arm: '차체 강화', paintCost: '도색 1회 $150', colNote: '도시 곳곳에 숨은 희귀차를 찾아 차고에 보관하세요', hidden: '어딘가에 숨어 있어요',
-    gMain: '차고', gShop: '구입', gTune: '튜닝', gPaint: '도색', gCol: '컬렉션', close: '나가기', pause: '일시정지', resume: '계속하기', title: '타이틀로', sound: '소리',
+    gMain: '차고', gShop: '구입', gTune: '튜닝', gPaint: '도색', gCol: '컬렉션', close: '나가기', pause: '일시정지', resume: '계속하기', title: '타이틀로', sound: '소리', music: '음악',
     talk: '루나 ⭐', tutSub: '지도의 ⭐(루나)를 찾아가면 스토리가 시작돼요',
     help: '<b>PC</b> · 걷기/운전 WASD·방향키 · 타기/내리기 E · 주먹(걸을 때) F 또는 Space · 드리프트 Space · 부스터/달리기 Shift · 일시정지 Esc<br><b>휴대폰</b> · 왼쪽 동그라미를 가고 싶은 방향으로 끌기 · 오른쪽 버튼은 이름 그대로예요 (걸을 때: 타기·주먹·달리기 / 운전할 때: 내리기·브레이크·부스터·드리프트)<br>사람을 때리면 쓰러졌다가 일어나서 도망가요. 경찰이 보면 수배가 올라가고, 가끔 맞서 싸우는 사람(💢)도 있어요.',
     note: '게임 속 돈($)은 게임 안에서만 쓰여요. QUXO 코인과는 관계없어요.' },
@@ -50,7 +50,7 @@ const STR = {
     noCash: 'Not enough cash', bought: n => `Bought ${n}!`, storeFirst: 'Store this car first to make it yours', noDamage: 'Nothing to repair',
     owned: 'Yours', notOwned: 'Not yours', store: 'Store this car', repair: 'Repair', myCars: 'My garage', takeOut: 'Drive it', spd: 'Speed', acc: 'Accel',
     up_eng: 'Engine', up_grip: 'Handling', up_nos: 'Nitro', up_arm: 'Armor', paintCost: 'Paint job $150', colNote: 'Find rare cars hidden around the city and store them', hidden: 'Hidden somewhere',
-    gMain: 'Garage', gShop: 'Buy', gTune: 'Tune', gPaint: 'Paint', gCol: 'Collection', close: 'Leave', pause: 'Paused', resume: 'Resume', title: 'Title', sound: 'Sound',
+    gMain: 'Garage', gShop: 'Buy', gTune: 'Tune', gPaint: 'Paint', gCol: 'Collection', close: 'Leave', pause: 'Paused', resume: 'Resume', title: 'Title', sound: 'Sound', music: 'Music',
     talk: 'Luna ⭐', tutSub: 'Find the ⭐ (Luna) on the map to start the story',
     help: '<b>PC</b> · Move/drive WASD·arrows · Get in/out E · Punch (on foot) F or Space · Drift Space · Boost/run Shift · Pause Esc<br><b>Phone</b> · Drag the left circle where you want to go · Right buttons say what they do (on foot: Get in·Punch·Run / driving: Get out·Brake·Boost·Drift)<br>Punched people fall, get up and run. Cops who see it raise your wanted level, and some tough guys (💢) fight back.',
     note: 'In-game cash ($) only works inside the game. It has nothing to do with QUXO tokens.' } };
@@ -214,6 +214,8 @@ function boot() {
   $('pTitle').onclick = () => { persist(); location.reload(); };
   $('pSound').onclick = () => { muted = !muted; try { localStorage.setItem('neonOutlaws.mute', muted ? '1' : '0'); } catch {} $('pSound').textContent = (muted ? '🔇 ' : '🔊 ') + L('sound'); };
   $('pSound').textContent = (muted ? '🔇 ' : '🔊 ') + L('sound');
+  const musLbl = () => { $('pMusic').textContent = (MUS.on ? '🎵 ' : '🚫 ') + L('music') + (MUS.on ? ' ON' : ' OFF'); };
+  $('pMusic').onclick = () => { MUS.on = !MUS.on; try { localStorage.setItem('neonOutlaws.music', MUS.on ? '1' : '0'); } catch {} musLbl(); }; musLbl();
   $('gClose').onclick = closeGarage;
   document.querySelectorAll('#garage [data-tab]').forEach(b => b.onclick = () => renderGarage(b.dataset.tab));
   // idle camera drift behind the title

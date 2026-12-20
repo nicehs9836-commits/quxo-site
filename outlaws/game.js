@@ -480,5 +480,6 @@ function frame(now) {
   }
   drawWorld();
   drawHUD(dt);
+  if (typeof musicTick === 'function') musicTick();
   requestAnimationFrame(frame);
 }
