@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>NEON OUTLAWS · 2D open-world driving</title>
+<meta name="description" content="NEON OUTLAWS: a free 2D open-world driving game in the browser. Taxi, delivery, street races, getaways, police chases, a garage with tuning and rare cars to collect.">
+<link rel="canonical" href="https://quxo.me/outlaws/"><link rel="icon" href="../logo.png">
+<meta property="og:title" content="NEON OUTLAWS"><meta property="og:description" content="Rule the neon city. Missions, police chases, rare cars."><meta property="og:image" content="https://quxo.me/outlaws/og.webp"><meta property="og:url" content="https://quxo.me/outlaws/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07071a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#07071a;color:#fff;font:15px/1.4 system-ui,-apple-system,"Noto Sans KR",sans-serif;touch-action:none}
+canvas#game{position:fixed;inset:0;display:block}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.hud{position:fixed;z-index:5;pointer-events:none}
+#top{top:max(10px,env(safe-area-inset-top));left:12px;display:flex;flex-direction:column;gap:4px}
+#cash{font:900 26px/1 system-ui;color:#3bff9b;text-shadow:0 2px 0 #000,0 0 14px #3bff9b66;letter-spacing:.02em}
+#stars{font:900 22px/1 system-ui;color:#ffd23b;text-shadow:0 2px 0 #000;letter-spacing:2px}
+#stars.hot{color:#fff}
+#mini{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));right:12px;width:150px;height:150px;border-radius:50%;border:3px solid #ffffff30;box-shadow:0 6px 20px #000a;pointer-events:none}
+#bPause{position:fixed;z-index:6;top:max(166px,calc(env(safe-area-inset-top) + 156px));right:14px;width:40px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:#0009;color:#fff;font-size:18px}
+#mission{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-120%);transition:transform .3s;padding:8px 16px;border-radius:14px;background:#0a0a1ccc;border:1px solid #ffffff2a;font-weight:800;max-width:min(60vw,520px);text-align:center;pointer-events:none;display:flex;gap:10px;align-items:center}
+#mission.on{transform:translateX(-50%) translateY(0)}
+#mtimer{color:#ffd23b;font:900 18px system-ui}
+#dash{position:fixed;z-index:5;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(140%);transition:transform .3s;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:#0a0a1ccc;border:1px solid #ffffff22;pointer-events:none}
+#dash.on{transform:translateX(-50%)}
+#spd{font:900 30px/1 system-ui;min-width:52px;text-align:right}
+#dash small{color:#9aa;font-weight:700}
+.bar{width:90px;height:7px;border-radius:5px;background:#ffffff22;overflow:hidden;margin:3px 0}.bar i{display:block;height:100%;background:#3bff9b}#nosbar{background:#36f1ff!important}
+#toast{position:fixed;z-index:7;left:50%;top:22%;transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:#000c;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86vw;text-align:center}
+#toast.on{opacity:1}
+#big{position:fixed;z-index:7;left:0;right:0;top:34%;text-align:center;opacity:0;transform:scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}
+#big.on{opacity:1;transform:none}
+#big b{display:block;font:900 clamp(40px,9vw,76px)/1 Impact,"Arial Black",system-ui;letter-spacing:.04em;text-shadow:0 4px 0 #000,0 0 30px currentColor}
+#big span{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:10px;background:#000a;font-weight:800}
+#hint{position:fixed;z-index:6;left:50%;bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);padding:7px 14px;border-radius:12px;background:#000b;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
+#hint.on{opacity:1}
+#arrow{position:fixed;z-index:5;left:0;top:0;width:44px;height:44px;pointer-events:none}
+#arrow:before{content:"";position:absolute;inset:6px;background:#ffd23b;clip-path:polygon(100% 50%,0 0,22% 50%,0 100%);filter:drop-shadow(0 0 6px #ffd23b)}
+#arrow span{position:absolute;left:0;right:0;top:46px;text-align:center;font:800 12px system-ui;color:#ffd23b;text-shadow:0 1px 2px #000}
+#offer{position:fixed;z-index:8;left:50%;bottom:max(110px,calc(env(safe-area-inset-bottom) + 100px));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;transition:.25s;padding:14px 16px;border-radius:18px;background:#10102acc;border:1px solid #ffd23b66;min-width:min(86vw,340px);text-align:center;backdrop-filter:blur(6px)}
+#offer.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#oTitle{font:900 20px system-ui}#oDesc{color:#cbd;margin:4px 0 10px;font-size:14px}
+#offer .row{display:flex;gap:8px;justify-content:center}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:0;font-weight:900}
+.btn.y{background:linear-gradient(#ffe066,#f2a72b);color:#231500}.btn.g{background:#ffffff1f;color:#fff;border:1px solid #ffffff33}
+/* touch controls */
+.tc{display:none}
+body.touch .tc{display:block}
+#stick{position:fixed;z-index:6;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffffff14,#ffffff08);border:2px solid #ffffff26}
+#knob{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffaa,#36f1ff66);box-shadow:0 0 16px #36f1ff66}
+.tb{position:fixed;z-index:6;width:64px;height:64px;border-radius:50%;border:2px solid #ffffff33;background:#0a0a1ccc;color:#fff;font-size:26px;display:grid;place-items:center}
+.tb.on{background:#36f1ff55}
+#bAct{right:max(96px,calc(env(safe-area-inset-right) + 90px));bottom:max(110px,calc(env(safe-area-inset-bottom) + 100px))}
+#bBoost{right:max(18px,env(safe-area-inset-right));bottom:max(110px,calc(env(safe-area-inset-bottom) + 100px))}
+#bHand{right:max(96px,calc(env(safe-area-inset-right) + 90px));bottom:max(24px,env(safe-area-inset-bottom))}
+#bBrake{right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom))}
+body.touch #dash{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 62px);left:12px;transform:translateX(-140%);padding:6px 10px;gap:8px}
+body.touch #dash.on{transform:none}
+body.touch #spd{font-size:24px;min-width:40px}
+body.touch .bar{width:64px}
+body.touch #mission{top:calc(max(10px,env(safe-area-inset-top)) + 160px);max-width:94vw;width:max-content;font-size:14px;transform:translateX(-50%) translateY(-260%)}
+body.touch #mission.on{transform:translateX(-50%)}
+body.touch #bPause{top:max(10px,env(safe-area-inset-top));right:170px}
+@media (max-width:420px){#mini{width:130px;height:130px}body.touch #bPause{right:150px}body.touch #mission{top:calc(max(10px,env(safe-area-inset-top)) + 140px)}}
+/* panels */
+.panel{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:#02020acc;backdrop-filter:blur(4px)}
+.card{width:min(92vw,520px);max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:linear-gradient(160deg,#16163a,#0b0b1e);border:1px solid #ffffff22;box-shadow:0 20px 60px #000c}
+#title{background:radial-gradient(ellipse at 50% 30%,#2a0f4acc,#04040ee6 70%)}
+#title .card{text-align:center;background:linear-gradient(160deg,#1a0f3acc,#0b0b1ecc)}
+.logo{font:900 clamp(44px,11vw,78px)/.95 Impact,"Arial Black",system-ui;letter-spacing:.05em;background:linear-gradient(180deg,#fff,#ff4fb8 55%,#9b4bff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff3fa488)}
+.logo small{display:block;font-size:.42em;letter-spacing:.5em;background:linear-gradient(90deg,#36f1ff,#9bf);-webkit-background-clip:text;color:transparent;margin-top:6px}
+.tag{display:inline-block;margin:12px 0 4px;padding:3px 10px;border-radius:8px;background:#ff3b5c;font:900 12px system-ui;letter-spacing:.08em}
+.tline{color:#cbd;margin:6px 0 16px}
+.tbtns{display:flex;flex-direction:column;gap:10px;align-items:center}
+.tbtns .btn{width:min(80vw,280px);min-height:52px;font-size:18px}
+.help{margin-top:16px;padding:12px;border-radius:12px;background:#ffffff0d;color:#bcc;font-size:13px;text-align:left}
+.small{color:#8890a8;font-size:12px;margin-top:10px}
+#lang{margin-top:12px;min-height:38px;border-radius:10px;background:#1c1240;color:#fff;border:1px solid #ffffff33;padding:0 8px}
+.home{display:inline-block;margin-top:10px;color:#36f1ff;text-decoration:none;font-weight:700}
+#pause .card{text-align:center}#pause h2{margin:0 0 14px}
+#pause .tbtns .btn{min-height:48px}
+/* garage */
+#garage .card{width:min(94vw,560px)}
+.ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ghead h2{margin:0;color:#36f1ff}#gcash{font:900 20px system-ui;color:#3bff9b}
+.gtabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}.gtabs button{flex:1;min-height:40px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0c;color:#fff;font-weight:800;white-space:nowrap;padding:0 8px}.gtabs button.on{background:#36f1ff33;border-color:#36f1ff}
+.gcar{padding:12px;border-radius:14px;background:#ffffff0d;margin-bottom:12px}.gname{font:900 18px system-ui}.gsub{color:#9ab;font-size:13px}
+.grow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.grow button,.gup button{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:linear-gradient(#ffe066,#f2a72b);color:#231500;font-weight:900}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0a;color:#fff;font-weight:800}
+.gitem i{width:100%;height:8px;border-radius:4px;margin-bottom:4px}.gitem small{color:#9ab;font-weight:600}.gitem.dim{opacity:.5}
+.gup{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#ffffff0a;margin-bottom:8px}.gup b{color:#36f1ff;letter-spacing:2px}.gup button:disabled{opacity:.5}
+.gpaint{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.gpaint button{aspect-ratio:1;border-radius:50%;border:2px solid #fff4}
+.gnote{color:#9ab;font-size:13px}
+h4{margin:6px 0 8px;color:#cbd}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="hud" id="top"><div id="cash">$0</div><div id="stars">☆☆☆☆☆</div></div>
+<canvas id="mini" width="300" height="300"></canvas>
+<button id="bPause" aria-label="Pause">⏸</button>
+<div id="mission"><span id="mtext"></span><span id="mtimer" hidden></span></div>
+<div id="dash"><div id="spd">0</div><div><small>km/h</small><div class="bar"><i id="hpbar"></i></div><div class="bar"><i id="nosbar"></i></div></div></div>
+<div id="toast"></div><div id="big"></div><div id="hint"></div>
+<div id="arrow" hidden><span></span></div>
+<div id="offer"><div id="oTitle"></div><div id="oDesc"></div><div class="row"><button class="btn y" id="oGo" data-l="go"></button><button class="btn g" id="oNo" data-l="later"></button></div></div>
+
+<div class="tc" id="stick"><div id="knob"></div></div>
+<button class="tc tb" id="bAct" aria-label="Enter or exit car">🚗</button>
+<button class="tc tb" id="bBoost" aria-label="Nitro">⚡</button>
+<button class="tc tb" id="bHand" aria-label="Drift">🛞</button>
+<button class="tc tb" id="bBrake" aria-label="Brake">✋</button>
+
+<div class="panel" id="title"><div class="card">
+ <div class="logo">NEON<br>OUTLAWS<small>OPEN CITY</small></div>
+ <div class="tag" data-l="beta"></div>
+ <p class="tline" data-l="tagline"></p>
+ <div class="tbtns"><button class="btn y" id="tStart"></button><button class="btn g" id="tNew" data-l="newGame" hidden></button></div>
+ <div class="help" data-l="help"></div>
+ <p class="small" data-l="note"></p>
+ <select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option></select><br>
+ <a class="home" href="../">← quxo.me</a>
+</div></div>
+
+<div class="panel" id="pause" hidden><div class="card"><h2 data-l="pause"></h2>
+ <div class="tbtns"><button class="btn y" id="pResume" data-l="resume"></button><button class="btn g" id="pSound"></button><button class="btn g" id="pTitle" data-l="title"></button></div>
+ <div class="help" data-l="help"></div></div></div>
+
+<div class="panel" id="garage" hidden><div class="card">
+ <div class="ghead"><h2>🔧 <span data-l="gMain"></span></h2><div id="gcash"></div></div>
+ <div class="gtabs"><button data-tab="main" data-l="gMain"></button><button data-tab="shop" data-l="gShop"></button><button data-tab="tune" data-l="gTune"></button><button data-tab="paint" data-l="gPaint"></button><button data-tab="col" data-l="gCol"></button></div>
+ <div id="gbody"></div>
+ <div class="tbtns" style="margin-top:14px"><button class="btn g" id="gClose" data-l="close"></button></div>
+</div></div>
+
+<script src="world.js"></script>
+<script src="cars.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+<script src="missions.js"></script>
+<script src="ui.js"></script>
+<script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
+</body>
+</html>
