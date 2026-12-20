@@ -1,16 +1,16 @@
 // NEON OUTLAWS · items: street pickups, shop consumables, on-foot weapons, cosmetics
 'use strict';
 const ITEMS = {
-  repair: { ico: '🔧', price: 150, ko: ['수리 키트', '타고 있는 차를 새것처럼 고쳐요'], en: ['Repair kit', 'Fully repairs the car you are in'] },
-  nitro: { ico: '⚡', price: 100, ko: ['부스터 탱크', '부스터를 가득 채워요'], en: ['Boost tank', 'Refills your boost'] },
-  smoke: { ico: '💨', price: 300, ko: ['연막탄', '6초 동안 경찰이 못 보고, 수배 별이 하나 내려가요'], en: ['Smoke bomb', 'Cops are blind for 6s and you drop a star'] },
-  bribe: { ico: '💵', price: 600, ko: ['뇌물 봉투', '수배를 한 번에 지워요 (도주 미션 중엔 못 써요)'], en: ['Bribe envelope', 'Clears your wanted level (not during chase missions)'] },
+  repair: { img: 'i_repair', ico: '🔧', price: 150, ko: ['수리 키트', '타고 있는 차를 새것처럼 고쳐요'], en: ['Repair kit', 'Fully repairs the car you are in'] },
+  nitro: { img: 'i_nitro', ico: '⚡', price: 100, ko: ['부스터 탱크', '부스터를 가득 채워요'], en: ['Boost tank', 'Refills your boost'] },
+  smoke: { img: 'i_smoke', ico: '💨', price: 300, ko: ['연막탄', '6초 동안 경찰이 못 보고, 수배 별이 하나 내려가요'], en: ['Smoke bomb', 'Cops are blind for 6s and you drop a star'] },
+  bribe: { img: 'i_bribe', ico: '💵', price: 600, ko: ['뇌물 봉투', '수배를 한 번에 지워요 (도주 미션 중엔 못 써요)'], en: ['Bribe envelope', 'Clears your wanted level (not during chase missions)'] },
 };
 const ITEM_MAX = 5;
 const WEAPONS = {
   fist: { ico: '👊', lv: 1, price: 0, dmg: 1, range: 30, arc: 0, cd: .38, car: 0, ko: '주먹', en: 'Fists' },
-  bat: { ico: '🏏', lv: 3, price: 700, dmg: 2, range: 40, arc: .9, cd: .55, car: 7, ko: '야구방망이', en: 'Baseball bat', kd: ['두 번이면 K.O. · 여러 명 한 번에 · 차도 찌그러뜨려요', '2-hit K.O. · hits several people · dents cars'] },
-  baton: { ico: '🔦', lv: 6, price: 1800, dmg: 3, range: 34, arc: .5, cd: .7, car: 3, ko: '네온 전기봉', en: 'Neon baton', kd: ['한 방에 기절 · 짜릿한 전기 효과', 'One-hit stun · electric sparks'] },
+  bat: { img: 'i_bat', ico: '🏏', lv: 3, price: 700, dmg: 2, range: 40, arc: .9, cd: .55, car: 7, ko: '야구방망이', en: 'Baseball bat', kd: ['두 번이면 K.O. · 여러 명 한 번에 · 차도 찌그러뜨려요', '2-hit K.O. · hits several people · dents cars'] },
+  baton: { img: 'i_baton', ico: '🔦', lv: 6, price: 1800, dmg: 3, range: 34, arc: .5, cd: .7, car: 3, ko: '네온 전기봉', en: 'Neon baton', kd: ['한 방에 기절 · 짜릿한 전기 효과', 'One-hit stun · electric sparks'] },
 };
 const COS = {
   hood: [['cyan', '#36f1ff', 0], ['pink', '#ff4fb8', 800], ['lime', '#7dff3b', 800], ['gold', '#ffd23b', 2000], ['purple', '#a04bff', -1], ['red', '#ff3b4f', -1], ['white', '#f4f4ff', -1]],
@@ -54,6 +54,8 @@ function useItem(id) {
 
 // ---------- street pickups ----------
 const PICK_KINDS = [['cash', '💰', 40], ['wrench', '🔧', 14], ['nitro', '⚡', 14], ['star', '🚫', 7], ['box', '🎁', 10], ['item', '🧰', 12]];
+const PICK_IMG = { cash: 'i_cash', wrench: 'i_wrench', nitro: 'i_nitro', star: 'i_star', box: 'i_box', item: 'i_toolbox' };
+const icoHtml = o => o.img ? `<img class="ico" src="art/${o.img}.webp?v=1" alt="">` : `<b class="ico">${o.ico}</b>`;
 const pickups = [];
 function spawnPickups() {
   const p = me();
@@ -107,9 +109,17 @@ function drawPickups(vis) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(k.x, k.y, 2, k.x, k.y, 26); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(k.x, k.y, 26, 0, 7); ctx.fill(); ctx.restore();
+    const im = artReady && ART[PICK_IMG[k.kind]];
+    if (im) {
+      const s = k.kind === 'box' ? 46 : 40;
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(k.x + 3, k.y + 15, 15, 6, 0, 0, 7); ctx.fill();
+      ctx.save(); ctx.translate(k.x, k.y + b - 4); ctx.rotate(Math.sin(time * 2 + k.ph) * .12); ctx.drawImage(im, -s / 2, -s / 2, s, s); ctx.restore();
+      if (Math.sin(time * 5 + k.ph) > .93) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(k.x + 9, k.y + b - 14, 1.8, 0, 7); ctx.fill(); }
+    } else {
     ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(k.x, k.y + b, 13, 0, 7); ctx.stroke();
     ctx.fillStyle = '#0b0b1ecc'; ctx.beginPath(); ctx.arc(k.x, k.y + b, 12, 0, 7); ctx.fill();
     ctx.font = '15px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k.ico, k.x, k.y + b + 1);
+    }
   }
 }
 
@@ -178,11 +188,11 @@ function renderBag(tab) {
   $('bagCash').textContent = '$' + save.cash.toLocaleString();
   let h = '';
   if (tab === 'inv') {
-    h += `<h4>${L('itUse')}</h4><div class="glist">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it); return `<div class="gitem ${n ? '' : 'dim'}"><b class="ico">${it.ico}</b>${nm} <span class="cnt">×${n}</span><small>${ds}</small><span class="grow2"><button ${n ? '' : 'disabled'} onclick="if(useItem('${id}'))closeBag();else renderBag('inv')">${L('itUseBtn')}</button></span></div>`; }).join('') + '</div>';
-    h += `<h4>${L('itWeapon')}</h4><div class="glist">` + save.weapons.map(id => { const w = WEAPONS[id], on = save.weapon === id; return `<div class="gitem ${on ? 'sel' : ''}"><b class="ico">${w.ico}</b>${K ? w.ko : w.en}<small>${w.kd ? w.kd[K ? 0 : 1] : L('itFistNote')}</small><span class="grow2"><button ${on ? 'disabled' : ''} onclick="save.weapon='${id}';persist();btnMode='';renderBag('inv')">${on ? L('itEquipped') : L('itEquip')}</button></span></div>`; }).join('') + '</div>';
+    h += `<h4>${L('itUse')}</h4><div class="glist">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it); return `<div class="gitem ${n ? '' : 'dim'}">${icoHtml(it)}${nm} <span class="cnt">×${n}</span><small>${ds}</small><span class="grow2"><button ${n ? '' : 'disabled'} onclick="if(useItem('${id}'))closeBag();else renderBag('inv')">${L('itUseBtn')}</button></span></div>`; }).join('') + '</div>';
+    h += `<h4>${L('itWeapon')}</h4><div class="glist">` + save.weapons.map(id => { const w = WEAPONS[id], on = save.weapon === id; return `<div class="gitem ${on ? 'sel' : ''}">${icoHtml(w)}${K ? w.ko : w.en}<small>${w.kd ? w.kd[K ? 0 : 1] : L('itFistNote')}</small><span class="grow2"><button ${on ? 'disabled' : ''} onclick="save.weapon='${id}';persist();btnMode='';renderBag('inv')">${on ? L('itEquipped') : L('itEquip')}</button></span></div>`; }).join('') + '</div>';
   } else if (tab === 'shop') {
-    h += `<h4>${L('itConsum')} <small>(${L('itMax', ITEM_MAX)})</small></h4><div class="glist">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it), full = n >= ITEM_MAX; return `<div class="gitem"><b class="ico">${it.ico}</b>${nm} <span class="cnt">×${n}</span><small>${ds}</small><span class="grow2"><button ${full || save.cash < it.price ? 'disabled' : ''} onclick="buyItem('${id}')">$${it.price}</button></span></div>`; }).join('') + '</div>';
-    h += `<h4>${L('itWeapon')}</h4><div class="glist">` + Object.entries(WEAPONS).filter(([id]) => id !== 'fist').map(([id, w]) => { const got = save.weapons.includes(id), lock = lv < w.lv; return `<div class="gitem ${lock ? 'dim' : ''}"><b class="ico">${w.ico}</b>${K ? w.ko : w.en}<small>${w.kd[K ? 0 : 1]}</small><span class="grow2"><button ${got || lock || save.cash < w.price ? 'disabled' : ''} onclick="buyWeapon('${id}')">${got ? L('itOwned') : lock ? '🔒 Lv ' + w.lv : '$' + w.price.toLocaleString()}</button></span></div>`; }).join('') + '</div>';
+    h += `<h4>${L('itConsum')} <small>(${L('itMax', ITEM_MAX)})</small></h4><div class="glist">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it), full = n >= ITEM_MAX; return `<div class="gitem">${icoHtml(it)}${nm} <span class="cnt">×${n}</span><small>${ds}</small><span class="grow2"><button ${full || save.cash < it.price ? 'disabled' : ''} onclick="buyItem('${id}')">$${it.price}</button></span></div>`; }).join('') + '</div>';
+    h += `<h4>${L('itWeapon')}</h4><div class="glist">` + Object.entries(WEAPONS).filter(([id]) => id !== 'fist').map(([id, w]) => { const got = save.weapons.includes(id), lock = lv < w.lv; return `<div class="gitem ${lock ? 'dim' : ''}">${icoHtml(w)}${K ? w.ko : w.en}<small>${w.kd[K ? 0 : 1]}</small><span class="grow2"><button ${got || lock || save.cash < w.price ? 'disabled' : ''} onclick="buyWeapon('${id}')">${got ? L('itOwned') : lock ? '🔒 Lv ' + w.lv : '$' + w.price.toLocaleString()}</button></span></div>`; }).join('') + '</div>';
     h += `<p class="gnote">${L('itShopNote')}</p>`;
   } else {
     for (const slot of ['hood', 'glow', 'smoke']) {

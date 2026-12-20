@@ -412,10 +412,10 @@ function drawWorld() {
   for (const s of skids) if (vis(s)) { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillRect(-11, -3, 5, 6); ctx.fillRect(6, -3, 5, 6); ctx.restore(); }
   drawMarkers(ctx);
   for (const f of fountains) if (vis(f)) drawFountain(ctx, f, time);
-  drawPickups(vis);
   for (const p of peds) if (vis(p)) drawPed(p);
   if (player.onFoot) drawHero();
   for (const c of cars) if (vis(c)) drawCar(c);
+  drawPickups(vis);
   for (const t of trees) if (vis(t)) drawTree(ctx, t);
   for (const b of buildings) { const bx = (b.x + b.w / 2) * T, by = (b.y + b.h / 2) * T; if (Math.abs(bx - camX) < hw + b.w * T && Math.abs(by - camY) < hh + b.h * T) drawBuilding(ctx, b, null, night, time); }
   for (const p of parts) { ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (p.col.startsWith('rgba') ? Math.max(.3, 2 - p.life) : 1), 0, 7); ctx.fill(); }

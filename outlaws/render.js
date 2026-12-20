@@ -4,7 +4,7 @@ const TEX = {};
 // ---------- painted art (loaded after start; procedural art is the fallback) ----------
 const ART = {}; let artReady = false;
 const ART_FILES = ['t_v0', 't_v1', 't_h0', 't_h1', 't_inter', 't_walk', 't_park', 't_water', 't_lot', 't_sand', 'r_shop', 'r_pad', 'r_tank', 'r_neon', 'r_build', 'fountain', 'tree',
-  'hero0', 'hero1', 'hero2', 'hero3', 'ped_biz', 'ped_hood', 'ped_courier', 'ped_cop', ...Object.keys(MODELS).map(k => 'car_' + k)];
+  'hero0', 'hero1', 'hero2', 'hero3', 'ped_biz', 'ped_hood', 'ped_courier', 'ped_cop', 'i_cash', 'i_wrench', 'i_nitro', 'i_star', 'i_box', 'i_toolbox', 'i_repair', 'i_smoke', 'i_bribe', 'i_bat', 'i_baton', 'i_spray', ...Object.keys(MODELS).map(k => 'car_' + k)];
 function loadArt(done) {
   let left = ART_FILES.length, bad = 0;
   for (const n of ART_FILES) {

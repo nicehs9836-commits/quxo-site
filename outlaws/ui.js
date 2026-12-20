@@ -119,7 +119,7 @@ function drawHUD(dt) {
   if (md !== btnMode) { btnMode = md;
     const set = (id, ic, tx) => { const b = $(id); b.innerHTML = `<i>${ic}</i><b>${tx}</b>`; };
     set('bAct', foot ? '🚗' : '🚪', foot ? B.ride : B.exit); $('bAct').classList.toggle('dim', foot && !near);
-    set('bBrake', foot ? weapon().ico : '🛑', foot ? B[save.weapon === 'fist' ? 'punch' : save.weapon] : B.brake);
+    set('bBrake', foot ? (weapon().img ? `<img src="art/${weapon().img}.webp?v=1" alt="">` : weapon().ico) : '🛑', foot ? B[save.weapon === 'fist' ? 'punch' : save.weapon] : B.brake);
     set('bBoost', foot ? '🏃' : '⚡', foot ? B.run : B.nitro);
     set('bHand', '🛞', B.drift); $('bHand').style.visibility = foot ? 'hidden' : '';
   }
