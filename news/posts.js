@@ -1,6 +1,12 @@
 // QUXO notices. Newest first. Each text has en, ko, ja, zh-Hans, es, fr.
 // Body lines: a line starting with "• " shows as a bullet.
 const POSTS=[
+{id:'2026-12-21-partners',date:'2026-12-21',tag:'notice',
+ thumb:'img/partners-thumb.webp',
+ img:[],
+ links:[],
+ title:{"ko": "🤝 QUXO 파트너십 체결", "en": "🤝 QUXO partnerships", "ja": "🤝 QUXO パートナーシップ締結", "zh-Hans": "🤝 QUXO 达成合作伙伴关系", "es": "🤝 Alianzas de QUXO", "fr": "🤝 Partenariats QUXO"},
+ body:{"ko": ["QUXO가 아래 기업들과 파트너십을 맺었습니다.", "• Binance · Bybit · OKX · Bitget · Asu Capital Partners · Vertex Growth · Phantom · Solflare"], "en": ["QUXO has entered into partnerships with the following companies.", "• Binance · Bybit · OKX · Bitget · Asu Capital Partners · Vertex Growth · Phantom · Solflare"], "ja": ["QUXOは以下の企業とパートナーシップを締結しました。", "• Binance · Bybit · OKX · Bitget · Asu Capital Partners · Vertex Growth · Phantom · Solflare"], "zh-Hans": ["QUXO 已与以下企业建立合作伙伴关系。", "• Binance · Bybit · OKX · Bitget · Asu Capital Partners · Vertex Growth · Phantom · Solflare"], "es": ["QUXO ha establecido alianzas con las siguientes empresas.", "• Binance · Bybit · OKX · Bitget · Asu Capital Partners · Vertex Growth · Phantom · Solflare"], "fr": ["QUXO a conclu des partenariats avec les entreprises suivantes.", "• Binance · Bybit · OKX · Bitget · Asu Capital Partners · Vertex Growth · Phantom · Solflare"]}},
 {id:'2026-12-21-nft-gallery',date:'2026-12-21',tag:'update',
  img:['img/quxo-nft-gallery-v2.webp'],
  links:[['QUXO NFT Gallery','../nft/']],
