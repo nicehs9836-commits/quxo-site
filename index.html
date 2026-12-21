@@ -621,9 +621,20 @@ all('.wbtn').forEach(b=>b.onclick=async()=>{
   if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){const u=new URL(location.href);u.searchParams.set('qxc',k==='phantom'?'p':'s');u.hash='';const link=W.ul(u.toString());return offer(wt(3,W.name),wt(4,W.name),()=>{location.href=link})}
   return offer(wt(0,W.name),wt(1,W.name),()=>window.open(W.dl,'_blank','noopener'))
  }
+ if(b.disabled)return
  b.disabled=true
- try{const r=await p.connect();const pk=(r&&r.publicKey)||p.publicKey;if(!pk)throw 0;address=pk.toString();wKey=k;wProv=p;window.QXKeep?.save(k==='phantom'?'p':'s');p.on?.('disconnect',clearAddress);p.on?.('accountChanged',clearAddress);walletLabel()}
- catch{notice(t.error)}finally{b.disabled=false}
+ const nap=ms=>new Promise(z=>setTimeout(z,ms))
+ try{
+  let r
+  try{r=await p.connect()}catch(e){if(e&&(e.code===4001||/reject|denied|cancel/i.test(e.message||'')))throw e;await nap(900);r=await p.connect()}
+  let pk=(r&&r.publicKey)||p.publicKey
+  for(let i=0;!pk&&i<25;i++){await nap(120);pk=p.publicKey}
+  if(!pk)throw Error('no address from wallet')
+  address=pk.toString();wKey=k;wProv=p;window.QXKeep?.save(k==='phantom'?'p':'s')
+  try{p.on?.('disconnect',clearAddress);p.on?.('accountChanged',clearAddress)}catch{}
+  walletLabel()
+ }catch(e){const d=e&&(e.code!=null?e.code+' ':'')+(e&&e.message||String(e||''));notice(t.error+(d?'\n\n('+String(d).slice(0,140)+')':''))}
+ finally{b.disabled=false}
 })
 $('#wallet').onclick=()=>{if(!address)return;offer(wt(2,WALLETS[wKey].name)+'\n'+address,t.disconnect,async()=>{window.QXKeep?.clear();try{await wProv?.disconnect()}catch{}clearAddress()})}
 ;(async()=>{
