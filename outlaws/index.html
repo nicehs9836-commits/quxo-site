@@ -129,6 +129,7 @@ body.touch #bPause{top:max(10px,env(safe-area-inset-top));right:170px}
 .gpaint{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.gpaint button{aspect-ratio:1;border-radius:50%;border:2px solid #fff4}
 .gnote{color:#9ab;font-size:13px}
 h4{margin:14px 0 8px;color:#cbd;text-align:left}
+#vip{display:none;font:900 10px system-ui;font-style:normal;color:#1d1406;background:linear-gradient(#ffe48a,#d6a13f);padding:2px 5px;border-radius:5px}body.vip #vip{display:inline-block}
 #lvw{display:flex;align-items:center;gap:6px;margin-top:2px}#lvl{font:900 13px system-ui;color:#ffd23b;text-shadow:0 1px 0 #000}.bar.xp{width:70px;height:5px;margin:0}#xpbar{background:#ffd23b!important}
 #drift{position:fixed;z-index:6;left:50%;top:30%;transform:translateX(-50%) scale(.9);font:900 clamp(20px,4.5vw,32px) Impact,"Arial Black",system-ui;color:#ff4fb8;text-shadow:0 2px 0 #000,0 0 18px #ff4fb8;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
 #drift.on{opacity:1;transform:translateX(-50%) scale(1)}
@@ -142,7 +143,7 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
 <body>
 <canvas id="game"></canvas>
 
-<div class="hud" id="top"><div id="cash">$0</div><div id="stars">☆☆☆☆☆</div><div id="lvw"><b id="lvl">Lv 1</b><span class="bar xp"><i id="xpbar"></i></span></div></div>
+<div class="hud" id="top"><div id="cash">$0</div><div id="stars">☆☆☆☆☆</div><div id="lvw"><b id="lvl">Lv 1</b><i id="vip">VIP</i><span class="bar xp"><i id="xpbar"></i></span></div></div>
 <div id="drift"></div>
 <canvas id="mini" width="300" height="300"></canvas>
 <button id="bPause" aria-label="Pause">⏸</button>
@@ -194,16 +195,16 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
  <div class="tbtns" style="margin-top:14px"><button class="btn g" id="gClose" data-l="close"></button></div>
 </div></div>
 
-<script src="world.js?v=9"></script>
-<script src="cars.js?v=9"></script>
-<script src="render.js?v=9"></script>
-<script src="game.js?v=9"></script>
-<script src="story.js?v=9"></script>
-<script src="missions.js?v=9"></script>
-<script src="items.js?v=9"></script>
-<script src="quxo.js?v=9"></script>
-<script src="music.js?v=9"></script>
-<script src="ui.js?v=9"></script>
+<script src="world.js?v=10"></script>
+<script src="cars.js?v=10"></script>
+<script src="render.js?v=10"></script>
+<script src="game.js?v=10"></script>
+<script src="story.js?v=10"></script>
+<script src="missions.js?v=10"></script>
+<script src="items.js?v=10"></script>
+<script src="quxo.js?v=10"></script>
+<script src="music.js?v=10"></script>
+<script src="ui.js?v=10"></script>
 <script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
 </body>
 </html>

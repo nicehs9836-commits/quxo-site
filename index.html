@@ -119,7 +119,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 </style>
 <div class="hd"><h2 id="newsTitle">Notices</h2><a class="all" href="news/">All</a></div>
 <ul id="newsList"></ul>
-<script src="news/posts.js?v=20261220f"></script>
+<script src="news/posts.js?v=20261221a"></script>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
  const U={en:['Notices','All','Notices','Development','Update','Notice','Plan'],ko:['공지사항','전체 보기','공지','개발 소식','업데이트','공지','예정'],ja:['お知らせ','すべて見る','お知らせ','開発情報','アップデート','お知らせ','予定'],'zh-Hans':['公告','查看全部','公告','开发动态','更新','公告','计划'],es:['Avisos','Ver todo','Avisos','Desarrollo','Actualización','Aviso','Próximamente'],fr:['Annonces','Tout voir','Annonces','Développement','Mise à jour','Annonce','À venir']}
@@ -172,6 +172,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <a class="g" href="pop/"><img src="pop.webp" width="1200" height="675" loading="lazy" alt=""><span class="in"><b>Entangled Pop</b><small data-a="9"></small><i class="tst" data-a="3"></i><span class="d" data-a="10"></span><span class="pl"><span data-a="6"></span></span></span></a>
 </div>
 <a class="tarot" href="tarot/"><img src="tarot/og.webp" width="1200" height="630" loading="lazy" alt=""><span class="tt"><span class="tnew">NEW</span><b>QUXO TAROT</b><span class="tx" data-tr="0"></span><span class="tg" data-tr="1"></span></span></a>
+<a class="tarot nftb" href="nft/"><img src="nft/og.webp?v=1" width="1200" height="630" loading="lazy" alt=""><span class="tt"><span class="tnew">NEW</span><b>QUXO NFT GALLERY</b><span class="tx" data-nf="0"></span><span class="tg" data-nf="1"></span></span></a>
 <style>#arcade .tarot{margin-top:clamp(8px,1.8vw,18px);display:grid;grid-template-columns:minmax(0,30%) 1fr;align-items:center;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,#2a1760,#140b30);box-shadow:inset 0 0 0 1px #f0c76666;color:inherit;text-decoration:none;transition:transform .2s}
 #arcade .tarot:hover,#arcade .tarot:focus-visible{transform:translateY(-3px);outline:3px solid #fff;outline-offset:2px}
 #arcade .tarot img{display:block;width:100%;height:100%;aspect-ratio:1200/630;object-fit:cover;object-position:80% 50%}
@@ -179,9 +180,12 @@ window.addEventListener('DOMContentLoaded',()=>{
 #arcade .tt b{font:800 clamp(16px,2.6vw,26px)/1.1 Georgia,serif;letter-spacing:.06em;color:#f0c766}
 #arcade .tx{font-size:clamp(12px,1.6vw,15px);color:#d9d0f5}
 #arcade .tg{align-self:flex-start;margin-top:6px;padding:7px 14px;border-radius:30px;background:#f0c766;color:#2a1500;font-weight:900;font-size:clamp(12px,1.6vw,15px)}
-#arcade .tnew{align-self:flex-start;padding:3px 8px;border-radius:6px;background:#e0322a;color:#fff;font:900 11px/1.2 system-ui;letter-spacing:.08em}</style>
+#arcade .tnew{align-self:flex-start;padding:3px 8px;border-radius:6px;background:#e0322a;color:#fff;font:900 11px/1.2 system-ui;letter-spacing:.08em}#arcade .nftb{background:linear-gradient(120deg,#2b2008,#0d0a05);box-shadow:inset 0 0 0 1px #e6c37288}#arcade .nftb img{object-position:50% 50%}#arcade .nftb .tx{color:#e9dcc0}</style>
 <script>(()=>{const T={ko:['연애 · 일 · 금전, 카드 3장으로 보는 오늘의 타로','타로 보러 가기'],en:['Love · Work · Money: a 3-card tarot reading','Draw your cards'],ja:['恋愛・仕事・金運、3枚で占うタロット','タロットを引く'],'zh-Hans':['爱情 · 工作 · 财运，3 张牌的塔罗占卜','去抽牌'],es:['Amor · Trabajo · Dinero: tarot de 3 cartas','Saca tus cartas'],fr:['Amour · Travail · Argent : un tirage de 3 cartes','Tirer les cartes']};
 const p=()=>{const l=document.documentElement.lang;const t=T[l]||T[(l||'').slice(0,2)]||T.en;document.querySelectorAll('[data-tr]').forEach(e=>e.textContent=t[+e.dataset.tr])};
+new MutationObserver(p).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});p()})()</script>
+<script>(()=>{const T={ko:['명화 한정판 · Arcade Pass · 퀀텀 크리스탈, QUXO로 사는 NFT','NFT 보러 가기'],en:['Masterpieces · Arcade Pass · Quantum Crystals, NFTs bought with QUXO','View the gallery'],ja:['名画限定版・Arcade Pass・クォンタムクリスタル、QUXOで買うNFT','ギャラリーを見る'],'zh-Hans':['名画限量版 · Arcade Pass · 量子水晶，用 QUXO 购买的 NFT','去看看'],es:['Obras maestras · Arcade Pass · Cristales Cuánticos, NFT que se compran con QUXO','Ver la galería'],fr:['Chefs-d’œuvre · Arcade Pass · Cristaux Quantiques, des NFT achetés en QUXO','Voir la galerie']};
+const p=()=>{const l=document.documentElement.lang;const t=T[l]||T[(l||'').slice(0,2)]||T.en;document.querySelectorAll('[data-nf]').forEach(e=>e.textContent=t[+e.dataset.nf])};
 new MutationObserver(p).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});p()})()</script>
 <details><summary data-a="11"></summary><div><p><span data-a="17"></span></p><p><b>STRIKE FORCE Q</b> · <span data-a="12"></span></p><p><b>Entangled Realms</b> · <span data-a="13"></span></p><p><b>Entangled Pop</b> · <span data-a="14"></span></p></div></details>
 <script>

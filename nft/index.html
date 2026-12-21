@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QUXO NFT Gallery</title>
+<meta name="description" content="Museum-framed masterpiece NFTs, the QUXO Arcade Pass and Quantum Crystals, bought with QUXO on Solana.">
+<meta property="og:title" content="QUXO NFT Gallery">
+<meta property="og:description" content="Masterpieces · Arcade Pass · Quantum Crystals">
+<meta property="og:image" content="https://quxo.me/nft/og.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--gold:#e6c372;--gold2:#b8893a;--ink:#f3ecdf;--mute:#a99f8f;--bg:#0b0907;--card:#16120d;--line:#3a2f20}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Noto Sans KR",system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% -10%,#3a2a12 0%,#0b0907 55%) fixed}
+a{color:var(--gold)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.back{color:var(--mute);text-decoration:none;font-size:14px}
+.wal{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--gold2);background:linear-gradient(#2a2114,#1a140c);color:var(--gold);padding:9px 14px;border-radius:999px;font:700 14px system-ui;cursor:pointer}
+.btn.pri{background:linear-gradient(#f3d58b,#c89a43);color:#1d1406;border:0}
+.btn:disabled{opacity:.45;cursor:default}
+.hero{text-align:center;padding:26px 0 8px}
+.hero small{letter-spacing:.35em;color:var(--gold2);font:700 12px system-ui}
+.hero h1{margin:8px 0 6px;font:700 clamp(32px,6vw,58px)/1.05 "Playfair Display","Noto Serif KR",Georgia,serif;background:linear-gradient(180deg,#fff2c9,#d6a64e 60%,#9b6b25);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);margin:0 auto;max-width:640px}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.tabs button{border:1px solid var(--line);background:#120e09;color:var(--mute);padding:10px 16px;border-radius:999px;font:700 14px system-ui;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:#1d1406;background:linear-gradient(#f3d58b,#c89a43)}
+.tier{display:flex;align-items:baseline;gap:12px;margin:30px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tier h2{margin:0;font:700 22px "Playfair Display",Georgia,serif;letter-spacing:.06em}
+.tier span{color:var(--mute);font-size:13px}
+.t-legend h2{color:#ffd36b}.t-master h2{color:#d9d4ff}.t-classic h2{color:#e9c9a4}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative}
+.art:hover{transform:translateY(-3px);box-shadow:0 14px 40px #0009,0 0 0 1px var(--gold2)}
+.art img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.art .in{padding:12px 14px 14px}
+.art b{display:block;font:700 16px "Playfair Display",Georgia,serif}
+.art i{font-style:normal;color:var(--mute);font-size:13px}
+.art .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.price{color:var(--gold);font-weight:800}
+.left{font-size:12px;color:var(--mute)}
+.badge{position:absolute;top:10px;left:10px;font:800 11px system-ui;letter-spacing:.12em;padding:4px 9px;border-radius:999px;background:#000a;border:1px solid currentColor}
+.b-legend{color:#ffd36b}.b-master{color:#c9c2ff}.b-classic{color:#e9c9a4}
+.sold{position:absolute;inset:0;display:grid;place-items:center;background:#000a;font:800 22px system-ui;letter-spacing:.2em;color:#fff}
+.feature{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:28px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.feature img{width:100%;border-radius:14px;display:block}
+.feature h2{margin:0 0 6px;font:700 30px "Playfair Display",Georgia,serif;color:#ffd36b}
+.feature ul{padding-left:18px;color:#ddd2c0}.feature li{margin:4px 0}
+.odds{width:100%;border-collapse:collapse;margin:10px 0}.odds td{padding:7px 8px;border-bottom:1px solid var(--line)}.odds td:last-child{text-align:right;font-weight:800;color:var(--gold)}
+.note{color:var(--mute);font-size:13px}
+.modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:20;padding:16px;overflow:auto}
+.modal[hidden]{display:none}
+.mbox{background:#120e09;border:1px solid var(--gold2);border-radius:22px;max-width:980px;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);overflow:hidden}
+.mbox img{width:100%;height:100%;object-fit:cover;display:block;min-height:280px}
+.mbox .in{padding:22px;display:flex;flex-direction:column;gap:8px}
+.mbox h3{margin:0;font:700 26px "Playfair Display",Georgia,serif}
+.mbox .x{align-self:flex-end;background:none;border:0;color:var(--mute);font-size:26px;cursor:pointer;line-height:1}
+.status{min-height:22px;color:var(--gold);font-weight:700}
+.reveal{perspective:1000px;width:min(320px,70vw);margin:0 auto}
+.flip{position:relative;width:100%;aspect-ratio:4/5;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.flip.on{transform:rotateY(180deg)}
+.flip img{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;backface-visibility:hidden;object-fit:cover}
+.flip img.back{transform:rotateY(180deg)}
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+footer{margin-top:40px;color:var(--mute);font-size:12px;text-align:center}
+@media(max-width:760px){.feature,.mbox{grid-template-columns:1fr}.mbox img{max-height:52vh}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art .in{padding:9px 10px 11px}.art b{font-size:13px}.art i{font-size:11px}.price{font-size:13px}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="back" href="/">← quxo.me</a><div class="wal" id="wal"></div></header>
+<section class="hero"><small>QUXO · ON SOLANA</small><h1>NFT Gallery</h1><p id="sub"></p></section>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<footer id="foot"></footer>
+</div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<script>
+'use strict';
+const LIVE=/(^|\.)quxo\.me$/.test(location.hostname), API='https://app.quxo.me/api/nft';
+const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let LANG=(localStorage.getItem('quxo-lang')||navigator.language||'en').toLowerCase().startsWith('ko')?'ko':'en';
+const T={ko:{sub:'메트로폴리탄 미술관이 공개한 명화를 액자에 담은 한정판, 게임 혜택이 붙는 Arcade Pass, 무작위로 나오는 퀀텀 크리스탈. 모두 QUXO로 사요.',
+ tabs:['🖼 명화 갤러리','🎮 Arcade Pass','💎 퀀텀 크리스탈','👜 내 컬렉션'],legend:'전설',master:'걸작',classic:'명작',left:(a,b)=>`남은 수량 ${a} / ${b}`,soldout:'SOLD OUT',
+ tierNote:{legend:'작품당 10개 한정',master:'작품당 25개 한정',classic:'작품당 50개 한정'},connect:'지갑 연결',disconnect:'연결 끊기',
+ buy:p=>`${p} QUXO로 사기`,usd:u=>`약 $${u}`,edition:'에디션 번호는 무작위로 정해져요.',trade:'마켓(Magic Eden·Tensor 등)에서 사고팔 수 있어요. 되팔릴 때마다 5%가 QUXO 재단에 들어가요.',
+ rent:'NFT를 지갑에 만드는 보관료로 SOL이 약 0.003개, 수수료가 아주 조금 더 들어요 (구매자 부담).',met:'원본 그림: 메트로폴리탄 미술관 오픈 액세스(CC0) 공개 이미지',
+ passTitle:'QUXO Arcade Pass',passPerks:['NEON OUTLAWS 전용 골드 카 「Arcade Pass Gold」','게임 속 VIP 배지','하루 한 번 게임 머니 $1,000 보너스','지갑에 들고 있는 동안만 적용, 팔면 새 주인에게 넘어가요'],passNote:'100개 한정 · 마켓에서 사고팔 수 있어요',
+ crTitle:'퀀텀 크리스탈',crNote:'한 번에 하나씩 무작위로 나와요. 결과는 결제가 확인된 뒤에 정해지고, 산 지갑에 묶여 사고팔 수 없어요.',odds:'확률',crTiers:{common:'일반',rare:'희귀',epic:'영웅',legend:'전설'},open:p=>`${p} QUXO로 열기`,
+ mineEmpty:'아직 가진 NFT가 없어요.',mineConnect:'지갑을 연결하면 내 NFT를 볼 수 있어요.',view:'Solscan에서 보기',
+ st:{prep:'결제를 준비하고 있어요…',sign:'지갑에서 승인해 주세요.',conf:'블록체인에서 확인하고 있어요…',done:'완료! 지갑에 NFT가 들어갔어요.',cancel:'결제를 취소했어요.',slow:'확인이 늦어지고 있어요. 다시 결제하지 말고 잠시 뒤 「내 컬렉션」을 확인해 주세요.',
+  quxo:'QUXO가 부족해요.',sol:'SOL이 조금 필요해요. 0.005 SOL 정도 넣어 주세요.',soldout:'방금 다 팔렸어요.',busy:'같은 번호를 동시에 잡았어요. 다시 눌러 주세요.',pending:'앞선 결제를 확인하고 있어요. 잠시 뒤 다시 시도해 주세요.',slowd:'잠시 뒤 다시 시도해 주세요.',closed:'지금은 NFT 상점이 쉬는 중이에요.',tx:'거래 내용이 맞지 않아요. 다시 시도해 주세요.',rejected:'결제가 처리되지 않았어요. 돈은 빠져나가지 않았어요.',order:'시간이 지났어요. 다시 눌러 주세요.',fail:'결제하지 못했어요. 돈은 빠져나가지 않았어요.',nowallet:'지갑이 설치되어 있지 않아요.'},
+ demo:'시험판이에요. 실제 코인은 나가지 않아요.',foot:'QUXO는 메트로폴리탄 미술관과 관련이 없어요. 그림은 미술관이 저작권 없이(CC0) 공개한 이미지를 사용했어요. 가상자산과 NFT는 가격이 크게 변할 수 있어요.',got:'획득!'},
+en:{sub:'Limited museum-framed masterpieces from The Met’s open collection, the Arcade Pass with game perks, and random Quantum Crystals. All bought with QUXO.',
+ tabs:['🖼 Masterpieces','🎮 Arcade Pass','💎 Quantum Crystal','👜 My collection'],legend:'Legend',master:'Masterpiece',classic:'Classic',left:(a,b)=>`${a} / ${b} left`,soldout:'SOLD OUT',
+ tierNote:{legend:'10 per artwork',master:'25 per artwork',classic:'50 per artwork'},connect:'Connect wallet',disconnect:'Disconnect',
+ buy:p=>`Buy for ${p} QUXO`,usd:u=>`≈ $${u}`,edition:'Edition numbers are assigned at random.',trade:'Tradable on marketplaces such as Magic Eden and Tensor. 5% of every resale goes to the QUXO foundation.',
+ rent:'Creating the NFT in your wallet costs about 0.003 SOL in storage plus a tiny fee (paid by the buyer).',met:'Original painting: The Metropolitan Museum of Art Open Access (CC0) image',
+ passTitle:'QUXO Arcade Pass',passPerks:['NEON OUTLAWS exclusive “Arcade Pass Gold” car','VIP badge in game','$1,000 in-game cash bonus once a day','Active while you hold it; if you sell it, the perks move to the new owner'],passNote:'100 only · tradable on marketplaces',
+ crTitle:'Quantum Crystal',crNote:'One random crystal per open. The result is decided after your payment is confirmed. Crystals are bound to the wallet and cannot be traded.',odds:'Odds',crTiers:{common:'Common',rare:'Rare',epic:'Epic',legend:'Legendary'},open:p=>`Open for ${p} QUXO`,
+ mineEmpty:'You don’t own any NFTs from this shop yet.',mineConnect:'Connect your wallet to see your NFTs.',view:'View on Solscan',
+ st:{prep:'Preparing payment…',sign:'Approve it in your wallet.',conf:'Confirming on the blockchain…',done:'Done! The NFT is in your wallet.',cancel:'Payment cancelled.',slow:'Confirmation is slow. Don’t pay again; check “My collection” shortly.',
+  quxo:'Not enough QUXO.',sol:'You need a little SOL (about 0.005 SOL).',soldout:'Just sold out.',busy:'Someone grabbed the same number. Tap again.',pending:'Checking an earlier payment. Try again shortly.',slowd:'Please try again shortly.',closed:'The NFT shop is closed right now.',tx:'Transaction mismatch. Please try again.',rejected:'Payment did not go through. No money was spent.',order:'Timed out. Tap again.',fail:'Payment failed. No money was spent.',nowallet:'That wallet is not installed.'},
+ demo:'Test build: no real coins are spent.',foot:'QUXO is not affiliated with The Metropolitan Museum of Art. Paintings use images the Met released without copyright (CC0). Crypto assets and NFTs can change greatly in price.',got:'You got it!'}};
+const L=k=>T[LANG][k];
+const ART=[['m_irises','irises','Irises','Vincent van Gogh','1890','legend'],['m_pitcher','pitcher','Young Woman with a Water Pitcher','Johannes Vermeer','c. 1662','legend'],['m_aristotle','aristotle','Aristotle with a Bust of Homer','Rembrandt van Rijn','1653','legend'],
+['m_strawhat','strawhat','Self-Portrait with a Straw Hat','Vincent van Gogh','1887','master'],['m_serena','serena','Serena Pulitzer Lederer','Gustav Klimt','1899','master'],['m_boating','boating','Boating','Édouard Manet','1874','master'],
+['m_dance','dance','The Dance Class','Edgar Degas','1874','classic'],['m_cards','cards','The Card Players','Paul Cézanne','1890–92','classic'],['m_jatte','jatte','Study for “A Sunday on La Grande Jatte”','Georges Seurat','1884','classic'],['m_delaware','delaware','Washington Crossing the Delaware','Emanuel Leutze','1851','classic']];
+const IMG=s=>`shop/img/${s}.webp`, IMG6=s=>`shop/img/${s}-600.webp`;
+const S={cfg:null,tab:'art',addr:'',prov:null,held:[],busy:false};
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString(), nap=ms=>new Promise(r=>setTimeout(r,ms));
+// ---- test mode (not on quxo.me) ----
+const DM={sold:{},held:[]};
+function demo(p,b){
+  const items={};ART.forEach(a=>items[a[0]]={tier:a[5],supply:{legend:10,master:25,classic:50}[a[5]],price:{legend:1e6,master:5e5,classic:3e5}[a[5]],name:a[2]});items.x_pass={supply:100,price:30000,name:'QUXO Arcade Pass'};items.x_crystal={supply:0,price:5000,name:'Quantum Crystal'};
+  if(p==='/config')return{open:true,items,sold:DM.sold,crystal:{common:60,rare:28,epic:10,legend:2}};
+  if(p.startsWith('/owned'))return{held:DM.held,pass:DM.held.some(h=>h.item==='x_pass')};
+  if(p==='/order'){const it=items[b.item];const n=(DM.sold[b.item]||0);if(it.supply&&n>=it.supply)throw Error('soldout');return{id:'d'+Date.now(),tx:b.item,price:it.price,edition:it.supply?n+1:null,asset:'Demo'+Math.random().toString(36).slice(2,10)}}
+  if(p==='/submit')return{sig:'x'};
+  if(p==='/status'){const o=S.lastOrder;DM.sold[o.item]=(DM.sold[o.item]||0)+1;let result=null;if(o.item==='x_crystal'){let n=Math.random()*100;const k=Object.entries({common:60,rare:28,epic:10,legend:2}).find(([k,v])=>(n-=v)<0)[0];result=k+':'+(1+(Math.random()<.5))}DM.held.push({item:o.item,edition:o.edition,asset:o.asset,result});return{status:'paid',result,asset:o.asset,edition:o.edition}}
+}
+async function api(p,b){if(!LIVE){await nap(150);return demo(p,b)}const r=await fetch(API+p,b&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}),d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw Error(d.error||'fail');return d}
+const demoProv={connect:async()=>({publicKey:'DemoWa11et111111111111111111111111111111111'}),signTransaction:async t=>t,disconnect:async()=>{}};
+const wallets=()=>LIVE?{p:window.phantom?.solana?.isPhantom&&window.phantom.solana,s:window.solflare?.isSolflare&&window.solflare}:{t:demoProv};
+async function link(k){const p=wallets()[k];if(!p){if(phone&&LIVE){location.href=(k==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.href.split('#')[0])+'?ref='+encodeURIComponent(location.origin);return}return alert(L('st').nowallet)}
+  try{const x=await p.connect();S.prov=p;S.addr=String(x?.publicKey||p.publicKey||'');localStorage.setItem('quxo-nft-wallet',k);await loadHeld();paint()}catch{}}
+async function unlink(){try{await S.prov?.disconnect()}catch{}S.prov=null;S.addr='';S.held=[];localStorage.removeItem('quxo-nft-wallet');paint()}
+async function loadHeld(){if(!S.addr)return;try{S.held=(await api('/owned?wallet='+S.addr)).held||[]}catch{S.held=[]}}
+async function loadCfg(){try{S.cfg=await api('/config')}catch{S.cfg={open:false,items:{},sold:{},crystal:{}}}paint()}
+function wal(){const w=$('wal');if(S.addr)w.innerHTML=`<span class="note">${esc(S.addr.slice(0,4)+'…'+S.addr.slice(-4))}</span><button class="btn" onclick="unlink()">${L('disconnect')}</button>`;
+  else w.innerHTML=LIVE?`<button class="btn" onclick="link('p')">Phantom</button><button class="btn" onclick="link('s')">Solflare</button>`:`<button class="btn" onclick="link('t')">${L('connect')} (test)</button>`;}
+function left(id){const it=S.cfg.items[id];if(!it||!it.supply)return null;return it.supply-(S.cfg.sold[id]||0)}
+function paint(){
+  document.documentElement.lang=LANG;$('sub').textContent=L('sub');$('foot').textContent=L('foot')+(LIVE?'':' · '+L('demo'));wal();
+  const tabs=['art','pass','crystal','mine'];$('tabs').innerHTML=tabs.map((t,i)=>`<button class="${S.tab===t?'on':''}" onclick="S.tab='${t}';paint()">${L('tabs')[i]}</button>`).join('');
+  const m=$('main');if(!S.cfg){m.innerHTML='<p class="note" style="text-align:center">…</p>';return}
+  if(S.tab==='art'){let h='';for(const tier of ['legend','master','classic']){const list=ART.filter(a=>a[5]===tier),it=S.cfg.items[list[0][0]];
+    h+=`<div class="tier t-${tier}"><h2>${L(tier)}</h2><span>${L('tierNote')[tier]} · ${it?fmt(it.price)+' QUXO ('+L('usd')(fmt(it.price/1000))+')':''}</span></div><div class="grid">`+list.map(a=>{const lf=left(a[0]),sup=S.cfg.items[a[0]]?.supply;
+      return`<div class="art" onclick="openArt('${a[0]}')"><img loading="lazy" src="${IMG6(a[1])}" alt="${esc(a[2])}"><span class="badge b-${tier}">${L(tier).toUpperCase()}</span>${lf===0?`<div class="sold">${L('soldout')}</div>`:''}<div class="in"><b>${esc(a[2])}</b><i>${esc(a[3])} · ${a[4]}</i><div class="row"><span class="price">${it?fmt(it.price):''} QUXO</span><span class="left">${lf==null?'':L('left')(lf,sup)}</span></div></div></div>`}).join('')+'</div>';}
+    m.innerHTML=h;}
+  else if(S.tab==='pass'){const it=S.cfg.items.x_pass||{},lf=left('x_pass');
+    m.innerHTML=`<div class="feature"><img src="shop/img/pass.webp" alt=""><div><h2>${L('passTitle')}</h2><p class="price">${fmt(it.price||0)} QUXO · ${L('usd')(fmt((it.price||0)/1000))}</p><ul>${L('passPerks').map(x=>`<li>${x}</li>`).join('')}</ul><p class="note">${L('passNote')} · ${lf==null?'':L('left')(lf,it.supply)}</p><p class="note">${L('rent')}</p><button class="btn pri" ${lf===0||!S.cfg.open?'disabled':''} onclick="buy('x_pass')">${lf===0?L('soldout'):L('buy')(fmt(it.price||0))}</button><p class="status" id="st_x_pass"></p></div></div>`;}
+  else if(S.tab==='crystal'){const it=S.cfg.items.x_crystal||{},od=S.cfg.crystal||{};
+    m.innerHTML=`<div class="feature"><div class="reveal"><div class="flip" id="flip"><img src="shop/crystal/unrevealed.webp" alt=""><img class="back" id="flipBack" src="shop/crystal/unrevealed.webp" alt=""></div></div><div><h2>${L('crTitle')}</h2><p class="price">${fmt(it.price||0)} QUXO · ${L('usd')(fmt((it.price||0)/1000))}</p><p>${L('crNote')}</p>
+     <table class="odds"><tr><td colspan="2"><b>${L('odds')}</b></td></tr>${Object.entries(od).map(([k,v])=>`<tr><td>${L('crTiers')[k]}</td><td>${v}%</td></tr>`).join('')}</table>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px">${['common-1','common-2','rare-1','rare-2','epic-1','epic-2','legend-1','legend-2'].map(x=>`<img src="shop/crystal/${x}.webp" alt="" style="width:56px;border-radius:6px">`).join('')}</div>
+     <p class="note">${L('rent')}</p><button class="btn pri" ${!S.cfg.open?'disabled':''} onclick="buy('x_crystal')">${L('open')(fmt(it.price||0))}</button><p class="status" id="st_x_crystal"></p></div></div>`;}
+  else{if(!S.addr){m.innerHTML=`<p class="note" style="text-align:center">${L('mineConnect')}</p>`;return}
+    if(!S.held.length){m.innerHTML=`<p class="note" style="text-align:center">${L('mineEmpty')}</p>`;return}
+    m.innerHTML='<div class="mine">'+S.held.map(h=>{const a=ART.find(x=>x[0]===h.item);const img=a?IMG6(a[1]):h.item==='x_pass'?'shop/img/pass.webp':`shop/crystal/${(h.result||'').replace(':','-')||'unrevealed'}.webp`;
+      const nm=a?a[2]+` #${h.edition}`:h.item==='x_pass'?`Arcade Pass #${h.edition}`:`${L('crTiers')[(h.result||'').split(':')[0]]||''} Crystal`;
+      return`<div class="art"><img src="${img}" alt=""><div class="in"><b>${esc(nm)}</b><a href="https://solscan.io/token/${esc(h.asset)}" target="_blank" rel="noopener">${L('view')} ↗</a></div></div>`}).join('')+'</div>';}
+}
+function openArt(id){const a=ART.find(x=>x[0]===id),it=S.cfg.items[id]||{},lf=left(id);
+  $('mbox').innerHTML=`<img src="${IMG(a[1])}" alt=""><div class="in"><button class="x" onclick="closeM()">×</button><span class="badge b-${a[5]}" style="position:static;align-self:flex-start">${L(a[5]).toUpperCase()}</span><h3>${esc(a[2])}</h3><i>${esc(a[3])} · ${a[4]}</i>
+   <p class="price" style="font-size:20px">${fmt(it.price||0)} QUXO <span class="note">(${L('usd')(fmt((it.price||0)/1000))})</span></p><p class="left">${L('left')(lf,it.supply)}</p>
+   <p class="note">${L('edition')}<br>${L('trade')}<br>${L('rent')}<br>${L('met')}</p>
+   <button class="btn pri" ${lf===0||!S.cfg.open?'disabled':''} onclick="buy('${id}')">${lf===0?L('soldout'):L('buy')(fmt(it.price||0))}</button><p class="status" id="st_${id}"></p></div>`;
+  $('modal').hidden=false;}
+function closeM(){if(!S.busy)$('modal').hidden=true}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+async function buy(id){
+  const say=s=>{const e=$('st_'+id);if(e)e.textContent=s};
+  if(S.busy)return;if(!S.addr){const k=LIVE?(wallets().p?'p':wallets().s?'s':'p'):'t';await link(k);if(!S.addr)return}
+  S.busy=true;let sent=false;const w=S.addr;
+  try{say(L('st').prep);
+    const [lib,o]=await Promise.all([LIVE?import('../pay.js'):{parse:t=>t,encode:t=>t},api('/order',{wallet:w,item:id})]);S.lastOrder={...o,item:id};
+    const tx=lib.parse(o.tx);say(L('st').sign);let s;
+    try{s=(await S.prov.signTransaction(tx))||tx}catch{S.busy=false;return say(L('st').cancel)}
+    if(S.addr!==w){S.busy=false;return say(L('st').fail)}
+    say(L('st').conf);sent=true;
+    try{await api('/submit',{id:o.id,tx:lib.encode(s)})}catch(e){if(['rejected','tx','order','closed'].includes(e.message)){sent=false;throw e}}
+    for(let i=0;i<40;i++){await nap(LIVE?2000:200);const r=await api('/status',{id:o.id}).catch(()=>({}));
+      if(r.status==='paid'){S.busy=false;await loadHeld();S.cfg=await api('/config').catch(()=>S.cfg);
+        if(id==='x_crystal'&&r.result){const [t,v]=r.result.split(':');$('flipBack').src=`shop/crystal/${t}-${v}.webp`;await nap(200);$('flip').classList.add('on');await nap(1300);return say(`${L('got')} ${L('crTiers')[t]} · ${L('st').done}`)}
+        paint();if(!$('modal').hidden)openArt(id);return say(L('st').done)}
+      if(r.status==='failed'){S.busy=false;return say(L('st').rejected)}}
+    S.busy=false;say(L('st').slow);
+  }catch(e){S.busy=false;say(sent?L('st').slow:(L('st')[e.message==='slow'?'slowd':e.message]||L('st').fail))}
+}
+addEventListener('load',async()=>{await loadCfg();const k=localStorage.getItem('quxo-nft-wallet');if(k&&wallets()[k]){try{const x=await wallets()[k].connect({onlyIfTrusted:true});S.prov=wallets()[k];S.addr=String(x?.publicKey||wallets()[k].publicKey||'');await loadHeld();paint()}catch{}}});
+paint();
+</script>
+</body>
+</html>

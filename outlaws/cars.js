@@ -12,6 +12,7 @@ const MODELS = {
   van:     { name: 'Cargo Runner',  len: 66, wid: 30, acc: 380, max: 480, grip: 6.2, turn: 2.1, mass: 1.8, price: 1100, color: '#f2f2f2', kind: 'van' },
   suv:     { name: 'Shadow SUV',    len: 62, wid: 30, acc: 520, max: 620, grip: 6.8, turn: 2.4, mass: 1.6, price: 2200, color: '#202226', kind: 'suv' },
   roadster:{ name: 'Classic 59',    len: 54, wid: 27, acc: 520, max: 640, grip: 7.2, turn: 2.8, mass: 1.0, price: 3400, color: '#f3e7c8', kind: 'roadster' },
+  pgold:   { name: 'Arcade Pass Gold', len: 58, wid: 29, acc: 820, max: 920, grip: 9.0, turn: 3.0, mass: 1.0, price: 0,    color: '#ffcd3c', kind: 'super', art: 'super', base: '#9b4bff' },
   qcar:    { name: 'QUXO Entangler', len: 58, wid: 29, acc: 820, max: 920, grip: 9.0, turn: 3.0, mass: 1.0, price: 0,    color: '#121216', kind: 'super' },
   drift:   { name: 'Kanji Drift',   len: 55, wid: 27, acc: 640, max: 760, grip: 4.6, turn: 3.3, mass: 1.0, price: 3800, color: '#ff4fb8', kind: 'drift' },
 };
@@ -34,11 +35,12 @@ const hexRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(
 const lum = ([r, g, b]) => (.2126 * r + .7152 * g + .0722 * b) / 255;
 // painted car, recolored when it isn't the model's own paint (keeps shading, windows and tyres)
 function artCar(kind, color) {
-  const m = MODELS[kind], im = ART['car_' + kind], h = m.len * 1.08, w = h * im.width / im.height, Z = 2;
+  const m = MODELS[kind], im = ART['car_' + (m.art || kind)], h = m.len * 1.08, w = h * im.width / im.height, Z = 2;
   const cv = document.createElement('canvas'); cv.width = Math.round(w * Z); cv.height = Math.round(h * Z);
   const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, cv.width, cv.height);
-  if (color && color.toLowerCase() !== m.color.toLowerCase()) {
-    const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, tg = hexRgb(color), base = Math.max(.12, lum(hexRgb(m.color))) / (lum(hexRgb(color)) > .6 ? 1.45 : 1);
+  const own = m.base || m.color;
+  if (color && (m.base || color.toLowerCase() !== m.color.toLowerCase())) {
+    const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, tg = hexRgb(color), base = Math.max(.12, lum(hexRgb(own))) / (lum(hexRgb(color)) > .6 ? 1.45 : 1);
     for (let i = 0; i < p.length; i += 4) {
       if (!p[i + 3]) continue;
       const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
@@ -62,7 +64,7 @@ const carCache = new Map();
 function carSprite(kind, color) {
   const key = kind + color;
   if (carCache.has(key)) return carCache.get(key);
-  if (typeof artReady !== 'undefined' && artReady && ART['car_' + kind]) { const o = artCar(kind, color); carCache.set(key, o); return o; }
+  if (typeof artReady !== 'undefined' && artReady && ART['car_' + ((MODELS[kind] && MODELS[kind].art) || kind)]) { const o = artCar(kind, color); carCache.set(key, o); return o; }
   const m = MODELS[kind], Z = 2, pad = 8;
   const cw = (m.wid + pad * 2) * Z, ch = (m.len + pad * 2) * Z;
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;

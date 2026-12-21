@@ -64,6 +64,17 @@ function qApplyOwned(d) {
   if (QX.owned.n_car_q && !save.owned.some(o => o.kind === 'qcar')) { save.owned.push({ kind: 'qcar', color: MODELS.qcar.color, up: { eng: 0, grip: 0, nos: 0, arm: 0 }, quxo: true }); toast('🚗 ' + qT(QITEMS[0])[0] + ' · ' + L('qxInGarage'), 3200); }
   persist();
 }
+// QUXO Arcade Pass NFT: perks only while the wallet holds it (sold = perks move to the new owner)
+function qPass(on) {
+  const out = [], had = !!save.pass; save.pass = on;
+  if (on) {
+    if (!save.owned.some(o => o.kind === 'pgold')) { save.owned.push({ kind: 'pgold', color: MODELS.pgold.color, up: { eng: 0, grip: 0, nos: 0, arm: 0 }, quxo: true, pass: true }); out.push('🚗 Arcade Pass Gold · ' + L('qxInGarage')); }
+    const d = today(); if (save.passDay !== d) { save.passDay = d; save.cash += 1000; out.push('🎫 VIP +$1,000'); }
+  } else if (had) {
+    const i = save.owned.findIndex(o => o.kind === 'pgold'); if (i >= 0 && !(player.car && player.car.entry === save.owned[i])) save.owned.splice(i, 1);
+  }
+  document.body.classList.toggle('vip', on); persist(); return out;
+}
 function qGrant(c) { // one bundle, handed out by the server exactly once
   const K = LANG === 'ko', add = (id, n) => { save.inv[id] = Math.min(20, (save.inv[id] || 0) + n); };
   if (c.item === 'n_cash') { save.cash += 5000; return '💰 +$5,000'; }
@@ -86,6 +97,7 @@ async function qSync(claim = true) {
     if (claim) { const before = new Set(save.cos.owned); const r = await qApi('/world/nclaim', { token: QX.tok.token });
       for (const c of r.claims || []) { if (c.result && c.result.startsWith('cos:') && !before.has(c.result.slice(4))) c.fresh = 1; msgs.push(qGrant(c)); } }
     const d = await qApi('/shop/owned?wallet=' + w); if (QX.tok?.wallet !== w) return; qApplyOwned(d);
+    try { const n = QX.LIVE ? await fetch(QX.API + '/nft/owned?wallet=' + w).then(r => r.json()) : { pass: !!QD.pass }; if (QX.tok?.wallet === w && typeof n.pass === 'boolean') msgs.push(...qPass(n.pass)); } catch {}
     persist(); if (msgs.length) { bigMsg('QUXO', msgs.join(' · '), '#ffd23b', 3600); sfx('cash'); }
   } catch (e) { if (e.message === 'login') { qSetTok(null); QX.msg = L('qxRelogin'); } }
 }
@@ -164,4 +176,4 @@ function qOdds() {
 function qWant(id) { if (!QX.tok) { QX.msg = L('qxConnectFirst'); return qRender(); } if (QX.busy) return; QX.want = { x: QITEMS.find(x => x.id === id) }; qRender(); }
 function qOpenTab() { qConfig(); if (QX.tok) qSync().then(qRender); qRender(); }
 // back from the wallet app's browser (phone): open the QUXO tab straight away
-addEventListener('load', () => { if (location.hash === '#quxo') { history.replaceState(null, '', location.pathname); setTimeout(() => { $('title').hidden || $('tStart').click(); setTimeout(() => { openShop(); renderShop('quxo'); }, 600); }, 400); } else if (QX.tok) setTimeout(() => qSync(), 2500); });
+addEventListener('load', () => { document.body.classList.toggle('vip', !!save.pass); if (location.hash === '#quxo') { history.replaceState(null, '', location.pathname); setTimeout(() => { $('title').hidden || $('tStart').click(); setTimeout(() => { openShop(); renderShop('quxo'); }, 600); }, 400); } else if (QX.tok) setTimeout(() => qSync(), 2500); });
