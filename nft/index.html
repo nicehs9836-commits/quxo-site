@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -17,7 +17,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#3a2a12 0%,#0b0907 55%) fixe
 a{color:var(--gold)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px 80px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
-.back{color:var(--mute);text-decoration:none;font-size:14px}
+.back{color:var(--mute);text-decoration:none;font-size:14px}.hl{display:flex;align-items:center;gap:12px}#lang{background:#120e09;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 10px;font:600 13px system-ui}
 .wal{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .btn{border:1px solid var(--gold2);background:linear-gradient(#2a2114,#1a140c);color:var(--gold);padding:9px 14px;border-radius:999px;font:700 14px system-ui;cursor:pointer}
 .btn.pri{background:linear-gradient(#f3d58b,#c89a43);color:#1d1406;border:0}
@@ -72,7 +72,7 @@ footer{margin-top:40px;color:var(--mute);font-size:12px;text-align:center}
 </head>
 <body>
 <div class="wrap">
-<header><a class="back" href="/">← quxo.me</a><div class="wal" id="wal"></div></header>
+<header><div class="hl"><a class="back" href="/">← quxo.me</a><select id="lang" aria-label="Language"></select></div><div class="wal" id="wal"></div></header>
 <section class="hero"><small>QUXO · ON SOLANA</small><h1>NFT Gallery</h1><p id="sub"></p></section>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
@@ -83,7 +83,8 @@ footer{margin-top:40px;color:var(--mute);font-size:12px;text-align:center}
 'use strict';
 const LIVE=/(^|\.)quxo\.me$/.test(location.hostname), API='https://app.quxo.me/api/nft';
 const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-let LANG=(localStorage.getItem('quxo-lang')||navigator.language||'en').toLowerCase().startsWith('ko')?'ko':'en';
+const LANGS=[['en','English'],['ko','한국어'],['ja','日本語'],['zh-Hans','简体中文'],['es','Español'],['fr','Français']];
+let LANG=(()=>{const s=localStorage.getItem('quxo-lang');return LANGS.some(l=>l[0]===s)?s:'en'})();
 const T={ko:{sub:'세계적인 명화를 액자에 담은 한정판, 게임 혜택이 붙는 Arcade Pass, 무작위로 나오는 퀀텀 크리스탈. 모두 QUXO로 사요.',
  tabs:['🖼 명화 갤러리','🎮 Arcade Pass','💎 퀀텀 크리스탈','👜 내 컬렉션'],legend:'전설',master:'걸작',classic:'명작',left:(a,b)=>`남은 수량 ${a} / ${b}`,soldout:'SOLD OUT',
  tierNote:{legend:'작품당 10개 한정',master:'작품당 25개 한정',classic:'작품당 50개 한정'},connect:'지갑 연결',disconnect:'연결 끊기',
@@ -94,7 +95,7 @@ const T={ko:{sub:'세계적인 명화를 액자에 담은 한정판, 게임 혜�
  mineEmpty:'아직 가진 NFT가 없어요.',mineConnect:'지갑을 연결하면 내 NFT를 볼 수 있어요.',view:'Solscan에서 보기',
  st:{prep:'결제를 준비하고 있어요…',sign:'지갑에서 승인해 주세요.',conf:'블록체인에서 확인하고 있어요…',done:'완료! 지갑에 NFT가 들어갔어요.',cancel:'결제를 취소했어요.',slow:'확인이 늦어지고 있어요. 다시 결제하지 말고 잠시 뒤 「내 컬렉션」을 확인해 주세요.',
   quxo:'QUXO가 부족해요.',sol:'SOL이 조금 필요해요. 0.005 SOL 정도 넣어 주세요.',soldout:'방금 다 팔렸어요.',busy:'같은 번호를 동시에 잡았어요. 다시 눌러 주세요.',pending:'앞선 결제를 확인하고 있어요. 잠시 뒤 다시 시도해 주세요.',slowd:'잠시 뒤 다시 시도해 주세요.',closed:'지금은 NFT 상점이 쉬는 중이에요.',tx:'거래 내용이 맞지 않아요. 다시 시도해 주세요.',rejected:'결제가 처리되지 않았어요. 돈은 빠져나가지 않았어요.',order:'시간이 지났어요. 다시 눌러 주세요.',fail:'결제하지 못했어요. 돈은 빠져나가지 않았어요.',nowallet:'지갑이 설치되어 있지 않아요.'},
- demo:'시험판이에요. 실제 코인은 나가지 않아요.',foot:'QUXO는 메트로폴리탄 미술관과 관련이 없어요. 가상자산과 NFT는 가격이 크게 변할 수 있어요.',got:'획득!'},
+ demo:'시험판이에요. 실제 코인은 나가지 않아요.',foot:'명화와 Arcade Pass는 Magic Eden·Tensor 같은 마켓에서 사고팔 수 있어요. 되팔릴 때마다 5%가 QUXO 재단에 들어가요.',got:'획득!'},
 en:{sub:'Limited museum-framed world-famous masterpieces, the Arcade Pass with game perks, and random Quantum Crystals. All bought with QUXO.',
  tabs:['🖼 Masterpieces','🎮 Arcade Pass','💎 Quantum Crystal','👜 My collection'],legend:'Legend',master:'Masterpiece',classic:'Classic',left:(a,b)=>`${a} / ${b} left`,soldout:'SOLD OUT',
  tierNote:{legend:'10 per artwork',master:'25 per artwork',classic:'50 per artwork'},connect:'Connect wallet',disconnect:'Disconnect',
@@ -105,8 +106,53 @@ en:{sub:'Limited museum-framed world-famous masterpieces, the Arcade Pass with g
  mineEmpty:'You don’t own any NFTs from this shop yet.',mineConnect:'Connect your wallet to see your NFTs.',view:'View on Solscan',
  st:{prep:'Preparing payment…',sign:'Approve it in your wallet.',conf:'Confirming on the blockchain…',done:'Done! The NFT is in your wallet.',cancel:'Payment cancelled.',slow:'Confirmation is slow. Don’t pay again; check “My collection” shortly.',
   quxo:'Not enough QUXO.',sol:'You need a little SOL (about 0.005 SOL).',soldout:'Just sold out.',busy:'Someone grabbed the same number. Tap again.',pending:'Checking an earlier payment. Try again shortly.',slowd:'Please try again shortly.',closed:'The NFT shop is closed right now.',tx:'Transaction mismatch. Please try again.',rejected:'Payment did not go through. No money was spent.',order:'Timed out. Tap again.',fail:'Payment failed. No money was spent.',nowallet:'That wallet is not installed.'},
- demo:'Test build: no real coins are spent.',foot:'QUXO is not affiliated with The Metropolitan Museum of Art. Crypto assets and NFTs can change greatly in price.',got:'You got it!'}};
-const L=k=>T[LANG][k];
+ demo:'Test build: no real coins are spent.',foot:'Masterpieces and the Arcade Pass can be traded on marketplaces such as Magic Eden and Tensor. 5% of every resale goes to the QUXO foundation.',got:'You got it!'}};
+Object.assign(T,{
+ja:{sub:'世界的な名画を額縁に収めた限定版、ゲーム特典付きのArcade Pass、ランダムに出るクォンタムクリスタル。すべてQUXOで購入できます。',
+ tabs:['🖼 名画ギャラリー','🎮 Arcade Pass','💎 クォンタムクリスタル','👜 マイコレクション'],legend:'レジェンド',master:'マスターピース',classic:'クラシック',left:(a,b)=>`残り ${a} / ${b}`,soldout:'SOLD OUT',
+ tierNote:{legend:'各作品10個限定',master:'各作品25個限定',classic:'各作品50個限定'},connect:'ウォレット接続',disconnect:'切断',
+ buy:p=>`${p} QUXOで購入`,usd:u=>`約 $${u}`,edition:'エディション番号はランダムに決まります。',trade:'Magic Eden・Tensorなどのマーケットで売買できます。転売のたびに5%がQUXO財団に入ります。',
+ rent:'NFTをウォレットに作る保管料として約0.003 SOLと少額の手数料がかかります（購入者負担）。',
+ passTitle:'QUXO Arcade Pass',passPerks:['NEON OUTLAWS専用ゴールドカー「Arcade Pass Gold」','ゲーム内VIPバッジ','1日1回ゲーム内$1,000ボーナス','ウォレットに持っている間だけ有効。売ると新しい持ち主に移ります'],passNote:'100個限定・マーケットで売買可能',
+ crTitle:'クォンタムクリスタル',crNote:'1回に1つランダムで出ます。結果は支払い確認後に決まり、購入したウォレットに紐づいて売買できません。',odds:'確率',crTiers:{common:'コモン',rare:'レア',epic:'エピック',legend:'レジェンド'},open:p=>`${p} QUXOで開ける`,
+ mineEmpty:'まだこのショップのNFTを持っていません。',mineConnect:'ウォレットを接続するとあなたのNFTが見られます。',view:'Solscanで見る',
+ st:{prep:'支払いを準備しています…',sign:'ウォレットで承認してください。',conf:'ブロックチェーンで確認しています…',done:'完了！NFTがウォレットに入りました。',cancel:'支払いをキャンセルしました。',slow:'確認に時間がかかっています。再度支払わず、しばらくして「マイコレクション」を確認してください。',
+  quxo:'QUXOが足りません。',sol:'SOLが少し必要です。0.005 SOLほど入れてください。',soldout:'たった今売り切れました。',busy:'同じ番号が同時に選ばれました。もう一度押してください。',pending:'前の支払いを確認しています。しばらくして再度お試しください。',slowd:'しばらくして再度お試しください。',closed:'現在NFTショップは休止中です。',tx:'取引内容が一致しません。もう一度お試しください。',rejected:'支払いは処理されませんでした。お金は引き落とされていません。',order:'時間切れです。もう一度押してください。',fail:'支払いできませんでした。お金は引き落とされていません。',nowallet:'そのウォレットはインストールされていません。'},
+ demo:'テスト版：実際のコインは使われません。',foot:'名画とArcade PassはMagic Eden・Tensorなどのマーケットで売買できます。転売のたびに5%がQUXO財団に入ります。',got:'獲得！'},
+'zh-Hans':{sub:'装进画框的世界名画限量版、附带游戏福利的 Arcade Pass、随机开出的量子水晶。全部用 QUXO 购买。',
+ tabs:['🖼 名画画廊','🎮 Arcade Pass','💎 量子水晶','👜 我的收藏'],legend:'传说',master:'杰作',classic:'名作',left:(a,b)=>`剩余 ${a} / ${b}`,soldout:'已售罄',
+ tierNote:{legend:'每件作品限量 10 个',master:'每件作品限量 25 个',classic:'每件作品限量 50 个'},connect:'连接钱包',disconnect:'断开',
+ buy:p=>`用 ${p} QUXO 购买`,usd:u=>`约 $${u}`,edition:'版本编号随机分配。',trade:'可在 Magic Eden、Tensor 等市场交易。每次转售 5% 归 QUXO 基金会。',
+ rent:'在钱包中创建 NFT 需要约 0.003 SOL 存储费和少量手续费（由购买者支付）。',
+ passTitle:'QUXO Arcade Pass',passPerks:['NEON OUTLAWS 专属金色跑车「Arcade Pass Gold」','游戏内 VIP 徽章','每天一次 $1,000 游戏币奖励','仅在钱包持有期间有效，卖出后转给新持有人'],passNote:'限量 100 个 · 可在市场交易',
+ crTitle:'量子水晶',crNote:'每次随机开出一个。结果在付款确认后决定，水晶绑定购买钱包，不能交易。',odds:'概率',crTiers:{common:'普通',rare:'稀有',epic:'史诗',legend:'传说'},open:p=>`用 ${p} QUXO 开启`,
+ mineEmpty:'你还没有本店的 NFT。',mineConnect:'连接钱包即可查看你的 NFT。',view:'在 Solscan 查看',
+ st:{prep:'正在准备付款…',sign:'请在钱包中确认。',conf:'正在区块链上确认…',done:'完成！NFT 已进入你的钱包。',cancel:'已取消付款。',slow:'确认较慢。请不要重复付款，稍后查看「我的收藏」。',
+  quxo:'QUXO 不足。',sol:'需要少量 SOL，请存入约 0.005 SOL。',soldout:'刚刚售罄。',busy:'同一编号被同时选中，请再点一次。',pending:'正在确认之前的付款，请稍后再试。',slowd:'请稍后再试。',closed:'NFT 商店暂停营业。',tx:'交易内容不符，请重试。',rejected:'付款未完成，资金没有扣除。',order:'已超时，请再点一次。',fail:'付款失败，资金没有扣除。',nowallet:'未安装该钱包。'},
+ demo:'测试版：不会花费真实代币。',foot:'名画和 Arcade Pass 可在 Magic Eden、Tensor 等市场交易。每次转售 5% 归 QUXO 基金会。',got:'获得！'},
+es:{sub:'Obras maestras célebres enmarcadas en edición limitada, el Arcade Pass con ventajas en juegos y Cristales Cuánticos aleatorios. Todo se compra con QUXO.',
+ tabs:['🖼 Obras maestras','🎮 Arcade Pass','💎 Cristal Cuántico','👜 Mi colección'],legend:'Leyenda',master:'Obra maestra',classic:'Clásico',left:(a,b)=>`Quedan ${a} / ${b}`,soldout:'AGOTADO',
+ tierNote:{legend:'10 por obra',master:'25 por obra',classic:'50 por obra'},connect:'Conectar billetera',disconnect:'Desconectar',
+ buy:p=>`Comprar por ${p} QUXO`,usd:u=>`≈ $${u}`,edition:'El número de edición se asigna al azar.',trade:'Se puede comerciar en mercados como Magic Eden y Tensor. El 5% de cada reventa va a la fundación QUXO.',
+ rent:'Crear el NFT en tu billetera cuesta unos 0,003 SOL de almacenamiento más una comisión mínima (paga el comprador).',
+ passTitle:'QUXO Arcade Pass',passPerks:['Coche dorado exclusivo «Arcade Pass Gold» en NEON OUTLAWS','Insignia VIP en el juego','Bono diario de $1.000 de dinero del juego','Activo mientras lo tengas; si lo vendes, las ventajas pasan al nuevo dueño'],passNote:'Solo 100 · se puede comerciar en mercados',
+ crTitle:'Cristal Cuántico',crNote:'Un cristal aleatorio por apertura. El resultado se decide tras confirmar el pago y el cristal queda vinculado a la billetera; no se puede vender.',odds:'Probabilidades',crTiers:{common:'Común',rare:'Raro',epic:'Épico',legend:'Legendario'},open:p=>`Abrir por ${p} QUXO`,
+ mineEmpty:'Aún no tienes NFT de esta tienda.',mineConnect:'Conecta tu billetera para ver tus NFT.',view:'Ver en Solscan',
+ st:{prep:'Preparando el pago…',sign:'Apruébalo en tu billetera.',conf:'Confirmando en la blockchain…',done:'¡Listo! El NFT está en tu billetera.',cancel:'Pago cancelado.',slow:'La confirmación tarda. No pagues de nuevo; revisa «Mi colección» en un momento.',
+  quxo:'No tienes suficientes QUXO.',sol:'Necesitas un poco de SOL (unos 0,005 SOL).',soldout:'Se acaba de agotar.',busy:'Alguien tomó el mismo número. Toca de nuevo.',pending:'Comprobando un pago anterior. Inténtalo en un momento.',slowd:'Inténtalo en un momento.',closed:'La tienda de NFT está cerrada ahora.',tx:'La transacción no coincide. Inténtalo de nuevo.',rejected:'El pago no se procesó. No se gastó dinero.',order:'Tiempo agotado. Toca de nuevo.',fail:'El pago falló. No se gastó dinero.',nowallet:'Esa billetera no está instalada.'},
+ demo:'Versión de prueba: no se gastan monedas reales.',foot:'Las obras maestras y el Arcade Pass se pueden comerciar en mercados como Magic Eden y Tensor. El 5% de cada reventa va a la fundación QUXO.',got:'¡Conseguido!'},
+fr:{sub:'Des chefs-d’œuvre célèbres encadrés en édition limitée, l’Arcade Pass avec des avantages en jeu et des Cristaux Quantiques aléatoires. Tout s’achète en QUXO.',
+ tabs:['🖼 Chefs-d’œuvre','🎮 Arcade Pass','💎 Cristal Quantique','👜 Ma collection'],legend:'Légende',master:'Chef-d’œuvre',classic:'Classique',left:(a,b)=>`Reste ${a} / ${b}`,soldout:'ÉPUISÉ',
+ tierNote:{legend:'10 par œuvre',master:'25 par œuvre',classic:'50 par œuvre'},connect:'Connecter le portefeuille',disconnect:'Déconnecter',
+ buy:p=>`Acheter pour ${p} QUXO`,usd:u=>`≈ ${u} $`,edition:'Le numéro d’édition est attribué au hasard.',trade:'Échangeable sur des places de marché comme Magic Eden et Tensor. 5 % de chaque revente va à la fondation QUXO.',
+ rent:'Créer le NFT dans votre portefeuille coûte environ 0,003 SOL de stockage plus de petits frais (payés par l’acheteur).',
+ passTitle:'QUXO Arcade Pass',passPerks:['Voiture dorée exclusive « Arcade Pass Gold » dans NEON OUTLAWS','Badge VIP en jeu','Bonus quotidien de 1 000 $ de jeu','Actif tant que vous le détenez ; si vous le vendez, les avantages passent au nouveau propriétaire'],passNote:'100 seulement · échangeable sur les places de marché',
+ crTitle:'Cristal Quantique',crNote:'Un cristal aléatoire par ouverture. Le résultat est décidé après confirmation du paiement et le cristal reste lié au portefeuille ; il ne peut pas être vendu.',odds:'Probabilités',crTiers:{common:'Commun',rare:'Rare',epic:'Épique',legend:'Légendaire'},open:p=>`Ouvrir pour ${p} QUXO`,
+ mineEmpty:'Vous n’avez pas encore de NFT de cette boutique.',mineConnect:'Connectez votre portefeuille pour voir vos NFT.',view:'Voir sur Solscan',
+ st:{prep:'Préparation du paiement…',sign:'Approuvez dans votre portefeuille.',conf:'Confirmation sur la blockchain…',done:'C’est fait ! Le NFT est dans votre portefeuille.',cancel:'Paiement annulé.',slow:'La confirmation est lente. Ne payez pas à nouveau ; consultez « Ma collection » dans un instant.',
+  quxo:'Pas assez de QUXO.',sol:'Il faut un peu de SOL (environ 0,005 SOL).',soldout:'Vient d’être épuisé.',busy:'Quelqu’un a pris le même numéro. Touchez à nouveau.',pending:'Vérification d’un paiement précédent. Réessayez dans un instant.',slowd:'Réessayez dans un instant.',closed:'La boutique NFT est fermée pour le moment.',tx:'La transaction ne correspond pas. Réessayez.',rejected:'Le paiement n’a pas abouti. Aucun argent n’a été dépensé.',order:'Délai dépassé. Touchez à nouveau.',fail:'Le paiement a échoué. Aucun argent n’a été dépensé.',nowallet:'Ce portefeuille n’est pas installé.'},
+ demo:'Version de test : aucune vraie pièce n’est dépensée.',foot:'Les chefs-d’œuvre et l’Arcade Pass s’échangent sur des places de marché comme Magic Eden et Tensor. 5 % de chaque revente va à la fondation QUXO.',got:'Obtenu !'}});
+const L=k=>(T[LANG]||T.en)[k];
 const ART=[['m_irises','irises','Irises','Vincent van Gogh','1890','legend'],['m_pitcher','pitcher','Young Woman with a Water Pitcher','Johannes Vermeer','c. 1662','legend'],['m_aristotle','aristotle','Aristotle with a Bust of Homer','Rembrandt van Rijn','1653','legend'],
 ['m_strawhat','strawhat','Self-Portrait with a Straw Hat','Vincent van Gogh','1887','master'],['m_serena','serena','Serena Pulitzer Lederer','Gustav Klimt','1899','master'],['m_boating','boating','Boating','Édouard Manet','1874','master'],
 ['m_dance','dance','The Dance Class','Edgar Degas','1874','classic'],['m_cards','cards','The Card Players','Paul Cézanne','1890–92','classic'],['m_jatte','jatte','Study for “A Sunday on La Grande Jatte”','Georges Seurat','1884','classic'],['m_delaware','delaware','Washington Crossing the Delaware','Emanuel Leutze','1851','classic']];
@@ -136,7 +182,7 @@ function wal(){const w=$('wal');if(S.addr)w.innerHTML=`<span class="note">${esc(
   else w.innerHTML=LIVE?`<button class="btn" onclick="link('p')">Phantom</button><button class="btn" onclick="link('s')">Solflare</button>`:`<button class="btn" onclick="link('t')">${L('connect')} (test)</button>`;}
 function left(id){const it=S.cfg.items[id];if(!it||!it.supply)return null;return it.supply-(S.cfg.sold[id]||0)}
 function paint(){
-  document.documentElement.lang=LANG;$('sub').textContent=L('sub');$('foot').textContent=L('foot')+(LIVE?'':' · '+L('demo'));wal();
+  document.documentElement.lang=LANG;const ls=$('lang');if(!ls.options.length){ls.innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');ls.onchange=()=>{LANG=ls.value;try{localStorage.setItem('quxo-lang',LANG)}catch{}paint();if(!$('modal').hidden&&S.open)openArt(S.open)}}ls.value=LANG;$('sub').textContent=L('sub');$('foot').textContent=L('foot')+(LIVE?'':' · '+L('demo'));wal();
   const tabs=['art','pass','crystal','mine'];$('tabs').innerHTML=tabs.map((t,i)=>`<button class="${S.tab===t?'on':''}" onclick="S.tab='${t}';paint()">${L('tabs')[i]}</button>`).join('');
   const m=$('main');if(!S.cfg){m.innerHTML='<p class="note" style="text-align:center">…</p>';return}
   if(S.tab==='art'){let h='';for(const tier of ['legend','master','classic']){const list=ART.filter(a=>a[5]===tier),it=S.cfg.items[list[0][0]];
@@ -156,7 +202,7 @@ function paint(){
       const nm=a?a[2]+` #${h.edition}`:h.item==='x_pass'?`Arcade Pass #${h.edition}`:`${L('crTiers')[(h.result||'').split(':')[0]]||''} Crystal`;
       return`<div class="art"><img src="${img}" alt=""><div class="in"><b>${esc(nm)}</b><a href="https://solscan.io/token/${esc(h.asset)}" target="_blank" rel="noopener">${L('view')} ↗</a></div></div>`}).join('')+'</div>';}
 }
-function openArt(id){const a=ART.find(x=>x[0]===id),it=S.cfg.items[id]||{},lf=left(id);
+function openArt(id){S.open=id;const a=ART.find(x=>x[0]===id),it=S.cfg.items[id]||{},lf=left(id);
   $('mbox').innerHTML=`<img src="${IMG(a[1])}" alt=""><div class="in"><button class="x" onclick="closeM()">×</button><span class="badge b-${a[5]}" style="position:static;align-self:flex-start">${L(a[5]).toUpperCase()}</span><h3>${esc(a[2])}</h3><i>${esc(a[3])} · ${a[4]}</i>
    <p class="price" style="font-size:20px">${fmt(it.price||0)} QUXO <span class="note">(${L('usd')(fmt((it.price||0)/1000))})</span></p><p class="left">${L('left')(lf,it.supply)}</p>
    <p class="note">${L('edition')}<br>${L('trade')}<br>${L('rent')}</p>
