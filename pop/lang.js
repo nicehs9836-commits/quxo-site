@@ -1,5 +1,12 @@
 // [English, 日本語, 简体中文, Español, Français]; Korean is the key
 const LANG={
+'스타터 팩':['Starter pack','スターターパック','新手礼包','Pack de inicio','Pack de démarrage'],
+'망치 3 + 섞기 3 + 이동 +5 3 + 무지개 별 1 · 지갑당 한 번':['3 Hammers + 3 Shuffles + 3 Moves +5 + 1 Rainbow star · once per wallet','ハンマー3 + シャッフル3 + 手数+5 3 + 虹の星1 · ウォレットごとに1回','锤子 3 + 洗牌 3 + 步数 +5 ×3 + 彩虹星 1 · 每个钱包限一次','3 martillos + 3 mezclas + 3 de +5 movimientos + 1 estrella arcoíris · una vez por billetera','3 marteaux + 3 mélanges + 3 coups +5 + 1 étoile arc-en-ciel · une fois par portefeuille'],
+'연말 한정 패키지':['Year-end bundle','年末限定パック','年末限定礼包','Pack de fin de año','Pack de fin d’année'],
+'망치·섞기·이동 +5·무지개 별 각 5개 · 1월 3일까지':['5 each of Hammer, Shuffle, Moves +5 and Rainbow star · until Jan 3','ハンマー・シャッフル・手数+5・虹の星 各5個 · 1月3日まで','锤子、洗牌、步数 +5、彩虹星 各 5 个 · 截至 1 月 3 日','5 de cada: martillo, mezcla, +5 movimientos y estrella arcoíris · hasta el 3 de enero','5 de chaque : marteau, mélange, coups +5 et étoile arc-en-ciel · jusqu’au 3 janvier'],
+'이동 +5 사고 이어하기':['Buy Moves +5 and continue','手数+5を買って続ける','购买步数 +5 继续','Comprar +5 movimientos y continuar','Acheter des coups +5 et continuer'],
+'1월 1일부터 {0} QUXO':['From Jan 1: {0} QUXO','1月1日から {0} QUXO','1 月 1 日起 {0} QUXO','Desde el 1 de enero: {0} QUXO','Dès le 1er janvier : {0} QUXO'],
+'보유 중':['Owned','所持中','已拥有','En posesión','Possédé'],
 'QUXO 상점':['QUXO Shop','QUXOショップ','QUXO 商店','Tienda QUXO','Boutique QUXO'],
 'QUXO 피버!':['QUXO Fever!','QUXOフィーバー！','QUXO 狂热！','¡Fiebre QUXO!','Fièvre QUXO !'],
 'QUXO가 부족해요.':['Not enough QUXO.','QUXOが足りません。','QUXO 不足。','No tienes suficiente QUXO.','Pas assez de QUXO.'],

@@ -1,5 +1,12 @@
 // [English, 日本語, 简体中文, Español, Français]; Korean is the key
 const LANG={
+'스타터 팩':['Starter pack','スターターパック','新手礼包','Pack de inicio','Pack de démarrage'],
+'핵미사일 2 + 골드 보급 3 + 생명 보급 3 · 지갑당 한 번':['2 Nukes + 3 Gold supplies + 3 Life supplies · once per wallet','核ミサイル2 + ゴールド補給3 + ライフ補給3 · ウォレットごとに1回','核弹 2 + 金币补给 3 + 生命补给 3 · 每个钱包限一次','2 misiles nucleares + 3 suministros de oro + 3 de vida · una vez por billetera','2 missiles nucléaires + 3 ravitaillements d’or + 3 de vie · une fois par portefeuille'],
+'연말 한정 패키지':['Year-end bundle','年末限定パック','年末限定礼包','Pack de fin de año','Pack de fin d’année'],
+'레이저 포탑 + 핵미사일 5 + 골드 보급 5 · 1월 3일까지':['Laser Turret + 5 Nukes + 5 Gold supplies · until Jan 3','レーザータレット + 核ミサイル5 + ゴールド補給5 · 1月3日まで','激光炮塔 + 核弹 5 + 金币补给 5 · 截至 1 月 3 日','Torreta láser + 5 misiles nucleares + 5 suministros de oro · hasta el 3 de enero','Tourelle laser + 5 missiles nucléaires + 5 ravitaillements d’or · jusqu’au 3 janvier'],
+'생명 +10으로 이어하기 ({0}개)':['Continue with +10 lives ({0} left)','ライフ+10で続ける（{0}個）','用生命 +10 继续（{0} 个）','Continuar con +10 vidas ({0})','Continuer avec +10 vies ({0})'],
+'생명 보급 사고 이어하기':['Buy Life supplies and continue','ライフ補給を買って続ける','购买生命补给继续','Comprar vidas y continuar','Acheter des vies et continuer'],
+'1월 1일부터 {0} QUXO':['From Jan 1: {0} QUXO','1月1日から {0} QUXO','1 月 1 日起 {0} QUXO','Desde el 1 de enero: {0} QUXO','Dès le 1er janvier : {0} QUXO'],
 'QUXO 상점':['QUXO Shop','QUXOショップ','QUXO 商店','Tienda QUXO','Boutique QUXO'],
 'QUXO가 부족해요.':['Not enough QUXO.','QUXOが足りません。','QUXO 不足。','No tienes suficiente QUXO.','Pas assez de QUXO.'],
 'USDT가 부족해요.':['Not enough USDT.','USDTが足りません。','USDT 不足。','No tienes suficiente USDT.','Pas assez d’USDT.'],

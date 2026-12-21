@@ -2,7 +2,7 @@
 'use strict';
 let LANG = 'ko'; try { LANG = (localStorage.getItem('quxo-lang') || navigator.language || 'ko').startsWith('ko') ? 'ko' : 'en'; } catch {}
 const STR = {
-  ko: { start: '게임 시작', cont: '이어하기', newGame: '처음부터', howto: '조작법', beta: '테스트 중', tagline: '네온 도시를 질주하라. 미션을 깨고, 경찰을 따돌리고, 차를 모아라.',
+  ko: { bailUsed: n => `🪪 보석 카드로 바로 풀려났어요 · 남은 카드 ${n}장`, bailHave: n => `가진 카드 ${n}장`, priceUp: p => `1월 1일부터 ${p} QUXO`, bustedTip: '💡 보석 카드가 있으면 벌금 없이 풀려나요 (NEON MART › QUXO)', start: '게임 시작', cont: '이어하기', newGame: '처음부터', howto: '조작법', beta: '테스트 중', tagline: '네온 도시를 질주하라. 미션을 깨고, 경찰을 따돌리고, 차를 모아라.',
     enterHint: '「타기」 버튼(PC: E)을 누르면 차에 타요', wreckedHint: '차가 망가졌어요. E / 「내리기」 버튼으로 내리세요',
     btn: { ride: '타기', exit: '내리기', punch: '주먹', bat: '방망이', baton: '전기봉', run: '달리기', nitro: '부스터', drift: '드리프트', brake: '브레이크' }, tooFast: '너무 빨라요! 멈춘 뒤에 내리세요', rareFound: n => `⭐ 희귀차 「${n}」 발견! 차고(🔧)에 보관하면 컬렉션에 추가돼요`,
     wantedUp: '수배!', escaped: '경찰을 따돌렸다!', busted: 'BUSTED', bustedSub: n => `경찰서에서 풀려났어요 · 벌금 -$${n}`, bustedFail: '경찰에 잡혔어요', wrecked: '차가 망가졌어요!',
@@ -41,7 +41,7 @@ const STR = {
     talk: '루나 ⭐', tutSub: '지도의 ⭐(루나)를 찾아가면 스토리가 시작돼요',
     help: '<b>PC</b> · 걷기/운전 WASD·방향키 · 타기/내리기 E · 주먹(걸을 때) F 또는 Space · 드리프트 Space · 부스터/달리기 Shift · 일시정지 Esc<br><b>휴대폰</b> · 왼쪽 동그라미를 가고 싶은 방향으로 끌기 · 오른쪽 버튼은 이름 그대로예요 (걸을 때: 타기·주먹·달리기 / 운전할 때: 내리기·브레이크·부스터·드리프트)<br>사람을 때리면 쓰러졌다가 일어나서 도망가요. 경찰이 보면 수배가 올라가고, 가끔 맞서 싸우는 사람(💢)도 있어요.',
     note: '게임은 무료예요. 게임 속 돈($)은 게임 안에서만 쓰이고 QUXO로 바꿀 수 없어요. NEON MART의 💎 탭에서 QUXO로 한정 아이템을 살 수 있어요.' },
-  en: { start: 'Start', cont: 'Continue', newGame: 'New game', howto: 'Controls', beta: 'Beta', tagline: 'Rule the neon city. Run missions, lose the cops, collect rare rides.',
+  en: { bailUsed: n => `🪪 Bail card used: you walk free · ${n} left`, bailHave: n => `You have ${n}`, priceUp: p => `From Jan 1: ${p} QUXO`, bustedTip: '💡 A bail card lets you walk free with no fine (NEON MART › QUXO)', start: 'Start', cont: 'Continue', newGame: 'New game', howto: 'Controls', beta: 'Beta', tagline: 'Rule the neon city. Run missions, lose the cops, collect rare rides.',
     enterHint: 'Press “Get in” (PC: E) to take the car', wreckedHint: 'Car is wrecked. Get out with E / “Get out”',
     btn: { ride: 'Get in', exit: 'Get out', punch: 'Punch', bat: 'Bat', baton: 'Baton', run: 'Run', nitro: 'Boost', drift: 'Drift', brake: 'Brake' }, tooFast: 'Too fast! Stop before getting out', rareFound: n => `⭐ Rare car "${n}" found! Store it at the garage (🔧) to collect it`,
     wantedUp: 'Wanted!', escaped: 'You lost the cops!', busted: 'BUSTED', bustedSub: n => `Released from the station · fine -$${n}`, bustedFail: 'You got busted', wrecked: 'Your car is wrecked!',

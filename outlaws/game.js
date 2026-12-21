@@ -203,15 +203,15 @@ function setStars(n) { wanted._from = Math.max(wanted._from || 0, n); wanted.sta
 function clearWanted() { wanted.stars = 0; wanted.heat = 0; wanted._from = 0; for (const c of cars) if (c.role === 'cop') { c.role = 'traffic'; c.siren = 0; c.ai = { to: nodeOf(c.x, c.y), dir: 0, cruise: 200 }; } }
 function spawnCops() {
   if (!wanted.stars) return;
-  const want = [0, 1, 2, 3, 5, 7][wanted.stars], p = me();
+  const want = [0, 1, 2, 4, 6, 8][wanted.stars], p = me();
   let n = cars.filter(c => c.role === 'cop').length, tries = 0;
   while (n < want && tries++ < 20) {
     const i = ri(0, G - 1), j = ri(0, G - 1), pos = nodePos(i, j), d = dist(pos, p);
     if (!nodeOpen(i, j)) continue;
     if (d < 700 || d > 1400 || onScreen(pos, 100)) continue;
     const c = makeCar('police', pos.x, pos.y, headingTo(pos, p), { role: 'cop' });
-    c.ai = { to: { i, j }, dir: 0, cruise: 520 + wanted.stars * 40 };
-    if (wanted.stars >= 4) c.up = { eng: 2, grip: 1, nos: 0, arm: 2 };
+    c.ai = { to: { i, j }, dir: 0, cruise: 520 + wanted.stars * 40 + (wanted.stars >= 3 ? 60 : 0) };
+    if (wanted.stars >= 4) c.up = { eng: 3, grip: 2, nos: 0, arm: 2 }; else if (wanted.stars >= 3) c.up = { eng: 2, grip: 1, nos: 0, arm: 1 };
     cars.push(c); n++;
   }
 }
@@ -246,13 +246,17 @@ function stepWanted(dt) {
   if (time - wanted.lastSeen > 9 + wanted.stars * 1.5) { wanted.stars--; wanted.heat = wanted.stars; wanted.lastSeen = time; if (!wanted.stars) { toast(L('escaped'), 2200); onEscaped(); clearWanted(); } }
 }
 function busted() {
-  const lose = Math.floor(save.cash * .1);
+  if ((save.bail || 0) > 0) { // QUXO bail card: no fine, keep the car and the mission
+    save.bail--; clearWanted(); wanted.bustT = 0; toast(L('bailUsed', save.bail), 3200); sfx('cash'); persist(); return;
+  }
+  const lose = Math.floor(save.cash * .2);
   save.cash -= lose; save.stats.busted++;
   missionFail(L('bustedFail'));
   if (player.car) { const c = player.car; player.car = null; player.onFoot = true; c.role = 'parked'; }
   clearWanted(); wanted.bustT = 0;
   const rp = unlocked[1] ? POLICE : { x: GARAGE.x + 70, y: GARAGE.y }; player.x = rp.x; player.y = rp.y; player.onFoot = true;
   bigMsg(L('busted'), L('bustedSub', lose), '#3b8bff');
+  if (typeof QX !== 'undefined' && QX.tok) setTimeout(() => toast(L('bustedTip'), 3600), 2200);
   sfx('busted'); persist();
 }
 
@@ -260,7 +264,7 @@ function busted() {
 function damage(c, impact) {
   if (impact < 180) return;
   const st = carStats(c);
-  c.hp = Math.max(0, c.hp - (impact - 180) * .05 * st.arm);
+  c.hp = Math.max(0, c.hp - (impact - 180) * .05 * st.arm * (c === player.car && (save.story?.ch || 0) >= 3 ? 1.2 : 1));
   shake = Math.min(14, shake + impact / 60);
   for (let k = 0; k < 6; k++) parts.push({ x: c.x, y: c.y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .5) * 260, life: .4, col: '#ffd23b', size: 2 });
   if (c.role === 'player') { sfx('crash', impact); bankDrift(true); if (c.hp <= 0) toast(L('wrecked'), 2600); }

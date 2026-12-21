@@ -19,7 +19,7 @@ button.p{background:linear-gradient(#ffd866,#f2a72b);color:#2a1500;box-shadow:0 
 button:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 select{min-height:44px;border-radius:14px;border:0;background:#5b3dbf;color:var(--ink);font:700 16px system-ui,sans-serif;padding:0 12px}
-</style>
+.it small.up{display:block;color:#ffb86b;margin-top:4px}</style>
 <script src="/wallet-keep.js?v=1"></script>
 </head>
 <body>
@@ -96,7 +96,7 @@ select{min-height:44px;border-radius:14px;border:0;background:#5b3dbf;color:var(
 <style>#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#0b0f22e8;padding:10px 18px;border-radius:12px;font-weight:800;pointer-events:none;max-width:90%;text-align:center}#toast[hidden]{display:none}</style>
 <div id="toast" hidden role="status"></div>
 </div>
-<script src="lang.js"></script>
+<script src="lang.js?v=2"></script>
 <script>
 {
 'use strict'
@@ -113,7 +113,7 @@ const seeded=s=>()=>{s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imu
 
 // ---------- save
 const KEY='quxo-pop'
-const blank=()=>({lv:1,stars:{},best:{},free:{h:3,s:3,m:2,r:2},mute:false})
+const blank=()=>({lv:1,stars:{},best:{},free:{h:2,s:1,m:1,r:1},mute:false})
 let S=blank();try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lv)S={...S,...d,free:{...S.free,...d.free}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 
@@ -198,7 +198,7 @@ function bigLevel(n){const R=seeded(n*7919+31),nc=6,pos=(n-1)%10,pick=a=>a[R()*a
  if(!goals.length)goals.push({k:'score',n:Math.round(4400+4200*Math.max(0,d))})
  moves=Math.max(16,moves-Math.floor(Math.max(0,d)*3))
  const base=goals[0].k==='score'?goals[0].n:moves*200
- return{n,nc,kind,moves,goals,ice,box,st:[base,Math.round(base*1.5),Math.round(base*2.1)]}}
+ moves=Math.max(8,moves-(n>=20&&n%10===0?4:n>=31?3:n>=16?2:0));return{n,nc,kind,moves,goals,ice,box,st:[base,Math.round(base*1.5),Math.round(base*2.1)]}}
 function level(n){if(n>100)return bigLevel(n);const R=seeded(n*7919+31),nc=n<=12?5:6,pick=a=>a[R()*a.length|0]
  const cyc=['c','ice','score','box','mix'][(n-4)%5]
  let kind=n<=3?'score':cyc;if(kind==='ice'&&n<6)kind='c';if(kind==='box'&&n<11)kind='c';if(kind==='mix'&&n<21)kind=n<6?'c':'ice'
@@ -215,7 +215,7 @@ function level(n){if(n>100)return bigLevel(n);const R=seeded(n*7919+31),nc=n<=12
  if(icen){goals.push({k:'ice',n:icen});moves=Math.max(moves,clamp(Math.round(20+icen*.45),26,40)+(kind==='mix'?4:0))}if(boxn)goals.push({k:'box',n:boxn})
  moves=Math.max(16,moves-Math.floor(f*4))
  const base=goals[0].k==='score'?goals[0].n:moves*200
- return{n,nc,kind,moves,goals,ice,box,st:[base,Math.round(base*1.5),Math.round(base*2.1)]}}
+ moves=Math.max(8,moves-(n>=20&&n%10===0?4:n>=31?3:n>=16?2:0));return{n,nc,kind,moves,goals,ice,box,st:[base,Math.round(base*1.5),Math.round(base*2.1)]}}
 const ri0=(R,n)=>R()*n|0
 
 // ---------- board state
@@ -324,7 +324,7 @@ async function win(){G.pre=G.score;G.over=1;G.busy=1;await wait(400);FX.push({k:
  S.stars[n]=Math.max(S.stars[n]||0,st);S.best[n]=Math.max(S.best[n]||0,G.score);if(first){S.lv=Math.min(10001,n+1);if(n<=100?n%5===0:n%10===0){S.free.h++;S.free.s++;gift=tr('보상: 망치 1개, 섞기 1개')}}save()
  snd('win');modal(`<h2>${tr('레벨 {0} 성공!',n)}</h2><div class="stars">${[0,1,2].map(i=>i<st?'<b>★</b>':'★').join('')}</div><p>${tr('점수 {0}',fmt(G.score))}${gift?'<br>'+gift:''}</p><div class="row">${n<10000?`<button class="p" data-m="next">${tr('다음 레벨')}</button>`:''}</div><div class="row"><button data-m="again">${tr('다시 하기')}</button><button data-m="map">${tr('지도')}</button></div>`)}
 function lose(){G.over=1;G.busy=1;snd('lose');const m=have('m')
- modal(`<h2>${tr('이동 횟수를 다 썼어요')}</h2><div class="goalb">${goalHTML(1)}</div><p>${tr('조금만 더 하면 돼요!')}</p><div class="row"><button class="p" data-m="more" ${m?'':'disabled'}>${tr('이동 +5 쓰기 ({0}개)',m)}</button></div><div class="row"><button data-m="again">${tr('다시 하기')}</button><button data-m="map">${tr('지도')}</button></div>${m?'':`<div class="row"><button data-m="shop">${tr('QUXO 상점')}</button></div>`}`)}
+ modal(`<h2>${tr('이동 횟수를 다 썼어요')}</h2><div class="goalb">${goalHTML(1)}</div><p>${tr('조금만 더 하면 돼요!')}</p><div class="row"><button class="p" data-m="more" ${m?'':'disabled'}>${tr('이동 +5 쓰기 ({0}개)',m)}</button></div><div class="row"><button data-m="again">${tr('다시 하기')}</button><button data-m="map">${tr('지도')}</button></div>${m?'':`<div class="row"><button class="p" data-m="buymoves">➕ ${tr('이동 +5 사고 이어하기')}</button></div>`}`)}
 
 // ---------- boosters: free ones first, then ones bought with QUXO
 const BOOST={h:'p_hammer',s:'p_shuffle',m:'p_moves',r:'p_rainbow'},have=k=>(S.free[k]||0)+(paid[BOOST[k]]||0)
@@ -432,6 +432,7 @@ $('pb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const 
  if(m==='close'){$('pop').hidden=true;return}
  
  if(m==='next'){$('pop').hidden=true;return start(G.n+1)}if(m==='again'){$('pop').hidden=true;return start(G.n)}if(m==='map')return map();if(m==='shop')return openShop()
+ if(m==='buymoves'){openShop();back0='lose';want={x:SHOP.find(i=>i.id==='p_moves')};shop();return}
  if(m==='more'){if(!await spend('m'))return;$('pop').hidden=true;G.moves+=5;G.over=0;G.busy=0;ui();toast(tr('이동 +5'));return}
  if(m==='resume'){$('pop').hidden=true;return}}
 $('tGo').onclick=()=>{audio();start(Math.min(10000,S.lv))};$('tMap').onclick=()=>{audio();map()};$('bR').onclick=()=>{audio();rainbow()};$('tShop').onclick=()=>{audio();openShop()}
@@ -444,17 +445,19 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&st==='panel')back()})
 
 // ---------- wallet and QUXO shop (on quxo.me it is real; elsewhere it is a rehearsal)
 const LIVE=/(^|\.)quxo\.me$/.test(location.hostname),API='https://app.quxo.me/api',TK='quxo-world-login'
-const SHOP=[{id:'p_hammer',k:'h',ic:'🔨',n:'망치 5개',d:'동물 하나를 골라 바로 터뜨려요',p:1000},{id:'p_shuffle',k:'s',ic:'🔀',n:'섞기 5개',d:'판 전체를 새로 섞어요',p:1000},{id:'p_moves',k:'m',ic:'➕',n:'이동 +5 3개',d:'이동을 다 썼을 때 5번 더 해요',p:1000},{id:'p_rainbow',k:'r',ic:'🌈',n:'무지개 별 3개',d:'레벨을 무지개 별을 들고 시작해요',p:1500}]
-let tok=null,addr='',prov=null,busy=false,msg='',want=null,open=null,usdtOn=false
+const SHOP=[{id:'p_start',ic:'🎁',n:'스타터 팩',d:'망치 3 + 섞기 3 + 이동 +5 3 + 무지개 별 1 · 지갑당 한 번',p:1000,one:1},{id:'p_xmas',ic:'🎄',n:'연말 한정 패키지',d:'망치·섞기·이동 +5·무지개 별 각 5개 · 1월 3일까지',p:6000,one:1},{id:'p_hammer',k:'h',ic:'🔨',n:'망치 5개',d:'동물 하나를 골라 바로 터뜨려요',p:1000},{id:'p_shuffle',k:'s',ic:'🔀',n:'섞기 5개',d:'판 전체를 새로 섞어요',p:1000},{id:'p_moves',k:'m',ic:'➕',n:'이동 +5 3개',d:'이동을 다 썼을 때 5번 더 해요',p:1000},{id:'p_rainbow',k:'r',ic:'🌈',n:'무지개 별 3개',d:'레벨을 무지개 별을 들고 시작해요',p:1500}]
+let tok=null,addr='',prov=null,busy=false,msg='',want=null,open=null,usdtOn=false,PRICES={},NEXT=null,mine=new Set(),back0=null
+const price=x=>PRICES[x.id]??x.p
 try{const t=JSON.parse(localStorage.getItem(TK));if(t&&t.token)tok=t}catch{}
 const setTok=t=>{tok=t;try{t?localStorage.setItem(TK,JSON.stringify(t)):localStorage.removeItem(TK)}catch{}}
 const short=w=>w.slice(0,4)+'…'+w.slice(-4),nap=ms=>new Promise(r=>setTimeout(r,ms)),phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 const RW='TEST1111111111111111111111111111111111QUXO'
 let M=null;const demo=async(p,b)=>{await nap(150);if(!M){M={q:20000,u:20,own:{},used:{},n:0,o:{}};try{Object.assign(M,JSON.parse(localStorage.getItem('quxo-pop-rehearsal')))}catch{}}const keep=()=>{try{localStorage.setItem('quxo-pop-rehearsal',JSON.stringify(M))}catch{}},no=e=>{throw Error(e)},PK={p_hammer:5,p_shuffle:5,p_moves:3,p_rainbow:3}
- const left=()=>Object.fromEntries(SHOP.map(x=>[x.id,(M.own[x.id]||0)*PK[x.id]-(M.used[x.id]||0)]))
+ const BN={p_start:{p_hammer:3,p_shuffle:3,p_moves:3,p_rainbow:1},p_xmas:{p_hammer:5,p_shuffle:5,p_moves:5,p_rainbow:5}}
+ const left=()=>Object.fromEntries(SHOP.filter(x=>PK[x.id]).map(x=>[x.id,(M.own[x.id]||0)*PK[x.id]+(M.own.p_start||0)*BN.p_start[x.id]+(M.own.p_xmas||0)*BN.p_xmas[x.id]-(M.used[x.id]||0)]))
  switch(p.split('?')[0]){case'/shop/config':return{open:true,usdt:true,items:Object.fromEntries(SHOP.map(x=>[x.id,x.p]))}
-  case'/shop/owned':return{items:[],pop:left()}
-  case'/shop/order':{const x=SHOP.find(i=>i.id===b.item);if(b.pay==='usdt'?M.u<x.p/1e3:M.q<x.p)no(b.pay);const id='o'+ ++M.n;M.o[id]=[x.id,b.pay,x.p];keep();return{id,tx:'x',price:x.p}}
+  case'/shop/owned':return{items:Object.keys(M.own).filter(k=>BN[k]),pop:left()}
+  case'/shop/order':{const x=SHOP.find(i=>i.id===b.item);if(x.one&&M.own[x.id])no('owned');if(b.pay==='usdt'?M.u<x.p/1e3:M.q<x.p)no(b.pay);const id='o'+ ++M.n;M.o[id]=[x.id,b.pay,x.p];keep();return{id,tx:'x',price:x.p}}
   case'/shop/submit':{const [i,pay,pr]=M.o[b.id];M.own[i]=(M.own[i]||0)+1;if(pay==='usdt')M.u=+(M.u-pr/1e3).toFixed(3);else M.q-=pr;delete M.o[b.id];keep();return{sig:'x'}}
   case'/shop/status':return{status:'paid'}
   case'/world/nonce':return{id:'n'};case'/world/login':return{token:'t',wallet:RW,save:null,rev:0};case'/world/logout':return{}
@@ -470,22 +473,22 @@ async function login(k){if(busy)return;busy=true;msg=tr('지갑에서 확인해 
   const w=addr,{id}=await api('/world/nonce',{});msg=tr('지갑에서 서명해 주세요. 돈은 나가지 않아요.');shop();let s
   try{const x=await prov.signMessage(new TextEncoder().encode(`QUXO World login|${w}|${id}`),'utf8');s=btoa(String.fromCharCode(...(x.signature||x)))}catch{msg=tr('서명을 취소했어요.');return}
   const r=await api('/world/login',{id,wallet:w,sig:s});setTok({token:r.token,wallet:r.wallet});msg='';await owned()}catch(e){msg=tr(ERR[e.message]||'연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.')}finally{busy=false;if(st==='panel')shop()}}
-async function owned(){if(!tok)return;const w=tok.wallet,d=await api('/shop/owned?wallet='+w);if(tok?.wallet!==w)return;paid=d.pop||{};if(st==='panel')shop();ui()}
-async function config(){try{const c=await api('/shop/config');open=c.open;usdtOn=c.usdt;for(const x of SHOP)x.on=!!c.items[x.id]}catch{open=false}if(st==='panel')shop()}
-function openShop(){$('pop').hidden=true;show('panel');want=null;config();owned().catch(()=>{});shop()}
-function back(){want=null;msg='';G?show('play'):S&&map()}
+async function owned(){if(!tok)return;const w=tok.wallet,d=await api('/shop/owned?wallet='+w);if(tok?.wallet!==w)return;paid=d.pop||{};mine=new Set(d.items||[]);if(st==='panel')shop();ui()}
+async function config(){try{const c=await api('/shop/config');open=c.open;usdtOn=c.usdt;PRICES=c.items||{};NEXT=c.next||null;for(const x of SHOP)x.on=!!c.items[x.id]}catch{open=false}if(st==='panel')shop()}
+function openShop(){back0=null;$('pop').hidden=true;show('panel');want=null;config();owned().catch(()=>{});shop()}
+function back(){want=null;msg='';if(back0==='lose'&&G&&G.over){back0=null;show('play');lose();return}G?show('play'):S&&map()}
 function shop(){const w=tok&&tok.wallet,on=SHOP.filter(x=>x.on||!LIVE&&open!==false)
  $('panel').innerHTML=`<div class="hd"><h2>${tr('QUXO 상점')}</h2><button data-k="back">${tr('닫기')}</button></div>`+(LIVE?'':`<p class="note">${tr('시험판이에요. 시험용 지갑으로 구매를 미리 눌러볼 수 있고 실제 돈은 나가지 않아요.')}</p>`)
  +`<div class="wal">${w?`<p>${tr('{0} 지갑으로 연결됐어요.','<b>'+esc(short(w))+'</b>')}</p><div class="row"><button data-k="out">${tr('연결 끊기')}</button></div>`:`<p>${tr('지갑을 연결하면 아이템을 살 수 있어요. 게임은 지갑 없이도 무료로 할 수 있어요.')}</p><div class="row">${LIVE?`<button class="p" data-l="p">${tr('{0} 연결','Phantom')}</button><button data-l="s">${tr('{0} 연결','Solflare')}</button>`:`<button class="p" data-l="t">${tr('시험용 지갑 연결')}</button>`}</div>`}<p class="msg" role="status">${esc(msg)}</p></div>`
  +(open===false?`<p>${tr('지금은 상점이 쉬는 중이에요.')}</p>`:on.length?'':`<p>${tr('불러오는 중')}</p>`)
- +on.map(x=>`<div class="it"><div class="ic" aria-hidden="true">${x.ic}</div><div><b>${tr(x.n)}</b><small>${tr(x.d)}<br>${tr('가진 개수 {0}',have(x.k))}</small><div class="row"><button class="p" data-b="${x.id}">${fmt(x.p)} QUXO</button></div></div></div>`).join('')
+ +on.map(x=>{const has=x.one&&mine.has(x.id),up=!has&&NEXT&&NEXT.items[x.id]&&NEXT.items[x.id]!==price(x);return`<div class="it"><div class="ic" aria-hidden="true">${x.ic}</div><div><b>${tr(x.n)}</b><small>${tr(x.d)}${x.k?'<br>'+tr('가진 개수 {0}',have(x.k)):''}</small>${up?`<small class="up">${tr('1월 1일부터 {0} QUXO',fmt(NEXT.items[x.id]))}</small>`:''}<div class="row"><button class="p" data-b="${x.id}" ${has?'disabled':''}>${has?tr('보유 중'):fmt(price(x))+' QUXO'}</button></div></div></div>`}).join('')
  +(want?buyBox():'')+`<p style="color:var(--dim)">${tr('산 아이템은 지갑에 묶이고, 되팔거나 환불할 수 없어요. 대금은 QUXO 판매 지갑으로 들어가요.')}</p>`}
 const usd=p=>String(+(p/1e3).toFixed(3))
-function buyBox(){const x=want.x;return`<div class="buy" id="info"><b>${tr(x.n)}</b><p>${fmt(x.p)} QUXO (${usd(x.p)} USDT)</p><p class="msg" role="status">${esc(want.s||tr('무엇으로 살까요? 네트워크 수수료는 SOL로 조금 나가요.'))}</p><div class="row">${want.end?'':`${usdtOn?`<button class="p" data-y="usdt" ${busy?'disabled':''}>${usd(x.p)} USDT</button>`:''}<button class="p" data-y="quxo" ${busy?'disabled':''}>${fmt(x.p)} QUXO</button>`}<button data-y="" ${busy?'disabled':''}>${tr('닫기')}</button></div></div>`}
+function buyBox(){const x=want.x,P=price(x);return`<div class="buy" id="info"><b>${tr(x.n)}</b><p>${fmt(P)} QUXO (${usd(P)} USDT)</p><p class="msg" role="status">${esc(want.s||tr('무엇으로 살까요? 네트워크 수수료는 SOL로 조금 나가요.'))}</p><div class="row">${want.end?'':`${usdtOn?`<button class="p" data-y="usdt" ${busy?'disabled':''}>${usd(P)} USDT</button>`:''}<button class="p" data-y="quxo" ${busy?'disabled':''}>${fmt(P)} QUXO</button>`}<button data-y="" ${busy?'disabled':''}>${tr('닫기')}</button></div></div>`}
 async function buy(pay){if(busy||!want)return;const x=want.x,say=(s,end)=>{want={x,s,end};if(st==='panel'){const y=$('panel').scrollTop;shop();$('panel').scrollTop=y}}
  if(!prov||addr!==tok?.wallet){busy=true;const ok=await link(LIVE?(wallets().p?'p':'s'):'t');busy=false;if(!ok)return say(msg);if(addr!==tok?.wallet)return say(tr('로그인한 지갑과 달라요. 연결을 끊고 다시 연결해 주세요.'))}
  busy=true;let sent=false;const w=addr
- try{say(tr('결제를 준비하고 있어요.'));const[lib,o]=await Promise.all([LIVE?import('../pay.js'):{parse:t=>t,encode:t=>t},api('/shop/order',{wallet:w,item:x.id,pay})]);if(o.price!=null&&o.price!==x.p)throw Error('order');const tx=lib.parse(o.tx);say(tr('지갑에서 승인해 주세요.'));let s
+ try{say(tr('결제를 준비하고 있어요.'));const[lib,o]=await Promise.all([LIVE?import('../pay.js'):{parse:t=>t,encode:t=>t},api('/shop/order',{wallet:w,item:x.id,pay})]);if(o.price!=null&&o.price>price(x))throw Error('order');const tx=lib.parse(o.tx);say(tr('지갑에서 승인해 주세요.'));let s
   try{s=(await prov.signTransaction(tx))||tx}catch{busy=false;return say(tr('결제를 취소했어요.'))}
   if(addr!==w){busy=false;return say(tr('지갑이 바뀌어서 멈췄어요. 돈은 나가지 않았어요.'),1)}
   say(tr('결제를 확인하고 있어요.'));sent=true

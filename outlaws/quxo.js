@@ -15,6 +15,9 @@ const QITEMS = [
   { id: 'n_smoke_q', img: 'q_smoke', one: 1, ko: ['퀀텀 연기', '드리프트할 때 금색·청록 연기가 얽혀 나와요'], en: ['Quantum smoke', 'Gold and cyan drift smoke, entangled'] },
   { id: 'n_cash', img: 'q_cash', ko: ['게임 머니 $5,000', '게임 속 $만 늘어나요 (QUXO로 바꿀 수 없어요)'], en: ['$5,000 game cash', 'In-game $ only (cannot be turned back into QUXO)'] },
   { id: 'n_pack', img: 'q_pack', ko: ['스타터 팩', '$3,000 + 수리 키트 3 + 부스터 탱크 3 + 연막탄 2'], en: ['Starter pack', '$3,000 + 3 repair kits + 3 boost tanks + 2 smoke bombs'] },
+  { id: 'n_start', img: 'q_pack', one: 1, ko: ['스타터 팩 (첫 구매 할인)', '$3,000 + 수리 키트 3 + 부스터 탱크 3 + 연막탄 2 · 지갑당 한 번'], en: ['Starter pack (first-buy deal)', '$3,000 + 3 repair kits + 3 boost tanks + 2 smoke bombs · once per wallet'] },
+  { id: 'n_xmas', img: 'q_hood_gold', one: 1, ko: ['연말 한정 패키지', 'QUXO 후드 + QUXO 네온 + 게임 머니 $10,000 · 1월 3일까지'], en: ['Year-end bundle', 'QUXO hoodie + QUXO neon + $10,000 game cash · until Jan 3'] },
+  { id: 'n_bail', img: 'i_bribe', ko: ['보석 카드 3장', '체포돼도 벌금 없이 차와 미션을 지켜요'], en: ['3 Bail cards', 'Get busted without a fine and keep your car and mission'] },
   { id: 'n_box', img: 'q_box', box: 1, ko: ['QUXO 선물상자', '열면 아래 확률표대로 하나가 나와요'], en: ['QUXO gift box', 'Gives one reward from the odds table below'] },
 ];
 const QBOX_NAMES = { cos: ['상자 전용 희귀 꾸미기 1개 (8종 중 같은 확률)', 'One box-only rare style (8 kinds, equal chance)'], bribe: ['뇌물 봉투 2개', '2 bribe envelopes'], smoke: ['연막탄 3개', '3 smoke bombs'], cash: ['게임 머니 $2,000', '$2,000 game cash'], kit: ['수리 키트 2개 + 부스터 탱크 2개', '2 repair kits + 2 boost tanks'] };
@@ -30,20 +33,21 @@ const QDEMO_W = 'NeonTestWa11et1111111111111111111111111111';
 const QD = (() => { try { return JSON.parse(localStorage.getItem('neonOutlaws.qdemo')) || { own: [], orders: [], nbox: [] }; } catch { return { own: [], orders: [], nbox: [] }; } })();
 const qdKeep = () => { try { localStorage.setItem('neonOutlaws.qdemo', JSON.stringify(QD)); } catch {} };
 const QODDS_DEMO = { cos: 10, bribe: 15, smoke: 20, cash: 25, kit: 30 }, QCOS_DEMO = ['hood:purple', 'hood:red', 'hood:white', 'glow:gold', 'glow:purple', 'glow:rainbow', 'smoke:gold', 'smoke:purple'];
-const QPRICE_DEMO = { n_hood_quxo: 3000, n_hood_holo: 3000, n_glow_quxo: 3000, n_smoke_q: 2000, n_car_q: 20000, n_cash: 1000, n_pack: 1500, n_box: 500 };
+const QPRICE_DEMO = { n_hood_quxo: 3000, n_hood_holo: 3000, n_glow_quxo: 3000, n_smoke_q: 2000, n_car_q: 20000, n_cash: 1000, n_pack: 1500, n_box: 500, n_start: 900, n_xmas: 6000, n_bail: 1000 };
+const QREP_DEMO = ['n_cash', 'n_pack', 'n_box', 'n_bail'], QCLAIM_DEMO = [...QREP_DEMO, 'n_start', 'n_xmas'];
 function qDemo(path, b) {
   const no = e => { throw Error(e); };
   if (path === '/shop/config') return { open: true, items: QPRICE_DEMO, nbox: QODDS_DEMO, nboxCos: QCOS_DEMO };
-  if (path.startsWith('/shop/owned')) return { items: QD.own, nbox: QD.nbox.map(x => x.r) };
+  if (path.startsWith('/shop/owned')) return { items: [...QD.own, ...(QD.own.includes('n_xmas') ? ['n_hood_quxo', 'n_glow_quxo'] : [])], nbox: QD.nbox.map(x => x.r) };
   if (path === '/world/nonce') return { id: 'n' };
   if (path === '/world/login') return { token: 't', wallet: QDEMO_W };
   if (path === '/world/logout') return {};
-  if (path === '/shop/order') { if (!QPRICE_DEMO[b.item]) no('item'); if (!['n_cash', 'n_pack', 'n_box'].includes(b.item) && QD.own.includes(b.item)) no('owned'); return { id: 'o' + Date.now(), price: QPRICE_DEMO[b.item], tx: b.item }; }
+  if (path === '/shop/order') { if (!QPRICE_DEMO[b.item]) no('item'); if (!QREP_DEMO.includes(b.item) && QD.own.includes(b.item)) no('owned'); return { id: 'o' + Date.now(), price: QPRICE_DEMO[b.item], tx: b.item }; }
   if (path === '/shop/submit') { const item = b.tx, id = b.id; QD.orders.push({ id, item, claimed: false });
     if (item === 'n_box') { let n = Math.random() * 100, k = Object.keys(QODDS_DEMO).find(k => (n -= QODDS_DEMO[k]) < 0) || 'kit'; if (k === 'cos') k = 'cos:' + pick(QCOS_DEMO); QD.nbox.push({ id, r: k }); }
-    else if (!['n_cash', 'n_pack'].includes(item)) QD.own.push(item); qdKeep(); return { sig: 'x' }; }
+    else if (!QREP_DEMO.includes(item)) QD.own.push(item); qdKeep(); return { sig: 'x' }; }
   if (path === '/shop/status') return { status: 'paid' };
-  if (path === '/world/nclaim') { const out = []; for (const o of QD.orders) if (!o.claimed && ['n_cash', 'n_pack', 'n_box'].includes(o.item)) { o.claimed = true; out.push({ id: o.id, item: o.item, result: (QD.nbox.find(x => x.id === o.id) || {}).r || null }); } qdKeep(); return { claims: out }; }
+  if (path === '/world/nclaim') { const out = []; for (const o of QD.orders) if (!o.claimed && QCLAIM_DEMO.includes(o.item)) { o.claimed = true; out.push({ id: o.id, item: o.item, result: (QD.nbox.find(x => x.id === o.id) || {}).r || null }); } qdKeep(); return { claims: out }; }
   no('server');
 }
 async function qApi(path, body) {
@@ -78,6 +82,9 @@ function qPass(on) {
 function qGrant(c) { // one bundle, handed out by the server exactly once
   const K = LANG === 'ko', add = (id, n) => { save.inv[id] = Math.min(20, (save.inv[id] || 0) + n); };
   if (c.item === 'n_cash') { save.cash += 5000; return '💰 +$5,000'; }
+  if (c.item === 'n_bail') { save.bail = (save.bail || 0) + 3; return '🪪 ' + (K ? '보석 카드 +3' : 'Bail cards +3'); }
+  if (c.item === 'n_xmas') { save.cash += 10000; return '🎄 ' + (K ? '연말 패키지 · $10,000' : 'Year-end bundle · $10,000'); }
+  if (c.item === 'n_start') { save.cash += 3000; add('repair', 3); add('nitro', 3); add('smoke', 2); return '🎒 ' + (K ? '스타터 팩' : 'Starter pack'); }
   if (c.item === 'n_pack') { save.cash += 3000; add('repair', 3); add('nitro', 3); add('smoke', 2); return '🎒 ' + qT(QITEMS[6])[0]; }
   const r = c.result || 'kit';
   if (r === 'bribe') { add('bribe', 2); return '🎁 ' + QBOX_NAMES.bribe[K ? 0 : 1]; }
@@ -121,7 +128,7 @@ async function qLogin(k) {
   } catch (e) { QX.msg = L('qxConnFail'); } finally { QX.busy = false; qRender(); }
 }
 async function qLogout() { window.QXKeep?.clear(); const t = QX.tok; qSetTok(null); QX.addr = ''; QX.owned = {}; try { await QX.prov?.disconnect(); } catch {} QX.prov = null; if (t) qApi('/world/logout', { token: t.token }).catch(() => {}); qRender(); }
-async function qConfig() { try { const c = await qApi('/shop/config'); QX.open = c.open; QX.prices = c.items || {}; QX.odds = c.nbox || null; QX.oddsCos = c.nboxCos || []; } catch { QX.open = false; } qRender(); }
+async function qConfig() { try { const c = await qApi('/shop/config'); QX.open = c.open; QX.prices = c.items || {}; QX.next = c.next || null; QX.odds = c.nbox || null; QX.oddsCos = c.nboxCos || []; } catch { QX.open = false; } qRender(); }
 
 // ---- buying ----
 const QERR = { quxo: 'qxErrQuxo', sol: 'qxErrSol', pending: 'qxErrPending', closed: 'qxErrClosed', slow: 'qxErrSlow', order: 'qxErrOrder', rejected: 'qxErrRejected', owned: 'qxErrOwned' };
@@ -133,7 +140,7 @@ async function qBuy() {
   try {
     say(L('qxPreparing'));
     const [lib, o] = await Promise.all([QX.LIVE ? import('../pay.js') : { parse: t => t, encode: t => t }, qApi('/shop/order', { wallet: w, item: x.id, pay: 'quxo' })]);
-    if (o.price != null && o.price !== price) throw Error('order');
+    if (o.price != null && o.price > price) throw Error('order');
     const tx = lib.parse(o.tx); say(L('qxApprove')); let s;
     try { s = (await QX.prov.signTransaction(tx)) || tx; } catch { QX.busy = false; return say(L('qxCancelled')); }
     if (QX.addr !== w) { QX.busy = false; return say(L('qxWalletChanged'), 1); }
@@ -161,8 +168,8 @@ function qRender() {
   else if (QX.open === null) h += `<p>${L('qxLoading')}</p>`;
   else {
     h += `<div class="sgrid">` + QITEMS.filter(x => QX.prices[x.id]).map(x => {
-      const has = x.one && QX.owned[x.id], p = QX.prices[x.id], [nm, ds] = qT(x);
-      return `<div class="scard qcard"><div class="sart"><img src="art/${x.img}.webp?v=1" alt=""></div><b>${nm}</b><small>${ds}</small>${x.box && QX.odds ? qOdds() : ''}<button ${has || !w ? 'disabled' : ''} onclick="qWant('${x.id}')">${has ? L('itOwned') : qfmt(p) + ' QUXO'}</button></div>`;
+      const has = x.one && QX.owned[x.id], p = QX.prices[x.id], [nm, ds] = qT(x), up = !has && QX.next && QX.next.items[x.id] && QX.next.items[x.id] !== p;
+      return `<div class="scard qcard"><div class="sart"><img src="art/${x.img}.webp?v=1" alt=""></div><b>${nm}</b><small>${ds}${x.id === 'n_bail' ? '<br>' + L('bailHave', save.bail || 0) : ''}</small>${up ? `<small class="qup">${L('priceUp', qfmt(QX.next.items[x.id]))}</small>` : ''}${x.box && QX.odds ? qOdds() : ''}<button ${has || !w ? 'disabled' : ''} onclick="qWant('${x.id}')">${has ? L('itOwned') : qfmt(p) + ' QUXO'}</button></div>`;
     }).join('') + '</div>';
     if (QX.want) { const x = QX.want.x, p = QX.prices[x.id];
       h += `<div class="qbuy" id="qbuy"><b>${qT(x)[0]}</b><p>${qfmt(p)} QUXO <small>(≈ ${+(p / 1000).toFixed(3)} USDT)</small></p><p class="qmsg">${qEsc(QX.want.s || L('qxFeeNote'))}</p><div class="grow2">${QX.want.end ? '' : `<button ${QX.busy ? 'disabled' : ''} onclick="qBuy()">${L('qxPay', qfmt(p))}</button>`}<button class="gs" ${QX.busy ? 'disabled' : ''} onclick="QX.want=null;qRender()">${L('close')}</button></div></div>`; }

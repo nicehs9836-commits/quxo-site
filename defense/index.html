@@ -117,7 +117,7 @@ select{min-height:44px;border-radius:10px;border:0;background:#2c3a2a;color:var(
 .odds{background:#18211a;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--dim)}.odds b{color:var(--ink)}
 .buy{position:sticky;bottom:0;background:#f3efdf;color:#211500;border-radius:16px;padding:14px;margin-top:10px}.buy .msg{color:#8f3d00}.buy p{margin:4px 0 10px}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#0b0f0ae8;padding:10px 18px;border-radius:12px;font-weight:800;pointer-events:none;max-width:90%;text-align:center}
-</style>
+.it small.up{display:block;color:#ffb86b;margin-top:4px}</style>
 <script src="/wallet-keep.js?v=1"></script>
 </head>
 <body>
@@ -136,7 +136,7 @@ select{min-height:44px;border-radius:10px;border:0;background:#2c3a2a;color:var(
 <div id="toast" hidden role="status"></div>
 <div id="tut" hidden><div id="tutHole" hidden></div><div id="tutBox"><div class="spk ph" id="tutSpk" aria-hidden="true"></div><div class="bub"><h3 id="tutWho"></h3><p id="tutTxt" aria-live="polite"></p><div class="bt" id="tutBt"></div></div></div></div>
 </div>
-<script src="lang.js"></script>
+<script src="lang.js?v=2"></script>
 <script>
 {
 'use strict'
@@ -273,7 +273,7 @@ function genMap(n){const R=seeded(n*104729+7),w=((n-1)/10|0)%10,cells=[];let c=1
  const path=new Set(cells.filter(([c,r])=>r>=0&&r<ROWS).map(([c,r])=>r*COLS+c)),deco=[]
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(!path.has(r*COLS+c)&&R()<.12)deco.push({c,r,k:R()*4|0,s:.5+R()*.4,a:R()*TAU})
  return{w,cells,path,deco}}
-function genWaves(n0){const n=D(n0),R=seeded(n0*7919+3),N=Math.min(14,6+(n/8|0)),types=EORDER.slice(0,Math.min(EORDER.length,2+(n/3|0))),hpK=1+(n-1)*.075+Math.max(0,n-50)*.04,W=[]
+function genWaves(n0){const n=D(n0),R=seeded(n0*7919+3),N=Math.min(14,6+(n/8|0)),types=EORDER.slice(0,Math.min(EORDER.length,2+(n/3|0))),hpK=(1+(n-1)*.075+Math.max(0,n-50)*.04)*(n0>=51?1.25:n0>=21?1.15:1),W=[]
  for(let i=0;i<N;i++){const grp=[],k=1+(i/3|0),pick=()=>types[R()*types.length|0];const main=i<2?types[0]:pick(),cnt=Math.round(((main==='drone'?20:main==='tank'||main==='jet'?6:13)+i*1.6+n*.1)*1)
   grp.push({k:main,n:cnt,gap:main==='drone'?.22:main==='tank'?.9:.42});if(i>2&&R()<.6){const s=pick();grp.push({k:s,n:Math.round(cnt*.6),gap:.6})}
   if(i===N-1&&n0%10===0)grp.push({k:n0%20===0?'gunship':'boss',n:1+(n>=60?1:0),gap:4})
@@ -282,7 +282,7 @@ function genWaves(n0){const n=D(n0),R=seeded(n0*7919+3),N=Math.min(14,6+(n/8|0))
 // ---------- game state
 let G=null,st='title',T=0,TS=40,OX=0,OY=0,VW=0,VH=0,DPR=1,BG=null,selCell=null,selTw=null,mode='',dragging=false
 let items={nuke:0,gold:0,life:0},owned={}
-function start(n){const M=genMap(n),W=genWaves(n);G={n,d:D(n),M,W,wave:0,gold:220+Math.min(600,D(n)*6),lives:20,en:[],tw:[],sh:[],fx:[],dec:[],pt:[],q:[],t:0,live:false,over:0,strikeCD:0,leaked:0,kills:0,spawnT:0}
+function start(n){const M=genMap(n),W=genWaves(n);G={n,d:D(n),M,W,wave:0,gold:Math.round((220+Math.min(600,D(n)*6))*(n>=31?.85:1)),lives:20,en:[],tw:[],sh:[],fx:[],dec:[],pt:[],q:[],t:0,live:false,over:0,strikeCD:0,leaked:0,kills:0,spawnT:0}
  selCell=null;selTw=null;mode='';buildPath();bg();show('play');bar();ui();snd('wave')
  if(TU)tuEnd()
  if(n===1&&!S.tut){setTimeout(()=>{if(G&&G.n===1)tutorial()},300);return}
@@ -297,7 +297,7 @@ function posAt(d){const P=G.P;let i=1;while(i<P.length-1&&P[i].d<d)i++;const a=P
 function nextWave(){if(!G||G.over)return;if(G.wave>=G.W.length)return;const w=G.W[G.wave];let t=0
  if(G.live&&G.q.length===0&&G.en.length){const b=10+G.wave*3;G.gold+=b;float(COLS/2,1,'+'+b+' '+tr('조기 호출'),'#ffd866')}
  for(const gp of w.grp)for(let i=0;i<gp.n;i++){G.q.push({k:gp.k,t:G.t+t+i*gp.gap,hpK:w.hpK})}G.q.sort((a,b)=>a.t-b.t);G.wave++;G.live=true;snd('wave');ui()}
-function spawn(s){const E=EN[s.k],hp=Math.round(E.hp*s.hpK*(E.boss?1+G.d*.02:.62));G.en.push({k:s.k,hp,max:hp,d:-.3+rnd(-.1,0),sp:E.sp,ar:E.ar+(G.d>40?Math.floor((G.d-40)/20):0),rw:Math.max(2,Math.round(E.rw*.6*(1+(G.d-1)*.015))),air:!!E.air,boss:!!E.boss,sz:E.sz,slow:0,slowT:0,off:rnd(-.18,.18),x:0,y:0,a:0,hit:0,rot:rnd(0,TAU)})}
+function spawn(s){const E=EN[s.k],hp=Math.round(E.hp*s.hpK*(E.boss?(1+G.d*.02)*1.3:.62));G.en.push({k:s.k,hp,max:hp,d:-.3+rnd(-.1,0),sp:E.sp,ar:E.ar+(G.d>40?Math.floor((G.d-40)/20):0),rw:Math.max(2,Math.round(E.rw*.6*(1+(G.d-1)*.015))),air:!!E.air,boss:!!E.boss,sz:E.sz,slow:0,slowT:0,off:rnd(-.18,.18),x:0,y:0,a:0,hit:0,rot:rnd(0,TAU)})}
 
 // ---------- combat
 function inRange(t,e,R){return hyp(e.x-t.x,e.y-t.y)<=R}
@@ -347,7 +347,7 @@ function update(dt){if(!G||st!=='play')return;dt*=S.spd;G.t+=dt;shake=Math.max(0
 // ---------- results
 function win(){G.over=1;const L=G.lives,st3=L>=18?3:L>=10?2:1,n=G.n;S.stars[n]=Math.max(S.stars[n]||0,st3);if(S.lv===n)S.lv=Math.min(MAXL+1,n+1);save();snd('win')
  modal(`<h2>${tr('레벨 {0} 승리!',n)}</h2><div class="stars">${[0,1,2].map(i=>i<st3?'<b>★</b>':'★').join('')}</div><p>${tr('남은 생명 {0} · 격파 {1}',L,G.kills)}</p><div class="row"><button class="p" data-m="map">${n<MAXL?tr('다음 작전으로'):tr('지도')}</button></div><div class="row"><button data-m="again">${tr('다시 하기')}</button></div>`)}
-function lose(){G.over=1;snd('lose');modal(`<h2>${tr('기지가 무너졌어요')}</h2><p>${tr('웨이브 {0}/{1}까지 막았어요',G.wave,G.W.length)}</p><div class="row"><button class="p" data-m="again">${tr('다시 하기')}</button></div><div class="row"><button data-m="map">${tr('지도')}</button><button data-m="shop">${tr('QUXO 상점')}</button></div>`)}
+function lose(){G.over=1;snd('lose');modal(`<h2>${tr('기지가 무너졌어요')}</h2><p>${tr('웨이브 {0}/{1}까지 막았어요',G.wave,G.W.length)}</p><div class="row">${items.life>0?`<button class="p" data-m="cont">${tr('생명 +10으로 이어하기 ({0}개)',items.life)}</button>`:`<button class="p" data-m="buylife">❤️ ${tr('생명 보급 사고 이어하기')}</button>`}</div><div class="row"><button data-m="again">${tr('다시 하기')}</button></div><div class="row"><button data-m="map">${tr('지도')}</button><button data-m="shop">${tr('QUXO 상점')}</button></div>`)}
 
 // ---------- drawing
 let VWp=0
@@ -483,6 +483,8 @@ function modal(h){$('pb').innerHTML=h;$('pop').hidden=false}
 $('pb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;audio()
  if(m==='resume'||m==='close'){$('pop').hidden=true;if(G)G.pause=0;if(m==='close')toast(tr('길가에 포탑을 세우고 "공격 시작"을 누르세요'),2600);return}
  if(m==='use'){const k=b.dataset.k;if(await spend(k)){if(k==='gold'){G.gold+=300;toast(tr('골드 +300'))}else{G.lives+=10;toast(tr('생명 +10'))}b.disabled=true;ui()}return}
+ if(m==='cont'){b.disabled=true;if(await spend('life')){G.lives=10;G.over=0;$('pop').hidden=true;snd('wave');toast(tr('생명 +10'));bar();ui()}else b.disabled=false;return}
+ if(m==='buylife'){openShop();back0='lose';want={x:SHOP.find(i=>i.id==='d_life')};shop();return}
  if(m==='again'){$('pop').hidden=true;return start(G.n)}if(m==='map')return map();if(m==='shop')return openShop()}
 
 // ---------- spokesperson Sera: first-mission tutorial and briefings
@@ -608,21 +610,22 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&st==='p
 
 // ---------- wallet and QUXO shop (real on quxo.me; a rehearsal elsewhere)
 const LIVE=/(^|\.)quxo\.me$/.test(location.hostname),API='https://app.quxo.me/api',TKN='quxo-world-login'
-const SHOP=[{id:'d_rail',ic:'rail',n:'레일건 포탑',d:'일직선의 모든 적을 꿰뚫는 특수 포탑을 영구히 열어요',p:10000,one:1},{id:'d_tesla',ic:'tesla',n:'테슬라 포탑',d:'번개가 여러 적에게 튕기는 특수 포탑을 영구히 열어요',p:10000,one:1},{id:'d_laser',ic:'laser',n:'레이저 포탑',d:'쏠수록 강해지는 광선 특수 포탑을 영구히 열어요',p:15000,one:1},{id:'d_nuke',ic:'☢️',n:'핵미사일 3개',d:'화면의 모든 적에게 큰 피해를 줘요',p:1000,k:'nuke'},{id:'d_gold',ic:'💰',n:'골드 보급 5개',d:'전투 시작 때 골드 +300',p:1000,k:'gold'},{id:'d_life',ic:'❤️',n:'생명 보급 3개',d:'전투 시작 때 생명 +10',p:1000,k:'life'},{id:'d_chest',ic:'📦',n:'보급 상자',d:'아래 확률로 무작위 보상 1개',p:500}]
+const SHOP=[{id:'d_start',ic:'🎁',n:'스타터 팩',d:'핵미사일 2 + 골드 보급 3 + 생명 보급 3 · 지갑당 한 번',p:1000,one:1},{id:'d_xmas',ic:'🎄',n:'연말 한정 패키지',d:'레이저 포탑 + 핵미사일 5 + 골드 보급 5 · 1월 3일까지',p:18000,one:1},{id:'d_rail',ic:'rail',n:'레일건 포탑',d:'일직선의 모든 적을 꿰뚫는 특수 포탑을 영구히 열어요',p:10000,one:1},{id:'d_tesla',ic:'tesla',n:'테슬라 포탑',d:'번개가 여러 적에게 튕기는 특수 포탑을 영구히 열어요',p:10000,one:1},{id:'d_laser',ic:'laser',n:'레이저 포탑',d:'쏠수록 강해지는 광선 특수 포탑을 영구히 열어요',p:15000,one:1},{id:'d_nuke',ic:'☢️',n:'핵미사일 3개',d:'화면의 모든 적에게 큰 피해를 줘요',p:1000,k:'nuke'},{id:'d_gold',ic:'💰',n:'골드 보급 5개',d:'전투 시작 때 골드 +300',p:1000,k:'gold'},{id:'d_life',ic:'❤️',n:'생명 보급 3개',d:'전투 시작 때 생명 +10',p:1000,k:'life'},{id:'d_chest',ic:'📦',n:'보급 상자',d:'아래 확률로 무작위 보상 1개',p:500}]
 const ODDS=[['특수 포탑 (레일건·테슬라·레이저 중 1개)',5],['핵미사일 1개',15],['생명 보급 1개',20],['골드 보급 2개',25],['공습 지원: 골드 보급 1개 + 핵 1개',35]]
-let tok=null,addr='',prov=null,busy=false,msg='',want=null,open=null,usdtOn=false,PRICES={}
+let tok=null,addr='',prov=null,busy=false,msg='',want=null,open=null,usdtOn=false,PRICES={},NEXT=null
+const price=x=>PRICES[x.id]??x.p
 try{const t=JSON.parse(localStorage.getItem(TKN));if(t&&t.token)tok=t}catch{}
 const setTok=t=>{tok=t;try{t?localStorage.setItem(TKN,JSON.stringify(t)):localStorage.removeItem(TKN)}catch{}}
 const short=w=>w.slice(0,4)+'…'+w.slice(-4),nap=ms=>new Promise(r=>setTimeout(r,ms)),phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 const RW='TEST1111111111111111111111111111111111QUXO'
 // practice server used outside quxo.me
-let M=null;const PK={d_nuke:['nuke',3],d_gold:['gold',5],d_life:['life',3]}
+let M=null;const PK={d_nuke:['nuke',3],d_gold:['gold',5],d_life:['life',3]},BUNDLE={d_start:{nuke:2,gold:3,life:3},d_xmas:{nuke:5,gold:5}}
 const demo=async(p,b)=>{await nap(150);if(!M){M={q:30000,u:30,own:[],cnt:{nuke:0,gold:0,life:0},n:0,o:{},chest:[]};try{Object.assign(M,JSON.parse(localStorage.getItem('quxo-defense-rehearsal')))}catch{}}const keep=()=>{try{localStorage.setItem('quxo-defense-rehearsal',JSON.stringify(M))}catch{}},no=e=>{throw Error(e)}
  switch(p.split('?')[0]){case'/shop/config':return{open:true,usdt:true,items:Object.fromEntries(SHOP.map(x=>[x.id,x.p]))}
   case'/shop/owned':return{items:M.own,def:{...M.cnt},dchest:M.chest}
   case'/shop/order':{const x=SHOP.find(i=>i.id===b.item);if(x.one&&M.own.includes(x.id))no('owned');if(b.pay==='usdt'?M.u<x.p/1e3:M.q<x.p)no(b.pay);const id='o'+ ++M.n;M.o[id]=[x.id,b.pay,x.p];keep();return{id,tx:'x',price:x.p}}
   case'/shop/submit':{const [i,pay,pr]=M.o[b.id];if(pay==='usdt')M.u=+(M.u-pr/1e3).toFixed(3);else M.q-=pr;delete M.o[b.id]
-   if(PK[i])M.cnt[PK[i][0]]+=PK[i][1];else if(i==='d_chest'){const r=Math.random()*100;let a=0,res='';for(const [k,w] of [['sp',5],['nuke',15],['life',20],['gold',25],['mix',35]]){a+=w;if(r<a){res=k;break}}
+   if(PK[i])M.cnt[PK[i][0]]+=PK[i][1];else if(BUNDLE[i]){for(const k in BUNDLE[i])M.cnt[k]+=BUNDLE[i][k];M.own.push(i);if(i==='d_xmas'&&!M.own.includes('d_laser'))M.own.push('d_laser')}else if(i==='d_chest'){const r=Math.random()*100;let a=0,res='';for(const [k,w] of [['sp',5],['nuke',15],['life',20],['gold',25],['mix',35]]){a+=w;if(r<a){res=k;break}}
     if(res==='sp'){const left=SPECIAL.map(k=>'d_'+k).filter(k=>!M.own.includes(k));if(left.length){const k=left[ri(left.length)];M.own.push(k);M.chest.push(k)}else{M.cnt.gold+=2;M.chest.push('gold')}}else{if(res==='nuke')M.cnt.nuke++;if(res==='life')M.cnt.life++;if(res==='gold')M.cnt.gold+=2;if(res==='mix'){M.cnt.gold++;M.cnt.nuke++}M.chest.push(res)}}
    else M.own.push(i);keep();return{sig:'x'}}
   case'/shop/status':return{status:'paid'}
@@ -642,26 +645,26 @@ async function login(k){if(busy)return;busy=true;msg=tr('지갑에서 확인해 
   try{const x=await prov.signMessage(new TextEncoder().encode(`QUXO World login|${w}|${id}`),'utf8');s=btoa(String.fromCharCode(...(x.signature||x)))}catch{msg=tr('서명을 취소했어요.');return}
   const r=await api('/world/login',{id,wallet:w,sig:s});setTok({token:r.token,wallet:r.wallet});msg='';await ownedLoad()}catch(e){msg=tr(ERR[e.message]||'연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.')}finally{busy=false;if(st==='panel')shop()}}
 async function ownedLoad(){if(!tok)return;const w=tok.wallet,d=await api('/shop/owned?wallet='+w);if(tok?.wallet!==w)return;owned={};for(const i of d.items||[])owned[i]=1;items={nuke:0,gold:0,life:0,...(d.def||{})};if(st==='panel')shop();if(G){bar();ui()}}
-async function config(){try{const c=await api('/shop/config');open=c.open;usdtOn=c.usdt;PRICES=c.items||{}}catch{open=false}if(st==='panel')shop()}
+async function config(){try{const c=await api('/shop/config');open=c.open;usdtOn=c.usdt;PRICES=c.items||{};NEXT=c.next||null}catch{open=false}if(st==='panel')shop()}
 let back0=null
 function openShop(){back0=G&&!G.over?'play':st==='map'?'map':'title';if(G)G.pause=1;$('pop').hidden=true;show('panel');want=null;config();ownedLoad().catch(()=>{});shop()}
-function back(){want=null;msg='';if(back0==='play'&&G){show('play');G.pause=0;bar();ui()}else if(back0==='map')map();else title()}
+function back(){want=null;msg='';if(back0==='lose'&&G&&G.over){show('play');bar();ui();lose();return}if(back0==='play'&&G){show('play');G.pause=0;bar();ui()}else if(back0==='map')map();else title()}
 function shopIcon(x){if(TW[x.ic])return'<canvas data-ic="'+x.ic+'" width="80" height="80"></canvas>';return`<span style="font-size:40px">${x.ic}</span>`}
 function shop(){const w=tok&&tok.wallet,on=SHOP.filter(x=>PRICES[x.id]||!LIVE&&open!==false)
  $('panel').innerHTML=`<div class="hd"><h2>${tr('QUXO 상점')}</h2><button data-k="back">${tr('닫기')}</button></div>`+(LIVE?'':`<p class="note">${tr('시험판이에요. 시험용 지갑으로 구매를 미리 눌러볼 수 있고 실제 돈은 나가지 않아요.')}</p>`)
  +`<div class="wal">${w?`<p>${tr('{0} 지갑으로 연결됐어요.','<b>'+esc(short(w))+'</b>')}</p><p>☢️ ${items.nuke} · 💰 ${items.gold} · ❤️ ${items.life}</p><div class="row"><button data-k="out">${tr('연결 끊기')}</button></div>`:`<p>${tr('지갑을 연결하면 아이템을 살 수 있어요. 게임은 지갑 없이도 무료로 할 수 있어요.')}</p><div class="row">${LIVE?`<button class="p" data-l="p">${tr('{0} 연결','Phantom')}</button><button data-l="s">${tr('{0} 연결','Solflare')}</button>`:`<button class="p" data-l="t">${tr('시험용 지갑 연결')}</button>`}</div>`}<p class="msg" role="status">${esc(msg)}</p></div>`
  +(open===false?`<p>${tr('지금은 상점이 쉬는 중이에요.')}</p>`:on.length?'':`<p>${tr('불러오는 중')}</p>`)
- +on.map(x=>{const has=x.one&&owned[x.id];return`<div class="it"><div class="ic">${shopIcon(x)}</div><div><b>${esc(tr(x.n))}</b><small>${esc(tr(x.d))}</small>${x.id==='d_chest'?`<div class="odds"><b>${tr('확률')}</b><br>${ODDS.map(([n,p])=>esc(tr(n))+' '+p+'%').join('<br>')}<br>${tr('이미 가진 특수 포탑은 나오지 않고, 모두 가졌다면 골드 보급 2개로 바뀌어요.')}</div>`:''}<div class="row"><button class="p" data-b="${x.id}" ${has?'disabled':''}>${has?tr('보유 중'):fmt(x.p)+' QUXO'}</button></div></div></div>`}).join('')
+ +on.map(x=>{const has=x.one&&owned[x.id];return`<div class="it"><div class="ic">${shopIcon(x)}</div><div><b>${esc(tr(x.n))}</b><small>${esc(tr(x.d))}</small>${x.id==='d_chest'?`<div class="odds"><b>${tr('확률')}</b><br>${ODDS.map(([n,p])=>esc(tr(n))+' '+p+'%').join('<br>')}<br>${tr('이미 가진 특수 포탑은 나오지 않고, 모두 가졌다면 골드 보급 2개로 바뀌어요.')}</div>`:''}${!has&&NEXT&&NEXT.items[x.id]&&NEXT.items[x.id]!==price(x)?`<small class="up">${tr('1월 1일부터 {0} QUXO',fmt(NEXT.items[x.id]))}</small>`:''}<div class="row"><button class="p" data-b="${x.id}" ${has?'disabled':''}>${has?tr('보유 중'):fmt(price(x))+' QUXO'}</button></div></div></div>`}).join('')
  +(want?buyBox():'')+`<p style="color:var(--dim)">${tr('산 아이템은 지갑에 묶이고, 되팔거나 환불할 수 없어요. 대금은 QUXO 판매 지갑으로 들어가요.')}</p>`
  for(const c of $('panel').querySelectorAll('canvas[data-ic]'))c.getContext('2d').drawImage(icon(c.dataset.ic,80),0,0)}
 const usd=p=>String(+(p/1e3).toFixed(3))
-function buyBox(){const x=want.x;return`<div class="buy" id="infoBuy"><b>${esc(tr(x.n))}</b><p>${fmt(x.p)} QUXO (${usd(x.p)} USDT)</p><p class="msg" role="status">${esc(want.s||tr('무엇으로 살까요? 네트워크 수수료는 SOL로 조금 나가요.'))}</p><div class="row">${want.end?'':`${usdtOn?`<button class="p" data-y="usdt" ${busy?'disabled':''}>${usd(x.p)} USDT</button>`:''}<button class="p" data-y="quxo" ${busy?'disabled':''}>${fmt(x.p)} QUXO</button>`}<button data-y="" ${busy?'disabled':''}>${tr('닫기')}</button></div></div>`}
+function buyBox(){const x=want.x,P=price(x);return`<div class="buy" id="infoBuy"><b>${esc(tr(x.n))}</b><p>${fmt(P)} QUXO (${usd(P)} USDT)</p><p class="msg" role="status">${esc(want.s||tr('무엇으로 살까요? 네트워크 수수료는 SOL로 조금 나가요.'))}</p><div class="row">${want.end?'':`${usdtOn?`<button class="p" data-y="usdt" ${busy?'disabled':''}>${usd(P)} USDT</button>`:''}<button class="p" data-y="quxo" ${busy?'disabled':''}>${fmt(P)} QUXO</button>`}<button data-y="" ${busy?'disabled':''}>${tr('닫기')}</button></div></div>`}
 const CHEST_NAME={sp:'특수 포탑',d_rail:'레일건 포탑',d_tesla:'테슬라 포탑',d_laser:'레이저 포탑',nuke:'핵미사일 1개',life:'생명 보급 1개',gold:'골드 보급 2개',mix:'골드 보급 1개 + 핵 1개'}
 const DEF_OPEN=true // payment server v11 handles STRIKE FORCE Q items
 async function buy(pay){if(busy||!want)return;if(LIVE&&!DEF_OPEN){toast(tr('QUXO 상점은 곧 열려요. 지금은 무료로 즐겨 주세요.'),2600);return}const x=want.x,say=(s,end)=>{want={x,s,end};if(st==='panel'){const y=$('panel').scrollTop;shop();$('panel').scrollTop=y}}
  if(!prov||addr!==tok?.wallet){busy=true;const ok=await link(LIVE?(wallets().p?'p':'s'):'t');busy=false;if(!ok)return say(msg);if(addr!==tok?.wallet)return say(tr('로그인한 지갑과 달라요. 연결을 끊고 다시 연결해 주세요.'))}
  busy=true;let sent=false;const w=addr,before=(await api('/shop/owned?wallet='+w).catch(()=>({}))).dchest?.length||0
- try{say(tr('결제를 준비하고 있어요.'));const[lib,o]=await Promise.all([LIVE?import('../pay.js'):{parse:t=>t,encode:t=>t},api('/shop/order',{wallet:w,item:x.id,pay})]);if(o.price!=null&&o.price!==x.p)throw Error('order');const tx=lib.parse(o.tx);say(tr('지갑에서 승인해 주세요.'));let s
+ try{say(tr('결제를 준비하고 있어요.'));const[lib,o]=await Promise.all([LIVE?import('../pay.js'):{parse:t=>t,encode:t=>t},api('/shop/order',{wallet:w,item:x.id,pay})]);if(o.price!=null&&o.price>price(x))throw Error('order');const tx=lib.parse(o.tx);say(tr('지갑에서 승인해 주세요.'));let s
   try{s=(await prov.signTransaction(tx))||tx}catch{busy=false;return say(tr('결제를 취소했어요.'))}
   if(addr!==w){busy=false;return say(tr('지갑이 바뀌어서 멈췄어요. 돈은 나가지 않았어요.'),1)}
   say(tr('결제를 확인하고 있어요.'));sent=true
