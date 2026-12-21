@@ -47,16 +47,12 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 })()
 </script>
 <section id="home"><div><small><i></i>SOLANA MAINNET</small><h1>QUX<span>O</span></h1><div class="tag" data-i="tag">Entangled Forever.</div><p data-i="intro">A quantum computer and a coin became best friends. Meet the Solana meme token born from their story.</p><div class="row"><button class="primary copy" data-i="copyMint">Copy mint address</button><a class="btn" id="appLink" href="https://app.quxo.me/" target="_blank" rel="noopener noreferrer">QUXO App ↗</a></div></div></section>
-<section id="pvid" aria-label="QUXO Partners video"><div class="pvw"><video id="pv" src="video/partners.mp4?v=1" poster="video/partners-poster.jpg?v=1" autoplay muted loop playsinline preload="metadata"></video><button id="pvs" type="button" aria-pressed="false">🔇 Sound on</button></div></section>
-<style>#pvid{max-width:1100px;width:calc(100% - 24px);margin:clamp(18px,3vw,34px) auto clamp(14px,2.4vw,26px)}.pvw{position:relative;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #68f6ee55,0 18px 60px #0009,0 0 60px #68f6ee22;aspect-ratio:16/9}#pv{display:block;width:100%;height:100%;object-fit:cover}#pvs{position:absolute;right:14px;bottom:14px;border:1px solid #ffffff40;background:#0b1230cc;color:#fff;font:700 14px system-ui;padding:9px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}#pvs[aria-pressed=true]{background:#68f6ee;color:#050922;border-color:#68f6ee}@media(max-width:560px){#pvid{width:calc(100% - 20px)}.pvw{border-radius:14px}#pvs{right:8px;bottom:8px;font-size:12px;padding:7px 11px}}</style>
-<script>(()=>{const v=document.getElementById('pv'),b=document.getElementById('pvs');if(!v)return;
-const L={en:['🔇 Sound on','🔊 Sound off'],ko:['🔇 소리 켜기','🔊 소리 끄기'],ja:['🔇 音をオン','🔊 音をオフ'],'zh-Hans':['🔇 打开声音','🔊 关闭声音'],es:['🔇 Activar sonido','🔊 Silenciar'],fr:['🔇 Activer le son','🔊 Couper le son']};
-const lab=()=>{const l=L[document.documentElement.lang]||L.en;b.textContent=l[v.muted?0:1];b.setAttribute('aria-pressed',String(!v.muted))};
-b.onclick=()=>{v.muted=!v.muted;if(!v.muted){const m=document.getElementById('qxMusic');if(m&&m.classList.contains('on'))m.click();v.play().catch(()=>{})}lab()};
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='qxMusic'&&!v.muted)setTimeout(()=>{const m=document.getElementById('qxMusic');if(m&&m.classList.contains('on')){v.muted=true;lab()}},0)});
-new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-if('IntersectionObserver'in window)new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.25}).observe(v);
-lab()})()</script>
+<section id="pvid" aria-label="QUXO Partners video"><div class="pvw"><video class="qv" src="video/partners.mp4?v=1" poster="video/partners-poster.jpg?v=1" autoplay muted loop playsinline preload="metadata"></video><button class="qvs" type="button" aria-pressed="false">🔇 Sound on</button></div></section>
+<style>#pvid{max-width:1100px;width:calc(100% - 24px);margin:clamp(18px,3vw,34px) auto clamp(14px,2.4vw,26px)}.pvw{position:relative;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #68f6ee55,0 18px 60px #0009,0 0 60px #68f6ee22;aspect-ratio:16/9}.pvw video{display:block;width:100%;height:100%;object-fit:cover}.qvs{position:absolute;right:14px;bottom:14px;border:1px solid #ffffff40;background:#0b1230cc;color:#fff;font:700 14px system-ui;padding:9px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}.qvs[aria-pressed=true]{background:#68f6ee;color:#050922;border-color:#68f6ee}
+.pvside{position:absolute;top:24px;left:calc(100% + 28px);width:min(240px,calc((100vw - 1100px)/2 - 56px));display:none}.pvside .pvw{aspect-ratio:9/16;border-radius:16px}.pvside .qvs{right:8px;bottom:8px;font-size:11px;padding:6px 9px}
+.pvl{display:block;font:800 clamp(15px,1.4vw,19px)/1.1 system-ui;letter-spacing:.08em;color:#cfe9ff;margin-bottom:14px}
+@media(max-width:560px){#pvid{width:calc(100% - 20px)}#pvid .pvw{border-radius:14px}#pvid .qvs{right:8px;bottom:8px;font-size:12px;padding:7px 11px}}
+@media(min-width:1480px){#pvid{display:none}.pvside{display:block}}</style>
 <style>.adanchor{position:relative;max-width:1100px;width:calc(100% - 24px);margin:0 auto;height:0}
 .ads{display:grid;gap:12px}.ads a{display:block;border-radius:14px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px #ffffff26;transition:transform .2s}.ads a:hover,.ads a:focus-visible{transform:translateY(-3px)}.ads img{display:block;width:100%;height:auto}.ads a.lt{background:#fff}
 .adl{display:block;font:800 clamp(15px,1.4vw,19px)/1.1 system-ui;letter-spacing:.08em;color:#cfe9ff;text-align:left;margin-bottom:2px}
@@ -64,7 +60,7 @@ lab()})()</script>
 .adrow{max-width:1100px;width:calc(100% - 24px);margin:0 auto 22px;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.4vw,12px)}
 .adrow .adl{grid-column:1/-1}
 @media(max-width:560px){.adrow{grid-template-columns:repeat(2,1fr)}}@media(min-width:1480px){.adside{display:grid}.adrow{display:none}}</style>
-<div class="adanchor"><div class="ads adside" aria-label="Partners"><span class="adl">Partners</span>
+<div class="adanchor"><div class="pvside" aria-label="QUXO Partners video"><span class="pvl">&nbsp;</span><div class="pvw"><video class="qv" src="video/partners-v.mp4?v=1" poster="video/partners-v-poster.jpg?v=1" autoplay muted loop playsinline preload="metadata"></video><button class="qvs" type="button" aria-pressed="false">🔇 Sound on</button></div></div><div class="ads adside" aria-label="Partners"><span class="adl">Partners</span>
 <a href="https://www.binance.com/" target="_blank" rel="sponsored noopener"><img src="ads/binance.webp?v=1" width="600" height="240" loading="lazy" alt="Binance"></a>
 <a href="https://www.bybit.com/" target="_blank" rel="sponsored noopener"><img src="ads/bybit.webp?v=1" width="600" height="240" loading="lazy" alt="Bybit"></a>
 <a href="https://www.okx.com/" target="_blank" rel="sponsored noopener"><img src="ads/okx.webp?v=1" width="600" height="240" loading="lazy" alt="OKX"></a>
@@ -648,7 +644,14 @@ function syncPaper(){
 $('#language').addEventListener('change',syncPaper)
 window.addEventListener('hashchange',syncPaper)
 syncPaper()
-</script><script src="/music.js?v=2" defer></script>
+</script><script>(()=>{const L={en:['🔇 Sound on','🔊 Sound off'],ko:['🔇 소리 켜기','🔊 소리 끄기'],ja:['🔇 音をオン','🔊 音をオフ'],'zh-Hans':['🔇 打开声音','🔊 关闭声音'],es:['🔇 Activar sonido','🔊 Silenciar'],fr:['🔇 Activer le son','🔊 Couper le son']};
+const P=[...document.querySelectorAll('.pvw')].map(w=>({v:w.querySelector('video'),b:w.querySelector('.qvs')})).filter(x=>x.v&&x.b);
+const lab=()=>{const l=L[document.documentElement.lang]||L.en;P.forEach(({v,b})=>{b.textContent=l[v.muted?0:1];b.setAttribute('aria-pressed',String(!v.muted))})};
+P.forEach(x=>{x.b.onclick=()=>{const on=x.v.muted;P.forEach(y=>y.v.muted=true);if(on){x.v.muted=false;const m=document.getElementById('qxMusic');if(m&&m.classList.contains('on'))m.click();x.v.play().catch(()=>{})}lab()}});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='qxMusic')setTimeout(()=>{const m=document.getElementById('qxMusic');if(m&&m.classList.contains('on')){P.forEach(y=>y.v.muted=true);lab()}},0)});
+new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.play().catch(()=>{});else{x.target.pause();x.target.muted=true;lab()}}),{threshold:.25});P.forEach(x=>io.observe(x.v))}
+lab()})()</script><script src="/music.js?v=2" defer></script>
 </html>
 
 
