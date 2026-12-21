@@ -69,6 +69,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 footer{margin-top:40px;color:var(--mute);font-size:12px;text-align:center}
 @media(max-width:760px){.feature,.mbox{grid-template-columns:1fr}.mbox img{max-height:52vh}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art .in{padding:9px 10px 11px}.art b{font-size:13px}.art i{font-size:11px}.price{font-size:13px}.hero h1{font-size:34px}}
 </style>
+<script src="/wallet-keep.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -174,8 +175,8 @@ async function api(p,b){if(!LIVE){await nap(150);return demo(p,b)}const r=await 
 const demoProv={connect:async()=>({publicKey:'DemoWa11et111111111111111111111111111111111'}),signTransaction:async t=>t,disconnect:async()=>{}};
 const wallets=()=>LIVE?{p:window.phantom?.solana?.isPhantom&&window.phantom.solana,s:window.solflare?.isSolflare&&window.solflare}:{t:demoProv};
 async function link(k){const p=wallets()[k];if(!p){if(phone&&LIVE){location.href=(k==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.href.split('#')[0])+'?ref='+encodeURIComponent(location.origin);return}return alert(L('st').nowallet)}
-  try{const x=await p.connect();S.prov=p;S.addr=String(x?.publicKey||p.publicKey||'');localStorage.setItem('quxo-nft-wallet',k);await loadHeld();paint()}catch{}}
-async function unlink(){try{await S.prov?.disconnect()}catch{}S.prov=null;S.addr='';S.held=[];localStorage.removeItem('quxo-nft-wallet');paint()}
+  try{const x=await p.connect();S.prov=p;S.addr=String(x?.publicKey||p.publicKey||'');if(LIVE)window.QXKeep?.save(k);await loadHeld();paint()}catch{}}
+async function unlink(){try{await S.prov?.disconnect()}catch{}S.prov=null;S.addr='';S.held=[];window.QXKeep?.clear();paint()}
 async function loadHeld(){if(!S.addr)return;try{S.held=(await api('/owned?wallet='+S.addr)).held||[]}catch{S.held=[]}}
 async function loadCfg(){try{S.cfg=await api('/config')}catch{S.cfg={open:false,items:{},sold:{},crystal:{}}}paint()}
 function wal(){const w=$('wal');if(S.addr)w.innerHTML=`<span class="note">${esc(S.addr.slice(0,4)+'…'+S.addr.slice(-4))}</span><button class="btn" onclick="unlink()">${L('disconnect')}</button>`;
@@ -229,7 +230,8 @@ async function buy(id){
     S.busy=false;say(L('st').slow);
   }catch(e){S.busy=false;say(sent?L('st').slow:(L('st')[e.message==='slow'?'slowd':e.message]||L('st').fail))}
 }
-addEventListener('load',async()=>{await loadCfg();const k=localStorage.getItem('quxo-nft-wallet');if(k&&wallets()[k]){try{const x=await wallets()[k].connect({onlyIfTrusted:true});S.prov=wallets()[k];S.addr=String(x?.publicKey||wallets()[k].publicKey||'');await loadHeld();paint()}catch{}}});
+addEventListener('load',async()=>{await loadCfg();try{const o=localStorage.getItem('quxo-nft-wallet');if(o&&!window.QXKeep?.get())window.QXKeep?.save(o);localStorage.removeItem('quxo-nft-wallet')}catch{}
+ if(!LIVE)return;const r=await window.QXKeep?.restore(wallets,false);if(r&&!S.prov){S.prov=r.prov;S.addr=r.addr;await loadHeld();paint()}});
 paint();
 </script>
 </body>

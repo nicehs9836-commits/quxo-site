@@ -107,6 +107,7 @@ async function qLink(k) {
   const p = qWallets()[k];
   if (!p) { if (QX.phone && QX.LIVE) { location.href = (k === 'p' ? 'https://phantom.app/ul/browse/' : 'https://solflare.com/ul/v1/browse/') + encodeURIComponent(location.href.split('#')[0] + '#quxo') + '?ref=' + encodeURIComponent(location.origin); return false; } QX.msg = L('qxNoWallet'); return false; }
   try { const x = await p.connect(); QX.prov = p; QX.addr = String(x?.publicKey || p.publicKey || ''); } catch { return false; }
+  if (QX.addr && QX.LIVE) window.QXKeep?.save(k);
   return !!QX.addr;
 }
 async function qLogin(k) {
@@ -119,7 +120,7 @@ async function qLogin(k) {
     const r = await qApi('/world/login', { id, wallet: w, sig: s }); qSetTok({ token: r.token, wallet: r.wallet }); QX.msg = ''; await qSync();
   } catch (e) { QX.msg = L('qxConnFail'); } finally { QX.busy = false; qRender(); }
 }
-async function qLogout() { const t = QX.tok; qSetTok(null); QX.addr = ''; QX.owned = {}; try { await QX.prov?.disconnect(); } catch {} QX.prov = null; if (t) qApi('/world/logout', { token: t.token }).catch(() => {}); qRender(); }
+async function qLogout() { window.QXKeep?.clear(); const t = QX.tok; qSetTok(null); QX.addr = ''; QX.owned = {}; try { await QX.prov?.disconnect(); } catch {} QX.prov = null; if (t) qApi('/world/logout', { token: t.token }).catch(() => {}); qRender(); }
 async function qConfig() { try { const c = await qApi('/shop/config'); QX.open = c.open; QX.prices = c.items || {}; QX.odds = c.nbox || null; QX.oddsCos = c.nboxCos || []; } catch { QX.open = false; } qRender(); }
 
 // ---- buying ----
@@ -176,4 +177,5 @@ function qOdds() {
 function qWant(id) { if (!QX.tok) { QX.msg = L('qxConnectFirst'); return qRender(); } if (QX.busy) return; QX.want = { x: QITEMS.find(x => x.id === id) }; qRender(); }
 function qOpenTab() { qConfig(); if (QX.tok) qSync().then(qRender); qRender(); }
 // back from the wallet app's browser (phone): open the QUXO tab straight away
-addEventListener('load', () => { document.body.classList.toggle('vip', !!save.pass); if (location.hash === '#quxo') { history.replaceState(null, '', location.pathname); setTimeout(() => { $('title').hidden || $('tStart').click(); setTimeout(() => { openShop(); renderShop('quxo'); }, 600); }, 400); } else if (QX.tok) setTimeout(() => qSync(), 2500); });
+addEventListener('load', () => { document.body.classList.toggle('vip', !!save.pass); if (location.hash === '#quxo') { history.replaceState(null, '', location.pathname); setTimeout(() => { $('title').hidden || $('tStart').click(); setTimeout(() => { openShop(); renderShop('quxo'); }, 600); }, 400); } else if (QX.tok) setTimeout(() => qSync(), 2500);
+  if (QX.LIVE) window.QXKeep?.restore(qWallets, !!QX.tok).then(r => { if (r && !QX.prov) { QX.prov = r.prov; QX.addr = r.addr; qRender(); } }); });

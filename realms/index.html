@@ -14,7 +14,8 @@ h1,h2,h3{font-family:"Nanum Myeongjo","Apple SD Gothic Neo","Noto Serif KR","Bat
 [hidden]{display:none!important}
 #app{position:relative;height:100%;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-</style></head><body>
+</style><script src="/wallet-keep.js?v=1"></script>
+</head><body>
 <main id="app"><canvas id="c" role="img" aria-label="Entangled Realms with QUXO"></canvas>
 <div id="notice">본서버 전 테스트 · 지갑 연결 시 본서버 연동 가능</div>
 <style>
@@ -389,6 +390,7 @@ function wallets(){return LIVE?{p:window.phantom?.solana?.isPhantom&&window.phan
 async function link(k){const p=wallets()[k]
  if(!p){if(phone){const u=location.href.split('#')[0]+(carry?'#carry-'+carry:'#quxo');location.href=(k==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin);return false}say(tr_('이 지갑이 설치되어 있지 않아요.'));return false}
  try{const x=await p.connect();prov=p;addr=String(x?.publicKey||p.publicKey||'')}catch{return false}
+ if(addr&&LIVE)window.QXKeep?.save(k)
  if(!p.qx){p.qx=1;p.on?.('accountChanged',a=>{if(prov!==p)return;addr=a?String(a):'';if(!addr)prov=null;if(page==='quxo'&&st==='panel')redraw()})}
  return!!addr}
 async function login(k){if(busy)return;busy=true;msg=tr_('지갑에서 확인해 주세요.');redraw()
@@ -424,8 +426,9 @@ function award(k){if(k==='gold'){const n=600+S.L*90;S.gold+=n;return{k,n:tr_('�
 function wear0(){V=stat();for(const u of[heroU(),S.pet&&item(S.pet).u])if(u)Promise.resolve(img(up(u))).then(()=>{face()}).catch(()=>{})}
 async function config(){try{const c=await api('/shop/config');open=c.open;usdtOn=c.usdt;if(c.chest)ODDS=c.chest;SV=c.items;CPN=!!c.coupon;if(c.coupon)COUP=c.coupon;for(const x of SHOPI)if(c.items[x.id])x.p=c.items[x.id]}catch{open=false}if(page==='quxo'&&st==='panel')redraw()}
 async function resume(){const h=location.hash;if(h.startsWith('#carry-')){history.replaceState(null,'',location.pathname+'#quxo');try{const r=await api('/world/fetch',{id:h.slice(7)}),d=JSON.parse(r.data);if(S.kill===0&&S.L===1)adopt(d);else{clash={w:'',d:clean(d),a:tr_('넘어온 캐릭터')};open_(choose);return}}catch{say(tr_('캐릭터를 넘겨받지 못했어요. 지갑을 연결하면 저장된 캐릭터를 불러와요.'))}}
- if(/^#(quxo|carry-)/.test(h)){open_(quxo)}if(tok)try{await meet(await api('/world/load',{token:tok.token}));await owned()}catch(e){if(e.message==='login')setTok(null)}}
-async function out(){await push();const t=tok;setTok(null);addr='';try{await prov?.disconnect()}catch{}prov=null;S.own=[];S.boosts=0;credit=0;if(HERO[S.h].x)hero_('knight');save();wear0();if(t)api('/world/logout',{token:t.token}).catch(()=>{});redraw()}
+ if(/^#(quxo|carry-)/.test(h)){open_(quxo)}if(tok)try{await meet(await api('/world/load',{token:tok.token}));await owned()}catch(e){if(e.message==='login')setTok(null)}
+ if(LIVE)window.QXKeep?.restore(wallets,!!tok).then(r=>{if(r&&!prov){prov=r.prov;addr=r.addr;if(page==='quxo'&&st==='panel')redraw()}})}
+async function out(){window.QXKeep?.clear();await push();const t=tok;setTok(null);addr='';try{await prov?.disconnect()}catch{}prov=null;S.own=[];S.boosts=0;credit=0;if(HERO[S.h].x)hero_('knight');save();wear0();if(t)api('/world/logout',{token:t.token}).catch(()=>{});redraw()}
 // ---- QUXO shop
 let want=null
 const usd=p=>String(+(p/1e3).toFixed(3))

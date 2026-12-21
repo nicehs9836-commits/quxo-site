@@ -118,6 +118,7 @@ select{min-height:44px;border-radius:10px;border:0;background:#2c3a2a;color:var(
 .buy{position:sticky;bottom:0;background:#f3efdf;color:#211500;border-radius:16px;padding:14px;margin-top:10px}.buy .msg{color:#8f3d00}.buy p{margin:4px 0 10px}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#0b0f0ae8;padding:10px 18px;border-radius:12px;font-weight:800;pointer-events:none;max-width:90%;text-align:center}
 </style>
+<script src="/wallet-keep.js?v=1"></script>
 </head>
 <body>
 <div id="app">
@@ -634,7 +635,7 @@ const demoP={publicKey:RW,connect:async()=>({publicKey:RW}),disconnect:async()=>
 const wallets=()=>LIVE?{p:window.phantom?.solana?.isPhantom&&window.phantom.solana,s:window.solflare?.isSolflare&&window.solflare}:{t:demoP}
 const ERR={usdt:'USDT가 부족해요.',quxo:'QUXO가 부족해요.',sol:'수수료로 낼 SOL이 조금 필요해요. 0.005 SOL 정도 넣어 주세요.',stock:'지금은 USDT로 살 수 없어요. QUXO로 사 주세요.',pending:'앞선 결제를 확인하고 있어요. 잠시 뒤 다시 열어 주세요.',closed:'지금은 상점이 쉬는 중이에요.',slow:'잠시 뒤 다시 시도해 주세요.',order:'시간이 지났어요. 다시 눌러 주세요.',rejected:'결제가 처리되지 않았어요. 돈은 빠져나가지 않았어요.',owned:'이미 가지고 있어요.'}
 async function link(k){const p=wallets()[k];if(!p){if(phone&&LIVE){location.href=(k==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.href.split('#')[0]+'#shop')+'?ref='+encodeURIComponent(location.origin);return false}msg=tr('이 지갑이 설치되어 있지 않아요.');return false}
- try{const x=await p.connect();prov=p;addr=String(x?.publicKey||p.publicKey||'')}catch{return false}return!!addr}
+ try{const x=await p.connect();prov=p;addr=String(x?.publicKey||p.publicKey||'')}catch{return false}if(addr&&LIVE)window.QXKeep?.save(k);return!!addr}
 async function login(k){if(busy)return;busy=true;msg=tr('지갑에서 확인해 주세요.');shop()
  try{if(!await link(k)){busy=false;return shop()}if(tok&&tok.wallet===addr){msg='';await ownedLoad();return}
   const w=addr,{id}=await api('/world/nonce',{});msg=tr('지갑에서 서명해 주세요. 돈은 나가지 않아요.');shop();let s
@@ -671,7 +672,7 @@ async function buy(pay){if(busy||!want)return;if(LIVE&&!DEF_OPEN){toast(tr('QUXO
   busy=false;say(tr('확인이 늦어지고 있어요. 다시 결제하지 말고 잠시 뒤 상점을 다시 열어 주세요.'),1)
  }catch(e){busy=false;say(sent?tr('확인이 늦어지고 있어요. 다시 결제하지 말고 잠시 뒤 상점을 다시 열어 주세요.'):tr(ERR[e.message]||'결제하지 못했어요. 돈은 나가지 않았어요.'),sent)}}
 $('panel').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset
- if(d.k==='back')return back();if(d.k==='out'){const t=tok;setTok(null);addr='';owned={};items={nuke:0,gold:0,life:0};try{await prov?.disconnect()}catch{}prov=null;if(t)api('/world/logout',{token:t.token}).catch(()=>{});return shop()}
+ if(d.k==='back')return back();if(d.k==='out'){window.QXKeep?.clear();const t=tok;setTok(null);addr='';owned={};items={nuke:0,gold:0,life:0};try{await prov?.disconnect()}catch{}prov=null;if(t)api('/world/logout',{token:t.token}).catch(()=>{});return shop()}
  if(d.l)return login(d.l);if(d.b){if(!tok){msg=tr('먼저 지갑을 연결해 주세요.');shop();$('panel').scrollTop=0;return}if(busy)return;want={x:SHOP.find(x=>x.id===d.b)};shop();$('infoBuy')?.scrollIntoView({block:'center'});return}
  if('y'in d){if(d.y)return buy(d.y);want=null;return shop()}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&st==='panel')back()})
@@ -679,6 +680,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&st==='panel')back()})
 // ---------- boot
 new ResizeObserver(()=>size()).observe($('app'));size()
 title();if(location.hash==='#shop'){history.replaceState(null,'',location.pathname);openShop()}if(tok)ownedLoad().catch(e=>{if(e.message==='login')setTok(null)})
+if(LIVE)window.QXKeep?.restore(wallets,!!tok).then(r=>{if(r&&!prov){prov=r.prov;addr=r.addr;if(st==='panel')shop()}})
 requestAnimationFrame(loop)
 /*TEST*/
 }
