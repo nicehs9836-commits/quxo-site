@@ -618,7 +618,7 @@ function offer(text,label,fn){$('#message').textContent=text;action.hidden=false
 all('.wbtn').forEach(b=>b.onclick=async()=>{
  const k=b.dataset.w,W=WALLETS[k],p=W.get()
  if(!p){
-  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){location.href=W.ul(location.href);return}
+  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){const u=new URL(location.href);u.searchParams.set('qxc',k==='phantom'?'p':'s');u.hash='';location.href=W.ul(u.toString());return}
   return offer(wt(0,W.name),wt(1,W.name),()=>window.open(W.dl,'_blank','noopener'))
  }
  b.disabled=true
@@ -626,7 +626,14 @@ all('.wbtn').forEach(b=>b.onclick=async()=>{
  catch{notice(t.error)}finally{b.disabled=false}
 })
 $('#wallet').onclick=()=>{if(!address)return;offer(wt(2,WALLETS[wKey].name)+'\n'+address,t.disconnect,async()=>{window.QXKeep?.clear();try{await wProv?.disconnect()}catch{}clearAddress()})}
-;(async()=>{if(!/(^|\.)quxo\.me$/.test(location.hostname)||!window.QXKeep)return;const r=await QXKeep.restore(()=>({p:WALLETS.phantom.get(),s:WALLETS.solflare.get()}),false);if(r&&!address){const k=r.k==='p'?'phantom':'solflare';address=r.addr;wKey=k;wProv=r.prov;r.prov.on?.('disconnect',clearAddress);r.prov.on?.('accountChanged',clearAddress);walletLabel()}})()
+;(async()=>{
+ // opened inside the wallet app from a logo tap on a phone browser: ask for the connection right away
+ let want=null;try{const u=new URL(location.href),q=u.searchParams.get('qxc');if(q){want=q==='s'?'solflare':'phantom';u.searchParams.delete('qxc');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch{}
+ if(/(^|\.)quxo\.me$/.test(location.hostname)&&window.QXKeep){const r=await QXKeep.restore(()=>({p:WALLETS.phantom.get(),s:WALLETS.solflare.get()}),false);if(r&&!address){const k=r.k==='p'?'phantom':'solflare';address=r.addr;wKey=k;wProv=r.prov;r.prov.on?.('disconnect',clearAddress);r.prov.on?.('accountChanged',clearAddress);walletLabel()}}
+ if(!want||address)return
+ for(let i=0;i<16&&!WALLETS[want].get();i++)await new Promise(r=>setTimeout(r,250))
+ if(!address&&WALLETS[want].get())document.querySelector('.wbtn[data-w="'+want+'"]')?.click()
+})()
 action.onclick=async()=>{action.disabled=true;try{await actionFn?.();dlg.close()}catch{$('#message').textContent=t.error}finally{action.disabled=false}}
 
 const paperLabels={en:'Whitepaper',ko:'백서','zh-Hans':'白皮书',ja:'ホワイトペーパー',es:'Libro blanco',fr:'Livre blanc'}
