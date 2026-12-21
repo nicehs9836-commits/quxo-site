@@ -463,7 +463,7 @@ async function api(path,body){if(!LIVE)return demo(path,body);const r=await fetc
 const demoP={publicKey:RW,connect:async()=>({publicKey:RW}),disconnect:async()=>{},signMessage:async()=>({signature:new Uint8Array(64)}),signTransaction:async t=>t}
 const wallets=()=>LIVE?{p:window.phantom?.solana?.isPhantom&&window.phantom.solana,s:window.solflare?.isSolflare&&window.solflare}:{t:demoP}
 const ERR={usdt:'USDT가 부족해요.',quxo:'QUXO가 부족해요.',sol:'수수료로 낼 SOL이 조금 필요해요. 0.005 SOL 정도 넣어 주세요.',stock:'지금은 USDT로 살 수 없어요. QUXO로 사 주세요.',pending:'앞선 결제를 확인하고 있어요. 잠시 뒤 다시 열어 주세요.',closed:'지금은 상점이 쉬는 중이에요.',slow:'잠시 뒤 다시 시도해 주세요.',order:'시간이 지났어요. 다시 눌러 주세요.',rejected:'결제가 처리되지 않았어요. 돈은 빠져나가지 않았어요.'}
-async function link(k){const p=wallets()[k];if(!p){if(phone&&LIVE){location.href=(k==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.href.split('#')[0]+'#shop')+'?ref='+encodeURIComponent(location.origin);return false}msg=tr('이 지갑이 설치되어 있지 않아요.');return false}
+async function link(k){const p=wallets()[k];if(!p){if(phone&&LIVE){location.href=(k==='p'?'https://phantom.com/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.href.split('#')[0]+'#shop')+'?ref='+encodeURIComponent(location.origin);return false}msg=tr('이 지갑이 설치되어 있지 않아요.');return false}
  try{const x=await p.connect();prov=p;addr=String(x?.publicKey||p.publicKey||'')}catch{return false}if(addr&&LIVE)window.QXKeep?.save(k);return!!addr}
 async function login(k){if(busy)return;busy=true;msg=tr('지갑에서 확인해 주세요.');shop()
  try{if(!await link(k)){busy=false;return shop()}if(tok&&tok.wallet===addr){msg='';await owned();return}

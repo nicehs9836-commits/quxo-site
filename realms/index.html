@@ -388,7 +388,7 @@ tr$(ERR);tr$(SHOPI)
 // ---- wallet
 function wallets(){return LIVE?{p:window.phantom?.solana?.isPhantom&&window.phantom.solana,s:window.solflare?.isSolflare&&window.solflare}:{t:demoP}}
 async function link(k){const p=wallets()[k]
- if(!p){if(phone){const u=location.href.split('#')[0]+(carry?'#carry-'+carry:'#quxo');location.href=(k==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin);return false}say(tr_('이 지갑이 설치되어 있지 않아요.'));return false}
+ if(!p){if(phone){const u=location.href.split('#')[0]+(carry?'#carry-'+carry:'#quxo');location.href=(k==='p'?'https://phantom.com/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin);return false}say(tr_('이 지갑이 설치되어 있지 않아요.'));return false}
  try{const x=await p.connect();prov=p;addr=String(x?.publicKey||p.publicKey||'')}catch{return false}
  if(addr&&LIVE)window.QXKeep?.save(k)
  if(!p.qx){p.qx=1;p.on?.('accountChanged',a=>{if(prov!==p)return;addr=a?String(a):'';if(!addr)prov=null;if(page==='quxo'&&st==='panel')redraw()})}

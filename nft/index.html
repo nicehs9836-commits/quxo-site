@@ -174,7 +174,7 @@ function demo(p,b){
 async function api(p,b){if(!LIVE){await nap(150);return demo(p,b)}const r=await fetch(API+p,b&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}),d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw Error(d.error||'fail');return d}
 const demoProv={connect:async()=>({publicKey:'DemoWa11et111111111111111111111111111111111'}),signTransaction:async t=>t,disconnect:async()=>{}};
 const wallets=()=>LIVE?{p:window.phantom?.solana?.isPhantom&&window.phantom.solana,s:window.solflare?.isSolflare&&window.solflare}:{t:demoProv};
-async function link(k){const p=wallets()[k];if(!p){if(phone&&LIVE){location.href=(k==='p'?'https://phantom.app/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.href.split('#')[0])+'?ref='+encodeURIComponent(location.origin);return}return alert(L('st').nowallet)}
+async function link(k){const p=wallets()[k];if(!p){if(phone&&LIVE){location.href=(k==='p'?'https://phantom.com/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.href.split('#')[0])+'?ref='+encodeURIComponent(location.origin);return}return alert(L('st').nowallet)}
   try{const x=await p.connect();S.prov=p;S.addr=String(x?.publicKey||p.publicKey||'');if(LIVE)window.QXKeep?.save(k);await loadHeld();paint()}catch{}}
 async function unlink(){try{await S.prov?.disconnect()}catch{}S.prov=null;S.addr='';S.held=[];window.QXKeep?.clear();paint()}
 async function loadHeld(){if(!S.addr)return;try{S.held=(await api('/owned?wallet='+S.addr)).held||[]}catch{S.held=[]}}

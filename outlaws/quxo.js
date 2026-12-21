@@ -105,7 +105,7 @@ async function qSync(claim = true) {
 // ---- wallet ----
 async function qLink(k) {
   const p = qWallets()[k];
-  if (!p) { if (QX.phone && QX.LIVE) { location.href = (k === 'p' ? 'https://phantom.app/ul/browse/' : 'https://solflare.com/ul/v1/browse/') + encodeURIComponent(location.href.split('#')[0] + '#quxo') + '?ref=' + encodeURIComponent(location.origin); return false; } QX.msg = L('qxNoWallet'); return false; }
+  if (!p) { if (QX.phone && QX.LIVE) { location.href = (k === 'p' ? 'https://phantom.com/ul/browse/' : 'https://solflare.com/ul/v1/browse/') + encodeURIComponent(location.href.split('#')[0] + '#quxo') + '?ref=' + encodeURIComponent(location.origin); return false; } QX.msg = L('qxNoWallet'); return false; }
   try { const x = await p.connect(); QX.prov = p; QX.addr = String(x?.publicKey || p.publicKey || ''); } catch { return false; }
   if (QX.addr && QX.LIVE) window.QXKeep?.save(k);
   return !!QX.addr;
