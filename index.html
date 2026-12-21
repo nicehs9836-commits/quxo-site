@@ -47,6 +47,16 @@ html:not(:lang(ko)){word-break:normal}body{overflow-wrap:anywhere}article>*{min-
 })()
 </script>
 <section id="home"><div><small><i></i>SOLANA MAINNET</small><h1>QUX<span>O</span></h1><div class="tag" data-i="tag">Entangled Forever.</div><p data-i="intro">A quantum computer and a coin became best friends. Meet the Solana meme token born from their story.</p><div class="row"><button class="primary copy" data-i="copyMint">Copy mint address</button><a class="btn" id="appLink" href="https://app.quxo.me/" target="_blank" rel="noopener noreferrer">QUXO App ↗</a></div></div></section>
+<section id="pvid" aria-label="QUXO Partners video"><div class="pvw"><video id="pv" src="video/partners.mp4?v=1" poster="video/partners-poster.jpg?v=1" autoplay muted loop playsinline preload="metadata"></video><button id="pvs" type="button" aria-pressed="false">🔇 Sound on</button></div></section>
+<style>#pvid{max-width:1100px;width:calc(100% - 24px);margin:clamp(18px,3vw,34px) auto clamp(14px,2.4vw,26px)}.pvw{position:relative;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #68f6ee55,0 18px 60px #0009,0 0 60px #68f6ee22;aspect-ratio:16/9}#pv{display:block;width:100%;height:100%;object-fit:cover}#pvs{position:absolute;right:14px;bottom:14px;border:1px solid #ffffff40;background:#0b1230cc;color:#fff;font:700 14px system-ui;padding:9px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}#pvs[aria-pressed=true]{background:#68f6ee;color:#050922;border-color:#68f6ee}@media(max-width:560px){#pvid{width:calc(100% - 20px)}.pvw{border-radius:14px}#pvs{right:8px;bottom:8px;font-size:12px;padding:7px 11px}}</style>
+<script>(()=>{const v=document.getElementById('pv'),b=document.getElementById('pvs');if(!v)return;
+const L={en:['🔇 Sound on','🔊 Sound off'],ko:['🔇 소리 켜기','🔊 소리 끄기'],ja:['🔇 音をオン','🔊 音をオフ'],'zh-Hans':['🔇 打开声音','🔊 关闭声音'],es:['🔇 Activar sonido','🔊 Silenciar'],fr:['🔇 Activer le son','🔊 Couper le son']};
+const lab=()=>{const l=L[document.documentElement.lang]||L.en;b.textContent=l[v.muted?0:1];b.setAttribute('aria-pressed',String(!v.muted))};
+b.onclick=()=>{v.muted=!v.muted;if(!v.muted){const m=document.getElementById('qxMusic');if(m&&m.classList.contains('on'))m.click();v.play().catch(()=>{})}lab()};
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='qxMusic'&&!v.muted)setTimeout(()=>{const m=document.getElementById('qxMusic');if(m&&m.classList.contains('on')){v.muted=true;lab()}},0)});
+new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+if('IntersectionObserver'in window)new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.25}).observe(v);
+lab()})()</script>
 <style>.adanchor{position:relative;max-width:1100px;width:calc(100% - 24px);margin:0 auto;height:0}
 .ads{display:grid;gap:12px}.ads a{display:block;border-radius:14px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px #ffffff26;transition:transform .2s}.ads a:hover,.ads a:focus-visible{transform:translateY(-3px)}.ads img{display:block;width:100%;height:auto}.ads a.lt{background:#fff}
 .adl{display:block;font:800 clamp(15px,1.4vw,19px)/1.1 system-ui;letter-spacing:.08em;color:#cfe9ff;text-align:left;margin-bottom:2px}
