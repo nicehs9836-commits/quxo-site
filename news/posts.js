@@ -3,6 +3,7 @@
 const POSTS=[
 {id:'2026-12-21-partners',date:'2026-12-21',tag:'notice',
  thumb:'img/partners-thumb.webp',
+ video:['../video/partners.mp4?v=1','../video/partners-poster.jpg?v=1'],
  img:['img/quxo-partners.webp'],
  links:[],
  title:{"ko": "🤝 QUXO, 글로벌 파트너 8곳과 손잡다", "en": "🤝 QUXO teams up with 8 global partners", "ja": "🤝 QUXO、グローバルパートナー8社と提携", "zh-Hans": "🤝 QUXO 携手 8 家全球合作伙伴", "es": "🤝 QUXO se une a 8 socios globales", "fr": "🤝 QUXO s’associe à 8 partenaires mondiaux"},

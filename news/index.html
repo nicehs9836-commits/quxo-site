@@ -38,6 +38,7 @@ article h1{margin-top:10px}
 article .body p{margin:0 0 12px}
 article .body ul{margin:0 0 14px;padding-left:1.2em}
 article .body li{margin:0 0 8px}
+.vid{margin:22px 0;border-radius:16px;overflow:hidden;border:1px solid #2f5f86;background:#000}.vid video{display:block;width:100%;height:auto}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0}
 .pics a{display:block;border-radius:16px;overflow:hidden;border:1px solid #2f5f86}
 .pics img{display:block;width:100%;height:auto}
@@ -52,7 +53,7 @@ footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:#7f8fb5;font-s
 <header><a class="home" href="../"><img src="../logo.png" alt="">QUXO</a><span class="sp"></span><label><span id="lgl" hidden>Language</span><select id="lang" aria-labelledby="lgl"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="es">Español</option><option value="fr">Français</option></select></label></header>
 <main id="main"></main>
 <footer id="foot"></footer>
-<script src="posts.js?v=20261221e"></script>
+<script src="posts.js?v=20261221f"></script>
 <script>
 {
 const UI={
@@ -77,6 +78,7 @@ function render(){const u=UI[lang];document.documentElement.lang=lang;document.g
  const p=POSTS.find(x=>x.id===id);if(!p){m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><p>${esc(u[9])}</p>`;return}
  document.title=pick(p.title)+' · QUXO'
  m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><article><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>${vw(p)}</div><h1>${esc(pick(p.title))}</h1><div class="body">${body(pick(p.body))}</div>`
+ +(p.video?`<div class="vid"><video src="${esc(p.video[0])}"${p.video[1]?` poster="${esc(p.video[1])}"`:''} controls playsinline preload="metadata"></video></div>`:'')
  +(p.links&&p.links.length?`<div class="go">${p.links.map(([n,h,raw])=>`<a href="${esc(h)}">${raw?'':esc(u[7])+': '}${esc(n)}</a>`).join('')}</div>`:'')
  +(p.img&&p.img.length?`<div class="pics">${p.img.map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(pick(p.title))}" loading="lazy"></a>`).join('')}</div><p class="lead">${esc(u[8])}</p>`:'')+'</article>'}
 document.getElementById('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('quxo-lang',lang)}catch{};render()}
