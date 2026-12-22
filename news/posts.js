@@ -2,6 +2,7 @@
 // Body lines: a line starting with "• " shows as a bullet.
 const POSTS=[
 {id:'2026-12-22-empire-part1',date:'2026-12-22',tag:'dev',
+ video:['../video/empire-part1.mp4?v=1','../video/empire-part1-poster.jpg?v=1'],
  img:['img/empire-part1-launch.webp'],
  links:[['Empire Chronicles PART 1','../empire/']],
  title:{"ko": "🏯 신규 게임 출시: 엠파이어 문명기 PART 1", "en": "🏯 New game: Empire Chronicles PART 1", "ja": "🏯 新作ゲーム公開：エンパイア・クロニクル PART 1", "zh-Hans": "🏯 新游戏上线：帝国编年史 PART 1", "es": "🏯 Nuevo juego: Empire Chronicles PART 1", "fr": "🏯 Nouveau jeu : Empire Chronicles PART 1"},
