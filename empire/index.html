@@ -93,6 +93,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #tut button{border:0;background:none;color:#aaa}
 #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:6;background:#000d;border:1px solid #ffcf6e66;border-radius:12px;padding:10px 16px;font-weight:600;pointer-events:none;text-align:center;max-width:86vw}
 #modal{position:fixed;inset:0;z-index:8;background:#000a;display:grid;place-items:center;padding:16px;overflow:auto}
+.lsel{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;font-size:15px;color:#ffd98a}.lsel select{background:#2a1c10;color:#f5e6c8;border:1px solid #6a4a2a;border-radius:10px;padding:6px 8px;font:600 14px system-ui;min-height:36px}.hero{position:relative}
 .box{background:#1c130a;border:1px solid #6a4a2a;border-radius:16px;padding:18px;max-width:520px;width:100%;text-align:center}
 .box.wide{max-width:980px;max-height:calc(100vh - 24px);overflow:auto;-webkit-overflow-scrolling:touch}.box h2{margin:4px 0 8px;color:#ffd98a}.box p{color:#d9c6a5}.box .sm{font-size:13px}
 .box .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.box .row.col{flex-direction:column}
@@ -113,6 +114,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <div id="menu">
   <div class="hero">
+    <label class="lsel">🌐 <select id="langSel" aria-label="Language"></select></label>
     <span class="p1">PART 1</span>
     <h1>Empire Chronicles</h1><div class="kr" data-t="엠파이어 문명기|"></div>
     <p data-t="선사시대의 작은 마을에서 시작해 청동기 나라, 철기 제국으로 키워 보세요. 땅을 일구고, 집을 짓고, 이웃 부족을 막아 내고, 끝내 그들의 마을을 무너뜨리세요.|Start as a small prehistoric village and grow into a Bronze Age nation and an Iron Age empire. Farm, build, hold off the neighbours, and bring down their village."></p>
@@ -137,7 +139,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="rot"><div class="ph">📱</div><b data-t="휴대폰을 가로로 돌려 주세요|Turn your phone sideways"></b><p data-t="이 게임은 가로 화면에서 즐기도록 만들어졌어요. 화면이 돌아가지 않으면 휴대폰의 「화면 회전 잠금」을 꺼 주세요.|This game is made for landscape. If the screen doesn't rotate, turn off your phone's rotation lock."></p><button class="big" id="rotBtn" data-t="가로 화면으로 전환|Switch to landscape"></button></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden></div>
-<script src="data.js?v=4"></script>
-<script src="game.js?v=12"></script>
+<script src="i18n.js?v=1"></script>
+<script src="data.js?v=5"></script>
+<script src="game.js?v=13"></script>
 </body>
 </html>

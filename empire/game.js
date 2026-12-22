@@ -4,8 +4,9 @@
 const TW = 128, TH = 64, N = 96;
 const PB = [12, 12], AB = [N - 14, N - 14]; // base centre tiles
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
-const LANG = (LS.get('qx-ages-lang') || (navigator.language || 'en')).startsWith('ko') ? 0 : 1;
-const T = a => Array.isArray(a) ? a[LANG] : a;
+const LANGS = ['ko', 'en', 'ja', 'zh-Hans', 'es', 'fr'], LANG_NAMES = ['한국어', 'English', '日本語', '简体中文', 'Español', 'Français'];
+const LI = Math.max(0, LANGS.indexOf(LS.get('qx-ages-lang') || 'en')) , LANG = LI === 0 ? 0 : 1;
+const T = a => { if (!Array.isArray(a)) return a; if (LI < 2) return a[LI]; const t = typeof I18N !== 'undefined' && I18N[a[1]]; return t && t[LI - 2] != null ? t[LI - 2] : a[1]; };
 const $ = id => document.getElementById(id);
 const cv = $('cv'), cx = cv.getContext('2d');
 const mm = $('mini'), mx = mm.getContext('2d');
@@ -1309,7 +1310,7 @@ function hudTop() {
   $('selMode').classList.toggle('on', selectMode);
 }
 const nameOf = (u, t = 1) => T(u === 'elite' && nat(t) ? nat(t).uname : u === 'guard' && nat3(t) ? nat3(t).uname : UNITS[u].name);
-const bname = t => { const n = nat3(1) || nat(1); return T(t === 'landmark' && n ? [n.name[0] + ' 상징', n.name[1] + ' landmark'] : t === 'market' && era(1) >= 3 ? ['저잣거리', 'Market street'] : BUILDS[t].name); };
+const bname = t => { const n = nat3(1) || nat(1); if (t === 'landmark' && n && LI > 1) return T(n.name) + (LI === 2 ? '' : ' ') + T(['상징', 'landmark']); return T(t === 'landmark' && n ? [n.name[0] + ' 상징', n.name[1] + ' landmark'] : t === 'market' && era(1) >= 3 ? ['저잣거리', 'Market street'] : BUILDS[t].name); };
 const bkey = t => t === 'house' ? buildSprite({ type: 'house', team: 1 }) : t === 'landmark' ? buildSprite({ type: 'landmark', team: 1 }) : BUILDS[t].spr;
 const BASIC = { 1: ['house', 'pit', 'farm', 'wall', 'tower'], 2: ['house', 'pit', 'farm', 'tower', 'bwall', 'granary'], 3: ['house', 'pit', 'farm', 'tower', 'swall', 'granary', 'pier'] };
 const ADV = { 1: ['kiln', 'workshop', 'lodge', 'altar'], 2: ['forge', 'barracks', 'stable', 'market', 'landmark', 'workshop', 'lodge', 'altar'], 3: ['smithy', 'academy', 'cstable', 'barracks', 'market', 'landmark', 'forge', 'stable', 'workshop', 'lodge'] };
@@ -1563,8 +1564,9 @@ addEventListener('orientationchange', () => setTimeout(resize, 250));
 /* ---------- start screen ---------- */
 async function start() {
   resize();
-  document.documentElement.lang = LANG ? 'en' : 'ko';
-  for (const el of document.querySelectorAll('[data-t]')) { const v = el.dataset.t.split('|'); el.textContent = v[LANG] || v[0]; }
+  document.documentElement.lang = LANGS[LI];
+  for (const el of document.querySelectorAll('[data-t]')) { const v = el.dataset.t.split('|'); el.textContent = LI === 0 ? v[0] : (v[1] ? T(v) : ''); }
+  const ls = $('langSel'); if (ls) { ls.innerHTML = LANGS.map((l, k) => `<option value="${l}"${k === LI ? ' selected' : ''}>${LANG_NAMES[k]}</option>`).join(''); ls.onchange = () => { LS.set('qx-ages-lang', ls.value); location.reload(); }; }
   const base = ['p68', 'p69', 'p70', 'p71', 'p72', 'p73', 'p74', 'p75', 'p76', 'p77', 'b74', 'b75', 'b70', 'b71', 'p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p17', 'p47', 'b54', 'b63', 'b57', 'b60', 'b61', 'b62', 'b59', ...Object.values(ANIMALS).map(a => a.spr)];
   const resumed = load();
   $('cont').hidden = !resumed;
@@ -1580,7 +1582,7 @@ async function start() {
     newGame(pickC, +document.querySelector('input[name=diff]:checked').value);
     cam.z = innerHeight < 560 ? 0.62 : 0.8; buildGround(); reveal();
     const ai = CULTURES[S.teams[2].cul]; await preload([0, 1, 4, 5].map(k => 'p' + pad(ai.spr + k)));
-    $('load').hidden = true; $('game').hidden = false; document.body.classList.add('playing'); resize(); focusOn(S.ents.find(e => e.type === 'tc' && e.team === 1)); ui(true); hudTop(); toast(T(['🔥 ' + T(c.name) + '의 이야기가 시작돼요', '🔥 The story of ' + T(c.name) + ' begins']), 3500);
+    $('load').hidden = true; $('game').hidden = false; document.body.classList.add('playing'); resize(); focusOn(S.ents.find(e => e.type === 'tc' && e.team === 1)); ui(true); hudTop(); toast(('🔥 ' + [T(c.name) + '의 이야기가 시작돼요', 'The story of ' + T(c.name) + ' begins', T(c.name) + 'の物語が始まります', T(c.name) + '的故事开始了', 'Comienza la historia de ' + T(c.name), 'L’histoire de ' + T(c.name) + ' commence'][LI]), 3500);
   };
   $('cont').onclick = async () => {
     goLandscape();
@@ -1592,14 +1594,14 @@ async function start() {
   };
   $('menuBtn').onclick = () => {
     paused = true;
-    $('modal').innerHTML = `<div class="box"><h2>⏸ ${T(['일시 정지', 'Paused'])}</h2><div class="row col"><button class="go" data-m="r">▶ ${T(['계속하기', 'Resume'])}</button><button data-m="s">⏩ ${T(['속도', 'Speed'])}: ${speed}×</button><button data-m="snd">${LS.get('qx-ages-mute') === '1' ? '🔇' : '🔊'} ${T(['효과음', 'Sound'])}</button><button data-m="l">🌐 ${LANG ? '한국어' : 'English'}</button><button data-m="q">🏠 ${T(['저장하고 메뉴로', 'Save & menu'])}</button><button data-m="n">🔄 ${T(['처음부터 다시', 'Restart'])}</button></div></div>`;
+    $('modal').innerHTML = `<div class="box"><h2>⏸ ${T(['일시 정지', 'Paused'])}</h2><div class="row col"><button class="go" data-m="r">▶ ${T(['계속하기', 'Resume'])}</button><button data-m="s">⏩ ${T(['속도', 'Speed'])}: ${speed}×</button><button data-m="snd">${LS.get('qx-ages-mute') === '1' ? '🔇' : '🔊'} ${T(['효과음', 'Sound'])}</button><button data-m="l">🌐 ${LANG_NAMES[LI]} → ${LANG_NAMES[(LI + 1) % LANGS.length]}</button><button data-m="q">🏠 ${T(['저장하고 메뉴로', 'Save & menu'])}</button><button data-m="n">🔄 ${T(['처음부터 다시', 'Restart'])}</button></div></div>`;
     $('modal').hidden = false;
     $('modal').onclick = ev => {
       const b = ev.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m;
       if (m === 'r') { $('modal').hidden = true; paused = false; }
       if (m === 's') { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; b.textContent = `⏩ ${T(['속도', 'Speed'])}: ${speed}×`; }
       if (m === 'snd') { LS.set('qx-ages-mute', LS.get('qx-ages-mute') === '1' ? '0' : '1'); b.textContent = `${LS.get('qx-ages-mute') === '1' ? '🔇' : '🔊'} ${T(['효과음', 'Sound'])}`; }
-      if (m === 'l') { save(); LS.set('qx-ages-lang', LANG ? 'ko' : 'en'); location.reload(); }
+      if (m === 'l') { save(); LS.set('qx-ages-lang', LANGS[(LI + 1) % LANGS.length]); location.reload(); }
       if (m === 'q') { save(); location.reload(); }
       if (m === 'n') { if (b.dataset.sure) { LS.del(SAVE_KEY); location.reload(); } else { b.dataset.sure = 1; b.textContent = '⚠️ ' + T(['한 번 더 누르면 지금 게임이 지워져요', 'Tap again to delete this game']); } }
     };
