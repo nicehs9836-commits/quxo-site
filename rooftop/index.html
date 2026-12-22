@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ROOFTOP DEFENSE · QUXO Arcade</title>
+<meta name="description" content="사방에서 몰려오는 좀비 떼로부터 옥상을 지켜내는 무한 디펜스. 병사 뽑기·합성, 방어 건물 설치·업그레이드.">
+<meta property="og:title" content="ROOFTOP DEFENSE · QUXO Arcade"><meta property="og:image" content="https://quxo.me/rooftop/og.webp"><meta property="og:type" content="website">
+<link rel="icon" href="../logo.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#1b2a1f;overflow:hidden;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff;touch-action:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;aspect-ratio:9/16;height:100%;max-width:100%;max-height:100%;overflow:hidden;background:#3f7a3a;container-type:size}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.u{position:absolute}
+#top{left:0;right:0;top:0;display:flex;align-items:center;gap:.9cqh;padding:1cqh 1.2cqh;font-weight:900;font-size:1.9cqh;pointer-events:none}
+.pill{background:#0b1a10b3;border:2px solid #ffffff30;border-radius:2cqh;padding:.5cqh 1.2cqh;white-space:nowrap;text-shadow:0 1px 2px #000}
+#top .sp{flex:1}
+.ib{pointer-events:auto;background:#0b1a10b3;border:2px solid #ffffff40;color:#fff;border-radius:1.2cqh;font-size:1.9cqh;font-weight:900;min-width:4.4cqh;height:4.4cqh;display:flex;align-items:center;justify-content:center;padding:0 .6cqh;cursor:pointer}
+#wbar{left:12%;right:12%;top:6.6cqh;pointer-events:none;text-align:center}
+#wbar span{font-size:1.4cqh;font-weight:800;text-shadow:0 1px 3px #000}
+#wbar div{height:1.2cqh;background:#000a;border-radius:1cqh;overflow:hidden;border:1px solid #fff3;margin-top:.3cqh}
+#wbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fcf6e,#b3f06a);transition:width .15s}
+#wbar.low i{background:linear-gradient(90deg,#e8302a,#ff9a3c)}
+#bossbar{left:10%;right:10%;top:11cqh;display:none;pointer-events:none;text-align:center}
+#bossbar b{font-size:1.5cqh;color:#ffd0c8;text-shadow:0 1px 3px #000}
+#bossbar div{height:1.2cqh;background:#000a;border:1px solid #ff5a3c;border-radius:1cqh;overflow:hidden;margin-top:.3cqh}
+#bossbar i{display:block;height:100%;background:#e8302a}
+#panel{left:0;right:0;bottom:0;height:24cqh;background:linear-gradient(#1d2733f2,#121820f7);border-top:3px solid #ffb23c;padding:1.1cqh 1.3cqh;display:flex;flex-direction:column;gap:1cqh}
+#info{display:flex;align-items:center;gap:1cqh;font-weight:900}
+#gold{font-size:2.8cqh;color:#ffd24a;text-shadow:0 2px 0 #7a4a00;flex:1}
+#wave{font-size:1.7cqh;color:#cfe3ff}
+#btns{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqh;flex:1}
+.bb{position:relative;border:0;border-radius:1.6cqh;font-weight:900;color:#fff;font-size:1.6cqh;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqh;box-shadow:0 .5cqh 0 #0006;padding:.6cqh .3cqh;line-height:1.15}
+.bb .e{font-size:3.2cqh;line-height:1}
+.bb small{font-size:1.35cqh;color:#fff;opacity:.95}
+.bb:active{transform:translateY(.3cqh);box-shadow:none}
+.bb.dis{filter:grayscale(.8) brightness(.7)}
+#bDraw{background:linear-gradient(#ffcf4a,#f08a12);color:#3a1d00}
+#bDraw small{color:#3a1d00}
+#bBuild{background:linear-gradient(#5cc6ff,#2a7ad8)}
+#bUp{background:linear-gradient(#8ce06a,#3a9a3a)}
+#bAir{background:linear-gradient(#ff7a6a,#c8302a)}
+#bAir .cdv{position:absolute;inset:0;border-radius:1.6cqh;background:#000a;display:flex;align-items:center;justify-content:center;font-size:2.4cqh}
+#odds{font-size:1.25cqh;color:#9fb0c2;text-align:center;font-weight:700}
+#odds b{font-weight:900}
+.tray{position:absolute;left:0;right:0;bottom:24cqh;background:#121820f2;border-top:2px solid #ffffff22;padding:.8cqh;max-height:17cqh;overflow:auto;display:none;z-index:3}
+.tray.show{display:block}
+.tray h3{margin:0 0 .6cqh;font-size:1.5cqh;align-items:center;display:flex;justify-content:space-between}
+.tray h3 button{background:#2b3440;border:0;color:#fff;border-radius:1cqh;font-weight:900;padding:.3cqh 1.2cqh;font-size:1.6cqh;cursor:pointer}
+.tg{display:grid;grid-template-columns:repeat(6,1fr);gap:.5cqh}
+.tc{background:#1d2733;border:2px solid #ffffff1c;border-radius:1.1cqh;padding:.4cqh .1cqh;text-align:center;cursor:pointer;font-size:1.15cqh;font-weight:800;line-height:1.2;word-break:keep-all}
+.tc img{width:4.6cqh;height:4.6cqh;display:block;margin:0 auto .2cqh}
+.tc .c{color:#ffd24a}
+.tc.on{border-color:#ffb23c;background:#3a2c14}
+.tc.no{opacity:.45}
+.tc .d{display:none;font-size:1.15cqh;color:#9fb0c2;font-weight:600;margin-top:.2cqh}
+.ur{display:flex;align-items:center;gap:1cqh;background:#1d2733;border-radius:1.2cqh;padding:.5cqh 1cqh;margin:.4cqh 0;font-size:1.25cqh}
+.ur .t{flex:1}.ur .t b{display:block;font-size:1.7cqh}
+.ur button,.pop button{border:0;border-radius:1cqh;font-weight:900;font-size:1.5cqh;padding:.9cqh 1.2cqh;background:#ffb23c;color:#2a1600;cursor:pointer;min-width:9cqh}
+.ur button[disabled],.pop button[disabled]{opacity:.4}
+.pop{position:absolute;z-index:4;width:30cqh;background:#121820f7;border:2px solid #ffb23c;border-radius:1.6cqh;padding:1.1cqh;display:none;font-size:1.4cqh;box-shadow:0 1cqh 3cqh #000a}
+.pop.show{display:block}
+.pop b.n{font-size:1.9cqh;display:block}
+.pop .st{color:#c8d4e0;margin:.5cqh 0 .8cqh;line-height:1.45}
+.pop .row{display:flex;gap:.6cqh}
+.pop .row button{flex:1}
+.pop button.g{background:#2b3440;color:#fff}
+.gr0{color:#c8d0d8}.gr1{color:#5cb2ff}.gr2{color:#c58aff}.gr3{color:#ffbf3c}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0a120ccc;z-index:6}
+.ov.show{display:flex}
+.card{width:88%;max-height:92%;overflow:auto;background:#121a22f5;border:2px solid #ffffff22;border-radius:2cqh;padding:2.2cqh;text-align:center}
+h1{margin:0;font-size:5.4cqh;line-height:1.02;letter-spacing:.06em;color:#fff;text-shadow:0 .5cqh 0 #c8302a,0 1cqh 1.5cqh #000a}
+h1 em{font-style:normal;color:#ffd24a}
+.sub{color:#ffd24a;font-weight:900;letter-spacing:.3em;font-size:1.7cqh;margin:1.2cqh 0 3cqh}
+h2{margin:0 0 1.2cqh;font-size:2.6cqh}
+.btn{display:block;width:100%;margin:1cqh 0;padding:1.6cqh;border-radius:1.4cqh;border:0;font-size:2.1cqh;font-weight:900;color:#2a1600;background:linear-gradient(#ffd24a,#f08a12);cursor:pointer;box-shadow:0 .5cqh 0 #8a4a0a}
+.btn.g{background:#2b3440;color:#fff;box-shadow:0 .5cqh 0 #0c1016}
+.note{font-size:1.5cqh;color:#a9b6c4;line-height:1.6}
+#title{background:linear-gradient(#0a120c33,#0a120cdd 75%)}
+#title .card{background:transparent;border:0}
+#banner{position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;z-index:2}
+#banner b{display:block;font-size:5.6cqh;font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 .4cqh 0 #c8302a,0 0 2cqh #000}
+#banner span{display:block;font-size:2cqh;font-weight:900;color:#ffd24a;text-shadow:0 2px 4px #000;margin-top:.6cqh}
+#banner.show{opacity:1}
+#toast{position:absolute;left:6%;right:6%;top:15cqh;text-align:center;pointer-events:none;z-index:5;opacity:0;transition:opacity .3s}
+#toast span{display:inline-block;background:#000c;border-radius:1.4cqh;padding:.8cqh 1.6cqh;font-weight:800;font-size:1.7cqh}
+#toast.show{opacity:1}
+#gacha{position:absolute;inset:0;z-index:5;display:none;align-items:flex-start;justify-content:center;padding-top:13cqh;pointer-events:none}
+#gacha.show{display:flex}
+#gacha div{background:#000d;border-radius:2cqh;padding:1.2cqh 2.4cqh;text-align:center;font-weight:900;font-size:2.4cqh;animation:pop .35s}
+#gacha img{height:6cqh;transform:rotate(-90deg);display:block;margin:0 auto 1cqh}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="cv"></canvas>
+<div id="top" class="u"><span class="pill" id="tWave">🌊 1</span><span class="pill" id="tKill">☠ 0</span><span class="sp"></span><button class="ib" id="bSpd">▶ x1</button><button class="ib" id="bSnd">🔊</button><button class="ib" id="bPause">⏸</button></div>
+<div id="wbar" class="u"><span id="wT">🧱 옥상 외벽 1000 / 1000</span><div><i></i></div></div>
+<div id="bossbar" class="u"><b>⚠ 거대 좀비</b><div><i></i></div></div>
+<div id="banner"><b></b><span></span></div>
+<div id="toast"><span></span></div>
+<div id="gacha"><div></div></div>
+
+<div class="tray" id="tBuild"><h3><span>🏗 건물을 고르고 빈칸을 누르세요</span><button data-x="tBuild">닫기</button></h3><div class="tg" id="tg"></div></div>
+<div class="tray" id="tUp"><h3><span>⬆ 강화</span><button data-x="tUp">닫기</button></h3><div id="ug"></div></div>
+<div class="pop" id="pop"></div>
+
+<div id="panel" class="u">
+  <div id="info"><span id="gold">💰 0</span><span id="wave">다음 웨이브 준비 중</span></div>
+  <div id="btns">
+    <button class="bb" id="bDraw"><span class="e">🎲</span>병사 뽑기<small id="drawC">💰40</small></button>
+    <button class="bb" id="bBuild"><span class="e">🏗</span>건설<small>방어 건물</small></button>
+    <button class="bb" id="bUp"><span class="e">⬆</span>강화<small>훈련·외벽</small></button>
+    <button class="bb" id="bAir"><span class="e">✈</span>공습<small>폭격기 호출</small><i class="cdv" style="display:none"></i></button>
+  </div>
+  <div id="odds">뽑기 확률 · <b class="gr0">일반 60%</b> · <b class="gr1">희귀 28%</b> · <b class="gr2">영웅 10%</b> · <b class="gr3">전설 2%</b> · 같은 병사 2명을 끌어다 겹치면 상위 등급</div>
+</div>
+
+<div class="ov show" id="title"><div class="card">
+  <h1>ROOFTOP<br><em>DEFENSE</em></h1>
+  <div class="sub">옥상 무한 방어전</div>
+  <button class="btn" id="bNew">새 게임</button>
+  <button class="btn g" id="bCont" style="display:none">이어하기</button>
+  <button class="btn g" id="bHow">게임 방법</button>
+  <button class="btn g" id="bCred">크레딧</button>
+  <p class="note" id="best"></p>
+  <a class="note" href="../" style="color:#8bf6ff;text-decoration:none;font-weight:800">← quxo.me</a>
+</div></div>
+<div class="ov" id="how"><div class="card" style="text-align:left">
+  <h2 style="text-align:center">게임 방법</h2>
+  <div class="note" style="font-size:1.65cqh;color:#d6e0ea">
+  🧟 좀비가 사방에서 옥상 건물로 몰려와요. 외벽이 무너지면 끝이에요.<br><br>
+  🎲 <b>병사 뽑기</b>: 금화로 병사를 뽑아 옥상 빈칸에 배치해요. 모든 공격은 자동이에요.<br><br>
+  ✨ <b>합성</b>: 같은 병사 2명을 끌어다 겹치면 한 단계 높은 등급의 병사가 나와요.<br><br>
+  🏗 <b>건설</b>: 기관총·로켓·박격포·화염·전기·냉각 타워를 지어요. 건물을 누르면 업그레이드(최대 5단계)와 판매를 할 수 있어요.<br><br>
+  ⬆ <b>강화</b>: 병사 훈련, 외벽 보강, 외벽 수리<br><br>
+  ✈ <b>공습</b>: 폭격기가 좀비가 가장 많은 줄을 폭격해요.<br><br>
+  ☠ 10웨이브마다 거대 좀비가 나와요. 초록 좀비는 쓰러질 때 터져요.
+  </div>
+  <button class="btn" data-close="how">확인</button>
+</div></div>
+<div class="ov" id="cred"><div class="card">
+  <h2>크레딧</h2>
+  <div class="note" style="color:#d6e0ea">게임 제작 · QUXO<br><br><b>그래픽 에셋 (CC0)</b><br>Kenney — Top-down Shooter, Tower Defense (top-down) · kenney.nl<br>Riley Gombart — Animated Top Down Zombie · opengameart.org<br><br>효과음은 게임 안에서 직접 합성했어요.</div>
+  <button class="btn" data-close="cred">닫기</button>
+</div></div>
+<div class="ov" id="pause"><div class="card"><h2>일시정지</h2><button class="btn" id="bResume">계속하기</button><button class="btn g" id="bQuit">타이틀로 (웨이브 시작 시점 저장됨)</button></div></div>
+<div class="ov" id="over"><div class="card"><h2 style="color:#ff7a6a">옥상 함락!</h2><p class="note" id="oSum" style="font-size:1.8cqh;color:#e6edf3"></p><button class="btn" id="bRetry">이 웨이브 다시 도전</button><button class="btn g" id="bRestart">처음부터</button><button class="btn g" id="bTitle">타이틀로</button></div></div>
+</div></div>
+<script src="art.js?v=2"></script>
+<script src="game.js?v=2"></script>
+</body>
+</html>
