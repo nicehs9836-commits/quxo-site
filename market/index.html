@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUXO NEWS</title>
+<meta name="description" content="QUXO NEWS: Solana ecosystem and memecoin market news, summarized in six languages.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://quxo.me/market/">
+<link rel="icon" href="../logo.png">
+<meta property="og:title" content="QUXO NEWS">
+<meta property="og:description" content="Solana ecosystem and memecoin market news, summarized in six languages.">
+<meta property="og:image" content="https://quxo.me/market/img/solana.webp">
+<meta property="og:url" content="https://quxo.me/market/">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#060b1f;color:#eaf6ff;font:16px/1.65 system-ui,-apple-system,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#5dfaf6}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{max-width:860px;margin:0 auto;padding:18px 16px;display:flex;align-items:center;gap:12px}
+header .home{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:20px;letter-spacing:.04em;min-height:44px}
+header .home img{width:36px;height:36px;border-radius:50%}
+header .sp{flex:1}
+select{min-height:44px;border-radius:12px;border:1px solid #2f5f86;background:#0d1530;color:#eaf6ff;font:600 15px system-ui;padding:0 10px}
+main{max-width:860px;margin:0 auto;padding:0 16px 60px}
+h1{font-size:clamp(28px,6vw,40px);margin:8px 0 4px;letter-spacing:-.01em}
+.lead{color:#aebfe0;margin:0 0 22px}
+.list{display:grid;gap:14px;padding:0;margin:0;list-style:none}
+.card{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:14px;border:1px solid #2f5f86;border-radius:18px;background:#0a1128;color:inherit;text-decoration:none;min-height:44px}
+.card:hover{border-color:#5dfaf6}
+.card img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#111a3a}.card img[src$='.png']{object-fit:contain;padding:14px}
+.card h2{margin:6px 0 4px;font-size:19px;line-height:1.35;color:#fff}
+.card p{margin:0;color:#aebfe0;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:#9fb0d6}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:800;font-size:12px;background:#1d3b5e;color:#5dfaf6}
+.meta .tag,.meta time{white-space:nowrap;flex-shrink:0}.vw{margin-left:auto;font-size:12px;color:#9fb0d6;white-space:nowrap}.tag.solana{background:#2a1d55;color:#b79bff}.tag.meme{background:#3b2a1a;color:#f2c14e}.tag.rwa{background:#12324a;color:#7fd4ff}.tag.market{background:#1d3b2e;color:#7ff2b0}.tag.reg{background:#3a1d3e;color:#ff9ad1}
+.src{margin:6px 0 22px;padding:14px 16px;border:1px solid #2f5f86;border-radius:14px;background:#0a1128;font-size:14px}.src b{display:block;margin-bottom:6px;color:#fff}.src a{display:inline-block;margin:2px 14px 2px 0}
+.disc{margin-top:26px;padding:12px 14px;border-radius:12px;background:#151c38;color:#9fb0d6;font-size:13px}
+article h1{margin-top:10px}
+article .body p{margin:0 0 12px}
+article .body ul{margin:0 0 14px;padding-left:1.2em}
+article .body li{margin:0 0 8px}
+.vid{margin:22px 0;border-radius:16px;overflow:hidden;border:1px solid #2f5f86;background:#000}.vid video{display:block;width:100%;height:auto}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0}
+.pics a{display:block;border-radius:16px;overflow:hidden;border:1px solid #2f5f86}
+.pics img{display:block;width:100%;height:auto}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 26px}
+.go a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:30px;background:#5dfaf6;color:#060b1f;font-weight:800;text-decoration:none}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#5dfaf6;font-weight:700;text-decoration:none}
+footer{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:#7f8fb5;font-size:13px}
+@media(max-width:520px){.card{grid-template-columns:84px 1fr;gap:12px}.card img{width:84px}}
+</style>
+</head>
+<body>
+<header><a class="home" href="../"><img src="../logo.png" alt="">QUXO</a><span class="sp"></span><label><span id="lgl" hidden>Language</span><select id="lang" aria-labelledby="lgl"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="es">Español</option><option value="fr">Français</option></select></label></header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script src="posts.js?v=20261222a"></script>
+<script>
+{
+const UI={
+ en:['NEWS','Solana ecosystem and memecoin market news, summarized by QUXO.','Solana','Memecoin','RWA','Market','← All news','Sources','','This post could not be found.','Language',' reads','Regulation','This is a news summary written by QUXO, not investment advice. Always do your own research before making any decision. Read the full stories at the sources.'],
+ ko:['NEWS','솔라나 생태계와 밈코인 시장 소식을 QUXO가 정리해 드려요.','솔라나','밈코인','RWA','시장','← 뉴스 목록','출처','','글을 찾을 수 없어요.','언어','명 읽음','규제','QUXO가 정리한 뉴스 요약이며 투자 조언이 아니에요. 투자 판단은 스스로 확인한 뒤 내려 주세요. 기사 전문은 출처에서 확인할 수 있어요.'],
+ ja:['NEWS','ソラナのエコシステムとミームコイン市場のニュースをQUXOがまとめてお届けします。','ソラナ','ミームコイン','RWA','マーケット','← ニュース一覧','出典','','投稿が見つかりません。','言語','人が閲覧','規制','QUXOがまとめたニュース要約であり、投資助言ではありません。投資判断はご自身で確認のうえ行ってください。記事の全文は出典でご覧いただけます。'],
+ 'zh-Hans':['NEWS','由 QUXO 整理的 Solana 生态与模因币市场新闻。','Solana','模因币','RWA','市场','← 全部新闻','来源','','找不到这篇文章。','语言','人阅读','监管','本文为 QUXO 整理的新闻摘要，不构成投资建议。请在自行核实后再做决定。完整报道请见来源。'],
+ es:['NEWS','Noticias del ecosistema Solana y del mercado memecoin, resumidas por QUXO.','Solana','Memecoin','RWA','Mercado','← Todas las noticias','Fuentes','','No se encontró esta publicación.','Idioma',' lecturas','Regulación','Este es un resumen de noticias escrito por QUXO, no un consejo de inversión. Investiga por tu cuenta antes de decidir. Lee las noticias completas en las fuentes.'],
+ fr:['NEWS','Actualités de l’écosystème Solana et du marché des memecoins, résumées par QUXO.','Solana','Memecoin','RWA','Marché','← Toutes les actualités','Sources','','Article introuvable.','Langue',' lectures','Réglementation','Ceci est un résumé d’actualité rédigé par QUXO, pas un conseil en investissement. Faites vos propres recherches avant toute décision. Lisez les articles complets dans les sources.']}
+const TAG={solana:2,meme:3,rwa:4,market:5,reg:12}
+const POSTS=NEWS
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let lang='en';try{lang=localStorage.getItem('quxo-lang')||''}catch{}
+if(!UI[lang]){const n=(navigator.language||'en').toLowerCase();lang=n.startsWith('zh')?'zh-Hans':Object.keys(UI).find(k=>n.startsWith(k))||'en'}
+const pick=o=>o[lang]||o.en
+const fmtDate=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString(lang,{year:'numeric',month:'long',day:'numeric'})}catch{return d}}
+function body(lines){let h='',ul=false;for(const l of lines){if(l.startsWith('• ')){if(!ul){h+='<ul>';ul=true}h+='<li>'+esc(l.slice(2))+'</li>'}else{if(ul){h+='</ul>';ul=false}h+='<p>'+esc(l)+'</p>'}}return h+(ul?'</ul>':'')}
+let VIEWS={};const vw=p=>VIEWS[p.id]?`<span class="vw">👁 ${VIEWS[p.id].toLocaleString(lang)}${esc(UI[lang][11]||'')}</span>`:'';
+const tag=p=>`<span class="tag ${esc(p.tag)}">${esc(UI[lang][TAG[p.tag]]||p.tag)}</span>`
+function render(){const u=UI[lang];document.documentElement.lang=lang;document.getElementById('lang').value=lang;document.getElementById('lgl').textContent=u[10];document.getElementById('foot').textContent=(new URLSearchParams(location.search).get('p')?'':u[13]+' ')+'© QUXO'
+ const id=new URLSearchParams(location.search).get('p'),m=document.getElementById('main')
+ if(!id){document.title='QUXO '+u[0];m.innerHTML=`<h1>${esc(u[0])}</h1><p class="lead">${esc(u[1])}</p><ul class="list">`+POSTS.map(p=>`<li><a class="card" href="?p=${encodeURIComponent(p.id)}">${p.thumb||(p.img&&p.img[0])?`<img src="${esc(p.thumb||p.img[0])}" alt="" loading="lazy">`:'<span></span>'}<div><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>${vw(p)}</div><h2>${esc(pick(p.title))}</h2><p>${esc(pick(p.body)[0]||'')}</p></div></a></li>`).join('')+'</ul>';return}
+ const p=POSTS.find(x=>x.id===id);if(!p){m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><p>${esc(u[9])}</p>`;return}
+ document.title=pick(p.title)+' · QUXO NEWS'
+ m.innerHTML=`<p><a class="back" href="./">${esc(u[6])}</a></p><article><div class="meta">${tag(p)}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>${vw(p)}</div><h1>${esc(pick(p.title))}</h1><div class="body">${body(pick(p.body))}</div>`
+ +(p.video?`<div class="vid"><video src="${esc(p.video[0])}"${p.video[1]?` poster="${esc(p.video[1])}"`:''} controls playsinline preload="metadata"></video></div>`:'')
+ +(p.src&&p.src.length?`<div class="src"><b>${esc(u[7])}</b>${p.src.map(([n,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join('')}</div>`:'')+`<p class="disc">${esc(u[13])}</p>`+(p.links&&p.links.length?`<div class="go">${p.links.map(([n,h,raw])=>`<a href="${esc(h)}">${raw?'':esc(u[7])+': '}${esc(n)}</a>`).join('')}</div>`:'')
+ +(p.img&&p.img.length?`<div class="pics">${p.img.map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(pick(p.title))}" loading="lazy"></a>`).join('')}</div><p class="lead">${esc(u[8])}</p>`:'')+'</article>'}
+document.getElementById('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('quxo-lang',lang)}catch{};render()}
+render()
+
+}
+</script>
+<script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>
+<script src="/music.js?v=2" defer></script>
+</body>
+</html>
