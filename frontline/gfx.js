@@ -201,23 +201,105 @@ const G = (() => {
     add(boxGeo(0.045, 0.1, 0.02), poly, 0, -0.05, 0.35, -0.12);           // buttpad
     return g;
   }
-  function viewModel(side) {
-    const g = new THREE.Group(); const gun = rifle(true); g.add(gun);
+  // ---------- other first-person guns (generic, procedural) ----------
+  function gunKit(view) {
+    const g = new THREE.Group();
+    const met = M('metal', { color: view ? 0xa8a8a8 : 0xffffff, rough: 0.5, metal: 0.25 }), dark = M('metal', { color: 0x55534e, rough: 0.55, metal: 0.3 }),
+      wood = M('wood', { color: 0x9a6a40, rough: 0.6 }), poly = M('metal', { color: 0x6c6a62, rough: 0.85 }), olive = M('metal', { color: 0x7a8456, rough: 0.8 }),
+      glass = new THREE.MeshStandardMaterial({ color: 0x101820, roughness: 0.1, metalness: 0.6 });
+    const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = !view; g.add(o); return o; };
+    const cyl = (r, l, m, x, y, z, seg = 10) => add(new THREE.CylinderGeometry(r, r, l, seg), m, x, y, z, Math.PI / 2);
+    return { g, met, dark, wood, poly, olive, glass, add, cyl };
+  }
+  function gunModel(id, view) {
+    if (id === 'akr') { const g = rifle(view); g.userData = { hr: [0.012, -0.07, 0.065], hl: [-0.012, -0.04, -0.3], muzzle: -0.72, sight: 0.06 }; return g; }
+    const k = gunKit(view), { add, cyl, met, dark, wood, poly, olive } = k; let ud;
+    if (id === 'ksv') {
+      add(boxGeo(0.045, 0.065, 0.26, 0.3), dark, 0, 0, -0.06); add(boxGeo(0.04, 0.02, 0.24, 0.3), dark, 0, 0.042, -0.06);
+      cyl(0.011, 0.14, met, 0, 0.006, -0.25); cyl(0.016, 0.06, dark, 0, 0.006, -0.33);
+      add(boxGeo(0.03, 0.17, 0.04), poly, 0, -0.11, -0.12, -0.08); add(boxGeo(0.03, 0.1, 0.045), poly, 0, -0.07, 0.06, 0.35);
+      add(boxGeo(0.01, 0.03, 0.01), dark, 0, 0.055, -0.17); add(boxGeo(0.026, 0.016, 0.03), dark, 0, 0.058, 0.02);
+      add(boxGeo(0.008, 0.008, 0.24), met, 0.018, -0.02, 0.18); add(boxGeo(0.008, 0.008, 0.24), met, -0.018, -0.02, 0.18); add(boxGeo(0.045, 0.07, 0.01), met, 0, -0.04, 0.3);
+      ud = { hr: [0.012, -0.07, 0.065], hl: [-0.008, -0.045, -0.2], muzzle: -0.37, sight: 0.062 };
+    } else if (id === 'pkr') {
+      add(boxGeo(0.05, 0.07, 0.34, 0.3), dark, 0, 0, -0.04); add(boxGeo(0.044, 0.03, 0.3, 0.3), dark, 0, 0.045, -0.04);
+      cyl(0.012, 0.5, met, 0, 0.01, -0.45); cyl(0.018, 0.07, dark, 0, 0.01, -0.73); cyl(0.009, 0.3, met, 0, -0.022, -0.36);
+      add(boxGeo(0.05, 0.05, 0.16, 0.3), wood, 0, 0.0, -0.27); add(boxGeo(0.09, 0.1, 0.11), olive, 0.0, -0.09, -0.06);
+      add(boxGeo(0.012, 0.035, 0.012), dark, 0, 0.05, -0.66); add(boxGeo(0.03, 0.02, 0.04), dark, 0, 0.07, -0.16);
+      add(boxGeo(0.014, 0.012, 0.2), dark, 0.016, -0.03, -0.58, 0.05); add(boxGeo(0.014, 0.012, 0.2), dark, -0.016, -0.03, -0.58, 0.05);
+      add(boxGeo(0.03, 0.1, 0.045), wood, 0, -0.07, 0.07, 0.35); add(boxGeo(0.04, 0.075, 0.28, 0.3), wood, 0, -0.03, 0.25, -0.1); add(boxGeo(0.045, 0.1, 0.02), poly, 0, -0.05, 0.38, -0.1);
+      ud = { hr: [0.012, -0.07, 0.065], hl: [-0.012, -0.04, -0.27], muzzle: -0.78, sight: 0.08 };
+    } else if (id === 'dm14' || id === 'sr338') {
+      const sr = id === 'sr338';
+      add(boxGeo(0.05, 0.06, 0.3, 0.3), sr ? olive : dark, 0, 0, -0.04); add(boxGeo(0.052, 0.05, 0.3, 0.3), sr ? olive : poly, 0, -0.005, -0.3);
+      cyl(sr ? 0.013 : 0.011, sr ? 0.5 : 0.36, met, 0, 0.005, sr ? -0.66 : -0.6); cyl(sr ? 0.022 : 0.017, 0.07, dark, 0, 0.005, sr ? -0.93 : -0.8);
+      add(boxGeo(0.034, sr ? 0.07 : 0.11, 0.06), dark, 0, -0.06, -0.05, -0.12);
+      if (sr) { add(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 8), met, 0.04, 0.01, 0.06, 0, 0, Math.PI / 2); add(new THREE.SphereGeometry(0.014, 8, 6), met, 0.072, 0.0, 0.06); }
+      add(boxGeo(0.032, 0.1, 0.045), poly, 0, -0.07, 0.08, 0.3); add(boxGeo(0.04, 0.05, 0.3, 0.3), sr ? olive : poly, 0, -0.02, 0.27); add(boxGeo(0.04, 0.03, 0.12), poly, 0, 0.03, 0.27);
+      add(boxGeo(0.045, 0.11, 0.025), poly, 0, -0.04, 0.42);
+      if (sr) { add(boxGeo(0.008, 0.012, 0.16), dark, 0.018, -0.04, -0.52, -0.6); add(boxGeo(0.008, 0.012, 0.16), dark, -0.018, -0.04, -0.52, -0.6); }
+      const sy = 0.085; k.cyl(sr ? 0.019 : 0.016, sr ? 0.3 : 0.22, k.dark, 0, sy, -0.05); k.cyl(sr ? 0.027 : 0.022, 0.07, k.dark, 0, sy, -0.24); k.cyl(sr ? 0.022 : 0.019, 0.05, k.dark, 0, sy, 0.12);
+      add(new THREE.CylinderGeometry(0.009, 0.009, 0.03, 8), k.dark, 0, sy + 0.03, -0.05); add(new THREE.CylinderGeometry(0.009, 0.009, 0.03, 8), k.dark, 0.032, sy, -0.05, 0, 0, Math.PI / 2);
+      add(boxGeo(0.02, 0.04, 0.03), k.dark, 0, 0.05, -0.14); add(boxGeo(0.02, 0.04, 0.03), k.dark, 0, 0.05, 0.04);
+      ud = { hr: [0.012, -0.07, 0.08], hl: [-0.012, -0.045, -0.3], muzzle: sr ? -0.97 : -0.84, sight: sy };
+    } else if (id === 'sg12') {
+      add(boxGeo(0.045, 0.07, 0.24, 0.3), dark, 0, 0, -0.02); cyl(0.013, 0.5, met, 0, 0.018, -0.36); cyl(0.012, 0.42, dark, 0, -0.016, -0.32);
+      const pump = add(boxGeo(0.05, 0.045, 0.14, 0.3), wood, 0, -0.016, -0.3); add(boxGeo(0.008, 0.012, 0.008), met, 0, 0.04, -0.6);
+      add(boxGeo(0.032, 0.1, 0.045), wood, 0, -0.07, 0.1, 0.35); add(boxGeo(0.042, 0.075, 0.27, 0.3), wood, 0, -0.035, 0.26, -0.14); add(boxGeo(0.046, 0.1, 0.02), poly, 0, -0.06, 0.39, -0.14);
+      ud = { hr: [0.012, -0.07, 0.09], hl: [-0.012, -0.05, -0.3], muzzle: -0.62, sight: 0.05, pump };
+    } else if (id === 'pm9') {
+      add(boxGeo(0.032, 0.035, 0.19, 0.3), dark, 0, 0.03, -0.1); add(boxGeo(0.03, 0.025, 0.16, 0.3), poly, 0, 0.0, -0.09);
+      add(boxGeo(0.03, 0.11, 0.045), poly, 0, -0.055, -0.02, 0.22); add(boxGeo(0.01, 0.012, 0.008), dark, 0, 0.053, -0.185); add(boxGeo(0.026, 0.012, 0.01), dark, 0, 0.053, -0.02);
+      ud = { hr: [0.008, -0.07, 0.0], hl: [-0.03, -0.075, 0.01], muzzle: -0.2, sight: 0.055, short: 1 };
+    } else if (id === 'knife') {
+      add(boxGeo(0.026, 0.03, 0.11, 0.3), poly, 0, 0, 0.0); add(boxGeo(0.05, 0.012, 0.012), dark, 0, 0, -0.06);
+      const bl = add(boxGeo(0.006, 0.034, 0.18, 0.3), met, 0, 0.004, -0.15); bl.scale.set(1, 1, 1);
+      ud = { hr: [0.0, -0.02, 0.0], hl: null, muzzle: -0.25, sight: 0.03, knife: 1 };
+    } else if (id === 'rl7' || id === 'pf60') {
+      const pf = id === 'pf60';
+      cyl(pf ? 0.032 : 0.038, pf ? 0.8 : 0.95, olive, 0, 0, -0.05, 12);
+      if (!pf) { cyl(0.05, 0.08, k.dark, 0, 0, 0.42, 12); const w = add(new THREE.ConeGeometry(0.055, 0.2, 12), olive, 0, 0, -0.73); w.rotation.x = -Math.PI / 2; cyl(0.055, 0.08, olive, 0, 0, -0.58, 12); }
+      else { const w = add(new THREE.SphereGeometry(0.075, 14, 10), olive, 0, 0, -0.5); w.scale.set(1, 1, 1.6); add(boxGeo(0.02, 0.06, 0.02), k.dark, 0, 0.06, -0.12); }
+      add(boxGeo(0.03, 0.09, 0.04), poly, 0, -0.07, 0.06, 0.25); add(boxGeo(0.03, 0.08, 0.04), poly, 0, -0.065, -0.2, 0.15);
+      add(boxGeo(0.03, 0.04, 0.05), k.dark, -0.05, 0.03, -0.08);
+      ud = { hr: [0.012, -0.08, 0.06], hl: [-0.012, -0.07, -0.2], muzzle: pf ? -0.6 : -0.85, sight: 0.065, tube: 1, warhead: pf ? [k.g.children[1]] : [k.g.children[2], k.g.children[3]] };
+    }
+    k.g.userData = ud; return k.g;
+  }
+  function viewModel(side, id = 'akr') {
+    const g = new THREE.Group(); const gun = gunModel(id, true); g.add(gun); const U = gun.userData; if (U.knife) { gun.rotation.set(0.45, 0.3, -1.25); gun.position.set(-0.01, 0.0, 0.0); }
     const camo = M(side === 'ua' ? 'camoUA' : 'camoRU'), glove = M('glove');
     const aim = (o, x, y, z) => { const d = new THREE.Vector3(x, y, z).sub(o.position).normalize(); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d); };
     const arm = (len, r0, r1) => { const geo = new THREE.CylinderGeometry(r1, r0, len, 10); geo.translate(0, len / 2, 0); geo.rotateX(Math.PI / 2); return new THREE.Mesh(geo, camo); };
-    // right forearm from grip back toward camera-right-low
-    const fr = arm(0.3, 0.042, 0.034); fr.position.set(0.075, -0.17, 0.3); aim(fr, 0.012, -0.075, 0.07); g.add(fr);
-    const handR = new THREE.Mesh(boxGeo(0.05, 0.065, 0.085), glove); handR.position.set(0.012, -0.07, 0.065); handR.rotation.x = 0.35; g.add(handR);
-    const thumb = new THREE.Mesh(boxGeo(0.018, 0.018, 0.05), glove); thumb.position.set(-0.025, -0.04, 0.05); g.add(thumb);
-    // left forearm from handguard toward lower-left
-    const fl2 = arm(0.34, 0.044, 0.035); fl2.position.set(-0.2, -0.22, -0.05); aim(fl2, -0.015, -0.045, -0.3); g.add(fl2);
-    const handL = new THREE.Mesh(boxGeo(0.06, 0.05, 0.11), glove); handL.position.set(-0.012, -0.04, -0.3); g.add(handL);
-    for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(boxGeo(0.014, 0.02, 0.018), glove); f.position.set(0.028, -0.025 + 0.0, -0.33 + i * 0.024); g.add(f); }
+    const [rx, ry, rz] = U.hr;
+    const fr = arm(0.3, 0.042, 0.034); fr.position.set(rx + 0.063, ry - 0.1, rz + 0.235); aim(fr, rx, ry - 0.005, rz + 0.005); g.add(fr);
+    const handR = new THREE.Mesh(boxGeo(0.05, 0.065, 0.085), glove); handR.position.set(rx, ry, rz); handR.rotation.x = U.knife ? -0.2 : 0.35; g.add(handR);
+    if (!U.knife) { const thumb = new THREE.Mesh(boxGeo(0.018, 0.018, 0.05), glove); thumb.position.set(rx - 0.037, ry + 0.03, rz - 0.015); g.add(thumb); }
+    if (U.hl) { const [lx, ly, lz] = U.hl;
+      const fl2 = arm(0.34, 0.044, 0.035); fl2.position.set(lx - 0.19, ly - 0.18, lz + 0.25 + (U.short ? 0.05 : 0)); aim(fl2, lx - 0.003, ly - 0.005, lz); g.add(fl2);
+      const handL = new THREE.Mesh(boxGeo(0.06, 0.05, 0.11), glove); handL.position.set(lx, ly, lz); g.add(handL);
+      for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(boxGeo(0.014, 0.02, 0.018), glove); f.position.set(lx + 0.04, ly + 0.015, lz - 0.03 + i * 0.024); g.add(f); } }
     const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.flash, color: 0xffd8a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-    fl.scale.set(0.22, 0.22, 1); fl.position.set(0, 0.005, -0.74); fl.visible = false; g.add(fl);
+    fl.scale.set(U.tube ? 0.5 : 0.22, U.tube ? 0.5 : 0.22, 1); fl.position.set(0, 0.005, U.muzzle - 0.02); fl.visible = false; g.add(fl);
     const vl = new THREE.PointLight(0xfff4e0, 1.6, 1.6, 1); vl.position.set(0.15, 0.25, 0.1); g.add(vl);
-    g.userData = { flash: fl };
+    g.userData = { flash: fl, gun, U };
+    return g;
+  }
+  // armored vehicle (generic 8-wheel APC)
+  function apc(side) {
+    const g = new THREE.Group(); const hullM = M('metal', { color: side === 'ua' ? 0x6f7552 : 0x67704a, rough: 0.8, metal: 0.2 }), tyre = M('metal', { color: 0x1d1d1b, rough: 0.95 }), dark = M('metal', { color: 0x3a3c33, rough: 0.7 });
+    const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
+    add(boxGeo(2.6, 1.0, 6.6, 1), hullM, 0, 1.35, 0); add(boxGeo(2.4, 0.5, 6.0, 1), hullM, 0, 2.1, 0.2);
+    add(boxGeo(2.5, 0.9, 1.4, 1), hullM, 0, 1.55, -3.4, 0.55);
+    for (const x of [-1.33, 1.33]) add(boxGeo(0.06, 0.7, 5.6, 1), dark, x, 1.25, 0.1);
+    const wheels = [];
+    for (const z of [-2.4, -1.0, 1.0, 2.4]) for (const x of [-1.3, 1.3]) { const w = add(new THREE.CylinderGeometry(0.55, 0.55, 0.42, 14), tyre, x, 0.55, z, 0, 0, Math.PI / 2); wheels.push(w); }
+    const tur = new THREE.Group(); tur.position.set(0, 2.45, -0.6); g.add(tur);
+    const tm = (geo, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = true; tur.add(o); return o; };
+    tm(new THREE.CylinderGeometry(0.9, 1.0, 0.45, 12), hullM, 0, 0.2, 0); tm(boxGeo(0.9, 0.35, 0.9, 1), hullM, 0, 0.45, 0.1);
+    const gun = tm(new THREE.CylinderGeometry(0.06, 0.07, 2.2, 8), dark, 0, 0.32, -1.4, Math.PI / 2); tm(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 6), dark, 0.25, 0.3, -0.9, Math.PI / 2);
+    for (const x of [-0.7, 0.7]) add(boxGeo(0.5, 0.3, 0.6, 1), dark, x, 2.4, 2.5);
+    g.userData = { tur, wheels, gun };
     return g;
   }
   // ---------- vegetation ----------
@@ -336,5 +418,5 @@ const G = (() => {
   function rigShoot(o) { const S = o.userData.rig; if (!S || S.dead) return; const a = S.mixer.clipAction(SOL.upper.Pistol_Shoot); a.setLoop(THREE.LoopOnce); a.reset().setEffectiveWeight(1).play(); a.timeScale = 2.2; if (S.up && S.up !== a) S.up.crossFadeTo(a, 0.05, false); S.up = a; S.upN = 'Pistol_Shoot'; S.oneShot = 0.28; }
   function rigHit(o) { const S = o.userData.rig; if (!S || S.dead) return; const a = S.mixer.clipAction(SOL.upper.Hit_Chest); a.setLoop(THREE.LoopOnce); a.reset().play(); if (S.up && S.up !== a) S.up.crossFadeTo(a, 0.05, false); S.up = a; S.upN = 'Hit_Chest'; S.oneShot = 0.33; }
   function rigDie(o) { const S = o.userData.rig; if (!S || S.dead) return false; S.dead = true; S.mixer.stopAllAction(); const a = S.mixer.clipAction(SOL.clips.Death01); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); return true; }
-  return { SOL, loadSoldier, makeSoldier, animRig, rigShoot, rigHit, rigDie, buildTextures, loadImages, M, T, boxGeo, sky, soldier, animSoldier, rifle, viewModel, pine, deadTree, bush, grassField, get lowEnd() { return lowEnd; } };
+  return { SOL, loadSoldier, makeSoldier, animRig, rigShoot, rigHit, rigDie, buildTextures, loadImages, M, T, boxGeo, sky, soldier, animSoldier, rifle, viewModel, gunModel, apc, pine, deadTree, bush, grassField, get lowEnd() { return lowEnd; } };
 })();

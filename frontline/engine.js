@@ -6,7 +6,7 @@ let R, scene, cam, clock, world, P, M, ui, audio, rnd;
 const solids = [];      // AABB {x0,x1,y0,y1,z0,z1}
 let clearZones = [], M_plumes = [], plumeT = 0;     // [x,z,r] areas kept free of generated props
 const actors = [];      // soldiers (enemy + ally)
-const drones = [], fx = [], shells = [], tracers = [], nades = [];
+const drones = [], fx = [], shells = [], tracers = [], nades = [], rockets = [], vehicles = [];
 let running = false, paused = false, onEnd = null, mobile = false;
 const keys = {}, touch = { mx: 0, my: 0, lookX: 0, lookY: 0, fire: false, ads: false };
 let yaw = 0, pitch = 0, shake = 0, kick = 0;
@@ -201,7 +201,9 @@ function spawnSoldier(x, z, team, o = {}) {
 }
 
 // ---------- collision & rays ----------
-function blocked(x, z, r, y0 = 0, y1 = 1.6) {
+function vehCircles(v) { const h = v.m.rotation.y, sx = Math.sin(h), cz = Math.cos(h), p = v.m.position; return [[p.x + sx * 1.8, p.z + cz * 1.8], [p.x, p.z], [p.x - sx * 1.8, p.z - cz * 1.8]]; }
+function blocked(x, z, r, y0 = 0, y1 = 1.6, self) {
+  if (y0 < 2.5) for (const v of vehicles) { if (v === self) continue; for (const [cx, cz] of vehCircles(v)) if (Math.hypot(x - cx, z - cz) < r + 1.45) return v; }
   for (const s of solids) {
     if (s.y1 <= y0 + 0.45 || s.y0 >= y1) continue;
     if (x + r > s.x0 && x - r < s.x1 && z + r > s.z0 && z - r < s.z1) return s;
@@ -224,6 +226,7 @@ function rayWorld(o, d, max) {
   let best = max;
   if (d.y < 0) { const tg = -o.y / d.y; if (tg < best) best = tg; }
   for (const s of solids) { const t = rayBox(o, d, s, best); if (t >= 0 && t < best) best = t; }
+  for (const v of vehicles) for (const [cx, cz] of vehCircles(v)) { const t = raySphere(o, d, new V3(cx, 1.3, cz), 1.45, best); if (t >= 0) best = t; }
   return best;
 }
 function raySphere(o, d, c, r, max) {
@@ -269,12 +272,13 @@ function explode(p, radius, dmg, src) {
   if (dp < radius) hurtPlayer(dmg * (1 - dp / radius) * (P.crouch ? 0.75 : 1), p);
   for (const a of actors) if (!a.dead) { const d = a.mesh.position.distanceTo(p); if (d < radius) damageActor(a, dmg * 1.3 * (1 - d / radius), src); }
   for (const d of drones) if (!d.dead && d.m.position.distanceTo(p) < radius) d.dead = true;
+  for (const v of vehicles) if (!v.dead) { const d = Math.max(0, v.m.position.distanceTo(p) - 2); if (d < radius) damageVehicle(v, (src === 'player' || src === 'nade' ? 30 : 12) * (1 - d / radius)); }
 }
 
 
 // ---------- pickups ----------
 const pickups = [];
-let SENS = { mouse: 1, touch: 1 };
+let SENS = { mouse: 1, touch: 1, turn: true };
 const PICK = { ammo: { label: 'pAmmo', col: 0xffd060 }, ammobox: { label: 'pAmmobox', col: 0xffd060 }, band: { label: 'pBand', col: 0x9ff0a0 }, nade: { label: 'pNade', col: 0xff9a6a } };
 function pickupMesh(kind) {
   const g = new THREE.Group();
@@ -302,17 +306,30 @@ function updatePickups(dt) {
     p.m.userData.ring.material.opacity = 0.35 + 0.25 * Math.sin(p.t * 3); p.m.userData.glow.material.opacity = 0.35 + 0.25 * Math.sin(p.t * 3); p.m.children[0] && (p.m.rotation.y += dt * 0.8);
     if (Math.hypot(p.m.position.x - P.pos.x, p.m.position.z - P.pos.z) < 1.4) {
       const k = p.kind;
-      if (k === 'band' && P.band >= 6) continue; if (k === 'nade' && P.nades >= 5) continue; if ((k === 'ammo' || k === 'ammobox') && P.ammo >= 300) { if (!p.full) { p.full = 1; ui.toast(tr('ammoFull'), 1.2); } continue; }
-      if (k === 'ammo') P.ammo = Math.min(300, P.ammo + 30); else if (k === 'ammobox') P.ammo = Math.min(300, P.ammo + 90); else if (k === 'band') P.band++; else P.nades++;
-      ui.toast(tr('got', tr(PICK[k].label)), 1.4); audio.click(); audio.reload && 0; scene.remove(p.m); pickups.splice(i, 1);
+      if (k === 'band' && P.band >= 6) continue; if (k === 'nade' && P.nades >= 5) continue; const w0 = P.W[0]; if (P.wi === 0) storeSlot();
+      if ((k === 'ammo' || k === 'ammobox') && w0.res >= w0.D.res) { if (!p.full) { p.full = 1; ui.toast(tr('ammoFullW', wName(w0.id), w0.D.res), 1.2); } continue; }
+      let got = 0; if (k === 'ammo' || k === 'ammobox') { got = Math.min(w0.D.res - w0.res, Math.max(1, Math.round((k === 'ammo' ? 30 : 90) / w0.D.cost))); w0.res += got; if (P.wi === 0) P.ammo = w0.res; }
+      else if (k === 'band') P.band++; else P.nades++;
+      ui.toast(got ? tr('gotAmmo', wName(w0.id), got) : tr('got', tr(PICK[k].label)), 1.4); audio.click(); audio.reload && 0; scene.remove(p.m); pickups.splice(i, 1);
     } }
 }
 function dropLoot(pos) { const r = rnd(); if (r < 0.45) spawnPickup('ammo', pos.x + rr(-0.5, 0.5), pos.z + rr(-0.5, 0.5)); else if (r < 0.55) spawnPickup('band', pos.x, pos.z); else if (r < 0.62) spawnPickup('nade', pos.x, pos.z); }
 
 // ---------- player ----------
+function mkSlot(id, pool) {
+  const D = WEAPONS[id]; if (!D || D.kind === 'none') return null;
+  if (D.melee) return { id, D, mag: 0, res: 0 };
+  const res = D.fixed ? D.res : Math.min(D.res, Math.floor((pool ?? 150) / D.cost));
+  return { id, D, mag: D.mag, res };
+}
 function newPlayer(st) {
-  return { side: st.side, pos: new V3(0, 0, 64), vy: 0, hp: 100, maxHp: 100, mag: 30, magMax: 30, nadeHold: -1, ammo: Math.min(300, st.ammo ?? 150), nades: st.nades ?? 2, band: st.band ?? 2,
-    crouch: false, reload: 0, fireT: 0, healT: 0, ads: 0, recoil: 0, hurtT: 0, kills: 0, onGround: true, interact: 0, carry: false, spotted: 0 };
+  const L = Object.assign({}, W_DEFAULT, st.load || {});
+  const W = [mkSlot(L.p, st.ammo), mkSlot(L.s), mkSlot(L.h)];
+  const kg = [L.p, L.s, L.h].reduce((t, id) => t + (WEAPONS[id] ? WEAPONS[id].kg : 0), 0);
+  const p = { side: st.side, pos: new V3(0, 0, 64), vy: 0, hp: 100, maxHp: 100, W, wi: 0, kg, spd: wSpeed(kg), nadeHold: -1, nades: st.nades ?? 2, band: st.band ?? 2,
+    crouch: false, reload: 0, reloadMax: 2.1, fireT: 0, healT: 0, ads: 0, recoil: 0, hurtT: 0, kills: 0, onGround: true, interact: 0, carry: false, spotted: 0, swapT: 0, swing: 0, breath: 1, latch: false, cyc: 0 };
+  p.mag = W[0].mag; p.ammo = W[0].res; p.magMax = W[0].D.mag; p.D = W[0].D;
+  return p;
 }
 function hurtPlayer(d, from) {
   if (P.hp <= 0 || M.done) return;
@@ -334,22 +351,27 @@ function damageActor(a, d, src, head) {
 
 // ---------- weapons ----------
 let vm, flash, flashLight;
+function cw() { return P.W[P.wi]; }
 function buildViewModel() {
   if (vm) cam.remove(vm);
-  vm = G.viewModel(P.side); flash = vm.userData.flash;
+  vm = G.viewModel(P.side, cw().id); flash = vm.userData.flash;
   flashLight = new THREE.PointLight(0xffc070, 0, 10); flashLight.position.set(0, 0, -0.9); vm.add(flashLight);
   vm.traverse(o => { if (o.material) { o.renderOrder = 10; } });
-  cam.add(vm); scene.add(cam);
+  cam.add(vm); scene.add(cam); showWarhead();
 }
-const HIP = new V3(0.16, -0.175, -0.42), ADS = new V3(0, -0.066, -0.36);
-function fire() {
-  if (P.reload > 0 || P.healT > 0 || P.fireT > 0) return;
-  if (P.mag <= 0) { audio.click(); P.fireT = 0.3; if (P.ammo > 0) startReload(); return; }
-  P.mag--; P.fireT = 0.095; P.recoil = Math.min(P.recoil + 0.35, 1.6); audio.shot(0); flash.visible = true; flash.material.rotation = rr(0, 6); flashLight.intensity = 8; casing();
-  const spread = (P.ads > 0.5 ? 0.004 : 0.022) * (1 + P.recoil * 0.6) * (P.crouch ? 0.7 : 1) * (moving ? 1.6 : 1);
-  const d = new V3(rr(-spread, spread), rr(-spread, spread), -1).normalize().applyQuaternion(cam.quaternion);
-  const o = cam.position.clone();
-  let best = rayWorld(o, d, 300), hit = null, head = false;
+function showWarhead() { const U = vm && vm.userData.U; if (U && U.warhead) U.warhead.forEach(o => o.visible = P.mag > 0); }
+const HIP0 = new V3(0.16, -0.175, -0.42), HIPS = { pistol: new V3(0.13, -0.15, -0.36), knife: new V3(0.15, -0.13, -0.4), launcher: new V3(0.2, -0.11, -0.28) };
+function hipPos() { return HIPS[P.D.kind] || HIP0; }
+function adsPos() { const U = vm.userData.U; if (P.D.kind === 'launcher') return new V3(0.15, -0.085, -0.3); if (P.D.kind === 'knife') return hipPos(); return new V3(0, -(U.sight + 0.004), P.D.kind === 'pistol' ? -0.4 : cw().id === 'akr' ? -0.36 : -0.44); }
+function storeSlot() { const w = cw(); w.mag = P.mag; w.res = P.ammo; }
+function switchTo(i) {
+  if (!P.W[i] || i === P.wi || P.nadeHold >= 0 || P.healT > 0) return;
+  storeSlot(); P.reload = 0; P.wi = i; const w = cw(); P.D = w.D; P.mag = w.mag; P.ammo = w.res; P.magMax = w.D.mag || 0;
+  P.swapT = 0.45; P.fireT = Math.max(P.fireT, 0.45); P.ads = 0; buildViewModel(); audio.click(); ui.toast(wName(w.id) + ' · ' + wType(w.id), 1);
+}
+function nextWeapon(dir = 1) { for (let k = 1; k <= 3; k++) { const i = (P.wi + k * dir + 3) % 3; if (P.W[i]) { switchTo(i); return; } } }
+function hitScan(o, d, maxD) {
+  let best = rayWorld(o, d, maxD), hit = null, head = false, veh = null;
   for (const a of actors) {
     if (a.dead || a.team !== 'enemy') continue;
     const p = a.mesh.position, crouchY = a.crouch ? -0.45 : 0;
@@ -358,16 +380,105 @@ function fire() {
     const tl = raySphere(o, d, new V3(p.x, 0.55, p.z), 0.3, best); if (tl >= 0 && !a.crouch) { best = tl; hit = a; head = false; }
   }
   for (const dr of drones) { if (dr.dead) continue; const t = raySphere(o, d, dr.m.position, 0.45, best); if (t >= 0) { best = t; hit = dr; } }
-  const end = o.clone().addScaledVector(d, best);
-  const muzzle = new V3(0, 0, -0.75).applyMatrix4(vm.matrixWorld);
-  if (rnd() < 0.5) tracer(muzzle, end);
-  if (hit && hit.m) { hit.dead = true; puff(hit.m.position, 0x222222, 8, 0.08); ui.hitmark(true); audio.crack(); M.onDrone && M.onDrone(); }
-  else if (hit) damageActor(hit, head ? 110 : rr(34, 46), 'player', head);
-  else if (best < 300) { puff(end, 0x8a7a60, 4, 0.08, 0.5); }
-  alertNear(P.pos, 45);
-  kick = Math.min(0.09, kick + 0.011 * (P.ads > 0.5 ? 0.6 : 1)); yaw += rr(-0.003, 0.003);
+  return { best, hit, head };
 }
-function startReload() { if (P.reload > 0 || P.mag >= P.magMax || P.ammo <= 0) return; P.reload = 2.1; audio.reload(); }
+function fire() {
+  const D = P.D;
+  if (P.reload > 0 || P.healT > 0 || P.fireT > 0 || P.swapT > 0) return;
+  if (D.semi || D.melee || D.kind === 'launcher') { if (P.latch) return; P.latch = true; }
+  if (D.melee) return knifeSwing();
+  if (P.mag <= 0) { audio.click(); P.fireT = 0.3; if (P.ammo > 0) startReload(); return; }
+  P.mag--; P.fireT = D.rate; P.cyc = D.bolt || D.pump ? D.rate : 0;
+  P.recoil = Math.min(P.recoil + D.recoil, 2.4);
+  flash.visible = true; flash.material.rotation = rr(0, 6); flashLight.intensity = 8;
+  if (D.kind === 'launcher') { fireRocket(D); return; }
+  audio.shot(0); if (D.kind === 'sniper') { audio.shot(0); } casing();
+  if (D.bolt || D.pump) setTimeout(() => audio.click(), D.rate * 450);
+  const scoped = D.scope && P.ads > 0.8;
+  const base = (P.ads > 0.5 ? D.spread[1] : D.spread[0]) * (1 + P.recoil * (D.kind === 'sniper' || D.kind === 'dmr' ? 0.1 : 0.6)) * (P.crouch ? 0.7 : 1) * (moving ? (scoped ? 4 : 1.6) : 1);
+  const o = cam.position.clone(), muzzle = new V3(0, 0, vm.userData.U.muzzle).applyMatrix4(vm.matrixWorld);
+  const dmgOf = new Map(); let anyHead = false, drone = null;
+  for (let k = 0; k < (D.pellets || 1); k++) {
+    const sp = base;
+    const d = new V3(rr(-sp, sp), rr(-sp, sp), -1).normalize().applyQuaternion(cam.quaternion);
+    const r = hitScan(o, d, D.kind === 'sniper' ? 400 : 300); const end = o.clone().addScaledVector(d, r.best);
+    if (rnd() < (D.pellets ? 0.25 : 0.5)) tracer(muzzle, end);
+    if (r.hit && r.hit.m) drone = r.hit;
+    else if (r.hit) { let dm = r.head ? D.head : rr(D.dmg[0], D.dmg[1]); if (D.fall && r.best > D.fall) dm *= Math.max(0.3, 1 - (r.best - D.fall) / (D.fall * 2)); dmgOf.set(r.hit, (dmgOf.get(r.hit) || 0) + dm); anyHead = anyHead || r.head; }
+    else if (r.best < 300) { const v = vehicles.find(v => !v.dead && v.m.position.distanceTo(end) < 3.2); if (v) { puff(end, 0xffd890, 3, 0.05, 0.25); if (k === 0) audio.click(); } else if (k < 3) puff(end, 0x8a7a60, 4, 0.08, 0.5); }
+  }
+  if (drone) { drone.dead = true; puff(drone.m.position, 0x222222, 8, 0.08); ui.hitmark(true); audio.crack(); M.onDrone && M.onDrone(); }
+  for (const [a, dm] of dmgOf) damageActor(a, dm, 'player', anyHead);
+  alertNear(P.pos, D.kind === 'pistol' ? 32 : D.kind === 'sniper' ? 70 : 45);
+  kick = Math.min(D.kind === 'sniper' ? 0.16 : 0.09, kick + 0.011 * (D.recoil / 0.35) * (P.ads > 0.5 ? 0.6 : 1)); yaw += rr(-0.003, 0.003) * (D.recoil / 0.35);
+}
+function knifeSwing() {
+  P.swing = 0.5; P.fireT = 0.55; audio.zip && audio.zip();
+  const fwd = new V3(-Math.sin(yaw), 0, -Math.cos(yaw)); let best = null, bd = 2.4;
+  for (const a of actors) { if (a.dead || a.team !== 'enemy') continue; const v = a.mesh.position.clone().sub(P.pos).setY(0); const d = v.length(); if (d > bd) continue; v.normalize(); if (v.dot(fwd) < 0.6) continue; best = a; bd = d; }
+  if (!best) return;
+  const face = new V3(-Math.sin(best.mesh.rotation.y + Math.PI), 0, -Math.cos(best.mesh.rotation.y + Math.PI));
+  const behind = face.dot(fwd) < -0.2 ? false : true; const unaware = best.state !== 'combat' || !best.los;
+  setTimeout(() => { if (best.dead) return; damageActor(best, unaware || behind ? 220 : 70, 'player', false); if (!(unaware || behind)) alertNear(P.pos, 12); }, 160);
+}
+function fireRocket(D) {
+  audio.shot(0); audio.boom(14); shake = Math.max(shake, 0.35);
+  const d = new V3(rr(-D.spread[P.ads > 0.5 ? 1 : 0], D.spread[P.ads > 0.5 ? 1 : 0]), rr(-0.004, 0.004), -1).normalize().applyQuaternion(cam.quaternion);
+  const p = new V3(0, 0, vm.userData.U.muzzle).applyMatrix4(vm.matrixWorld);
+  const m = new THREE.Group(); const body = new THREE.Mesh(BOX, mat(0x4e5a35)); body.scale.set(0.08, 0.08, 0.5); m.add(body);
+  const glow = new THREE.Sprite(sprMat('flash', 0xffb060, true)); glow.scale.set(0.5, 0.5, 1); glow.position.z = 0.3; m.add(glow);
+  m.position.copy(p); m.lookAt(p.clone().add(d)); scene.add(m);
+  rockets.push({ m, v: d.multiplyScalar(D.rocket.v), t: 0, R: D.rocket });
+  alertNear(P.pos, 60); P.mag = 0; showWarhead();
+  // back blast
+  const bb = cam.position.clone().add(new V3(0, 0, 1.2).applyQuaternion(cam.quaternion)); smoke(bb, 6, 0x9a9488, 0.8);
+  if (P.ammo > 0) setTimeout(() => { if (P && cw().D === D) startReload(); }, 500);
+}
+function updateRockets(dt) {
+  for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.t += dt; const p = r.m.position; const step = r.v.length() * dt; const dir = r.v.clone().normalize();
+    let hitT = rayWorld(p, dir, step), boom = hitT < step, direct = null;
+    for (const v of vehicles) if (!v.dead) for (const [cx, cz] of vehCircles(v)) { const t = raySphere(p, dir, new V3(cx, 1.3, cz), 1.5, step + 0.01); if (t >= 0 && (!boom || t <= hitT)) { boom = true; hitT = t; direct = v; } }
+    for (const a of actors) if (!a.dead && a.team === 'enemy') { const t = raySphere(p, dir, a.mesh.position.clone().setY(1.1), 0.5, step); if (t >= 0) { boom = true; hitT = Math.min(hitT, t); } }
+    if (boom || r.t > 5) { const at = p.clone().addScaledVector(dir, Math.min(hitT, step)); scene.remove(r.m); rockets.splice(i, 1); if (direct) damageVehicle(direct, r.R.dmg, true); explode(at, r.R.r, r.R.blast, 'player'); alertNear(at, 60); continue; }
+    p.addScaledVector(r.v, dt); r.v.y -= 1.2 * dt; if (rnd() < 0.8) smoke(p.clone(), 1, 0xb8b2a6, 0.5); }
+}
+function startReload() { if (P.D.melee || P.reload > 0 || P.mag >= P.magMax || P.ammo <= 0) return; P.reload = P.reloadMax = P.D.reload; audio.reload(); }
+// ---------- armored vehicles ----------
+function spawnVehicle(x, z, rot) {
+  const side = P.side === 'ua' ? 'ru' : 'ua'; const m = G.apc(side); m.position.set(x, 0, z); m.rotation.y = rot; scene.add(m);
+  const v = { m, hp: 120, maxHp: 120, dead: false, fireT: rr(3, 5), mgT: rr(1, 2), mgB: 0, t: 0, smokeT: 0 }; vehicles.push(v);
+  ui.toast(tr('apcWarn'), 2.6); audio.droneOn && 0; return v;
+}
+function damageVehicle(v, d, direct) {
+  if (v.dead) return; v.hp -= d; ui.hitmark(v.hp <= 0); if (direct) ui.toast(tr('apcHit', Math.max(0, Math.ceil(v.hp / v.maxHp * 100))), 1.2);
+  if (v.hp <= 0) { v.dead = true; P.kills++; explode(v.m.position.clone().setY(1.6), 6, 70, 'apc');
+    v.m.traverse(o => { if (o.material && o.material.color) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.25); } }); v.m.userData.tur.rotation.z = 0.25;
+    M_plumes.push(v.m.position.clone()); ui.toast(tr('apcDown'), 2.4); M.onVehicle && M.onVehicle(v); }
+}
+function vehicleUpdate(v, dt) {
+  const p = v.m.position; if (v.dead) return;
+  v.t += dt; const toP = new V3(P.pos.x - p.x, 0, P.pos.z - p.z); const dist = toP.length();
+  const eye = p.clone().setY(3.0), tgt = P.pos.clone().setY(P.crouch ? 0.95 : 1.45); const see = dist < 95 && losTo(eye, tgt);
+  // drive toward a stand-off point
+  if (dist > (see ? 34 : 18)) { const want = Math.atan2(toP.x, toP.z) + Math.PI; let dh = want - v.m.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+    v.m.rotation.y += Math.max(-0.5 * dt, Math.min(0.5 * dt, dh)); const sp = 3.4 * dt, fx0 = -Math.sin(v.m.rotation.y), fz0 = -Math.cos(v.m.rotation.y); const nx = p.x + fx0 * sp, nz = p.z + fz0 * sp;
+    const blk = blocked(nx + fx0 * 2.4, nz + fz0 * 2.4, 1.3, 0, 2, v);
+    if (!blk || (blk.x0 !== undefined && blk.y1 < 1.2)) { p.x = Math.max(-76, Math.min(76, nx)); p.z = Math.max(-76, Math.min(76, nz)); v.m.userData.wheels.forEach(w => w.rotation.x += sp * 1.8); } else v.m.rotation.y += 0.9 * dt; }
+  // turret
+  const tur = v.m.userData.tur; const want = Math.atan2(toP.x, toP.z) - v.m.rotation.y + Math.PI; let dt2 = want - tur.rotation.y; dt2 = Math.atan2(Math.sin(dt2), Math.cos(dt2)); tur.rotation.y += Math.max(-1.2 * dt, Math.min(1.2 * dt, dt2));
+  const aimed = Math.abs(dt2) < 0.12;
+  if (see && aimed) {
+    v.fireT -= dt; v.mgT -= dt;
+    const muz = new V3(0, 0.32, -2.5).applyMatrix4(tur.matrixWorld);
+    if (v.fireT <= 0) { v.fireT = rr(3.2, 4.8) / (M.diff || 1); audio.shot(muz.distanceTo(cam.position) * 0.5); audio.boom(muz.distanceTo(cam.position)); fireball(muz, 0.6);
+      const err = 1.2 + dist * 0.045; const hit = P.pos.clone().add(new V3(rr(-err, err), 0, rr(-err, err))).setY(0.3); tracer(muz, hit, 0xffc070);
+      setTimeout(() => { if (!M.done) explode(hit, 3.6, 58, 'apc'); }, 140); }
+    if (v.mgT <= 0) { if (!v.mgB) v.mgB = ri(4, 8); v.mgB--; v.mgT = v.mgB > 0 ? 0.11 : rr(1.4, 2.6);
+      const from = new V3(0.25, 0.3, -1.3).applyMatrix4(tur.matrixWorld); audio.shot(from.distanceTo(cam.position)); if (rnd() < 0.5) tracer(from, tgt.clone().add(new V3(rr(-1.5, 1.5), rr(-0.8, 0.8), rr(-1.5, 1.5))), 0xff9a6a);
+      if (rnd() < Math.max(0.05, 0.3 - dist / 180) * (P.crouch ? 0.6 : 1) * (M.diff || 1)) hurtPlayer(rr(8, 12), p); else if (dist < 30) audio.whiz(); }
+  } else { v.fireT = Math.max(v.fireT, 1.2); }
+  if (v.hp < v.maxHp * 0.5) { v.smokeT -= dt; if (v.smokeT <= 0) { v.smokeT = 0.3; smoke(p.clone().setY(2.6), 1, 0x2e2c28, 0.8); } }
+}
 // grenade: hold to pull pin and charge, release to throw
 let nadeHand = null, nadeArc = null, nadeRing = null;
 const NADE_G = 14, NADE_CHARGE = 1.3;
@@ -559,6 +670,8 @@ function setupMission(o, goal) {
   M.markers = []; if (o.type === 'recon') { for (let i = 0; i < 3; i++) M.markers.push({ p: new V3(rr(-55, 55), 0, rr(-60, 20)), ok: false }); M.markers.forEach(m => { const r = new THREE.Mesh(new THREE.RingGeometry(2.6, 3, 24), new THREE.MeshBasicMaterial({ color: 0xffe36e, transparent: true, opacity: 0.5, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.copy(m.p).setY(0.06); scene.add(r); m.r = r; }); }
   if (o.type === 'rescue') { const w = soldierMesh('ally', P.side); w.rotation.x = -Math.PI / 2; w.position.copy(goal).setY(0.2); scene.add(w); M.wounded = w; }
   M.start = P.pos.clone();
+  M.apc = o.apc || 0;
+  if (M.apc && o.type !== 'defend') for (let i = 0; i < M.apc; i++) spawnVehicle(goal.x + rr(-14, 14), Math.max(-74, goal.z - 16 - i * 12), Math.PI);
   scatterPickups(o);
 }
 function objectiveText() {
@@ -589,7 +702,7 @@ function missionUpdate(dt) {
   if (M.type === 'recon') { const m = M.markers.find(m => !m.ok); if (m && dg < 3) { m.ok = true; m.r.visible = false; ui.toast(tr('reconOk')); audio.click(); } if (!m && dg < 4) finish(true); }
   if (M.type === 'defend') {
     const alive = actors.filter(a => !a.dead && a.team === 'enemy').length;
-    if (M.wave === 0 || (alive <= 1 && M.wave <= M.waves)) { M.waveT -= dt; if (M.waveT <= 0) { M.wave++; if (M.wave > M.waves) { finish(true); return; } M.waveT = 8; const k = (M.enemies || 6) + M.wave * 2; ui.toast(tr('wave', M.wave), 2);
+    if (M.wave === 0 || (alive <= 1 && M.wave <= M.waves)) { M.waveT -= dt; if (M.waveT <= 0) { M.wave++; if (M.wave > M.waves) { finish(true); return; } M.waveT = 8; const k = (M.enemies || 6) + M.wave * 2; ui.toast(tr('wave', M.wave), 2); if (M.wave === 2 && M.apc) for (let i = 0; i < M.apc; i++) spawnVehicle(Math.max(-70, Math.min(70, M.goal.x + rr(-22, 22))), Math.min(74, M.goal.z + 58), 0);
       for (let i = 0; i < k; i++) { const ang = rr(-1.2, 1.2) - Math.PI / 2 * 0 + Math.PI; const d = rr(45, 60); let x = M.goal.x + Math.sin(ang) * d, z = M.goal.z + Math.cos(ang) * d * -1; x = Math.max(-75, Math.min(75, x)); z = Math.max(-75, Math.min(75, z)); const a = spawnSoldier(x, z, 'enemy', { state: 'combat', acc: M.acc || 1 }); a.rush = rnd() < 0.35; a.lastSeen = M.goal.clone(); a.cover = M.goal.clone().add(new V3(rr(-12, 12), 0, rr(-12, 12))); a.alert = 10; } } }
   }
   M.droneT -= dt; if (M.droneT <= 0) { spawnDrone(); M.droneT = rr(18, 35) / (M.drones || 1); }
@@ -601,7 +714,7 @@ function missionUpdate(dt) {
 function finish(win, why) {
   if (M.done) return; M.done = true; running = false; audio.droneOff(); cancelNade();
   document.exitPointerLock && document.exitPointerLock();
-  const res = { win, why, kills: P.kills, hp: Math.round(P.hp), ammo: P.ammo + P.mag, nades: P.nades, band: P.band, time: Math.round(M.t), spotted: P.spotted, alliesLost: M.alliesLost || [] };
+  storeSlot(); const w0 = P.W[0]; const res = { win, why, kills: P.kills, hp: Math.round(P.hp), ammo: Math.min(300, (w0.mag + w0.res) * w0.D.cost), nades: P.nades, band: P.band, time: Math.round(M.t), spotted: P.spotted, alliesLost: M.alliesLost || [] };
   setTimeout(() => onEnd && onEnd(res), win ? 900 : 1600);
   ui.end(win, why);
 }
@@ -610,15 +723,15 @@ function finish(win, why) {
 let moving = false, last = 0;
 function update(dt) {
   // look
-  if (mobile) { yaw -= touch.lookX * 0.0055 * SENS.touch; pitch -= touch.lookY * 0.0055 * SENS.touch; touch.lookX = touch.lookY = 0; }
+  if (mobile) { const zf = P.D && P.D.scope ? 1 - P.ads * (1 - Math.max(0.22, (P.D.fov || 45) / 72)) : 1; yaw -= touch.lookX * 0.0055 * SENS.touch * zf; pitch -= touch.lookY * 0.0055 * SENS.touch * zf; touch.lookX = touch.lookY = 0; }
   pitch = Math.max(-1.45, Math.min(1.45, pitch));
   // move
   let fx_ = 0, fz = 0;
   if (keys.KeyW) fz -= 1; if (keys.KeyS) fz += 1; if (keys.KeyA) fx_ -= 1; if (keys.KeyD) fx_ += 1;
-  if (mobile) { fx_ += touch.mx; fz += touch.my; }
+  if (mobile) { if (SENS.turn) { const tx = Math.abs(touch.mx) > 0.12 ? touch.mx : 0; yaw -= tx * Math.abs(tx) * 2.0 * SENS.touch * (P.ads > 0.5 ? (P.D.scope ? 0.25 : 0.5) : 1) * dt; fz += touch.my; } else { fx_ += touch.mx; fz += touch.my; } }
   const L = Math.hypot(fx_, fz); moving = L > 0.1;
   const sprint = (keys.ShiftLeft || (mobile && L > 0.95)) && fz < 0 && !P.crouch && P.ads < 0.3 && P.reload <= 0;
-  const spd = (sprint ? 7.2 : P.crouch ? 2.2 : 4.4) * (P.carry ? 0.6 : 1) * (P.ads > 0.5 ? 0.6 : 1);
+  const spd = (sprint ? 7.2 : P.crouch ? 2.2 : 4.4) * P.spd * (P.carry ? 0.6 : 1) * (P.ads > 0.5 ? (P.D.scope ? 0.45 : 0.6) : 1);
   if (L > 0.05) { const nx = fx_ / Math.max(1, L), nz = fz / Math.max(1, L); const s = Math.sin(yaw), c = Math.cos(yaw);
     moveCircle(P.pos, (nx * c + nz * s) * spd * dt, (-nx * s + nz * c) * spd * dt, 0.35, P.crouch ? 1.0 : 1.6); }
   P.pos.x = Math.max(-79, Math.min(79, P.pos.x)); P.pos.z = Math.max(-79, Math.min(79, P.pos.z));
@@ -630,25 +743,34 @@ function update(dt) {
   const eyeH = P.crouch ? 1.0 : 1.62; P.bob = (P.bob || 0) + (moving && P.onGround ? dt * (sprint ? 13 : 9) : 0);
   cam.position.set(P.pos.x, P.pos.y + eyeH + (moving ? Math.sin(P.bob) * 0.035 : 0), P.pos.z);
   shake = Math.max(0, shake - dt * 1.5);
-  cam.rotation.set(0, 0, 0); cam.rotation.order = 'YXZ'; cam.rotation.y = yaw + rr(-1, 1) * shake * 0.03; cam.rotation.x = pitch + kick + rr(-1, 1) * shake * 0.03; kick = Math.max(0, kick - dt * ((keys.Mouse0 || touch.fire) ? 0.05 : 0.35));
+  cam.rotation.set(0, 0, 0); cam.rotation.order = 'YXZ'; cam.rotation.y = yaw + rr(-1, 1) * shake * 0.03; cam.rotation.x = pitch + kick + rr(-1, 1) * shake * 0.03;
+  if (P.D.scope && P.ads > 0.5) { const hold = keys.ShiftLeft && P.breath > 0.02 && !mobile; P.breath = hold ? Math.max(0, P.breath - dt * 0.3) : Math.min(1, P.breath + dt * 0.22); P.holding = hold;
+    const A = (P.D.scope === 'sniper' ? 0.011 : 0.005) * (hold ? 0.12 : 1) * (P.crouch ? 0.6 : 1) * (mobile ? 0.45 : 1) * (P.breath < 0.05 ? 1.6 : 1) * P.ads, tt = performance.now() / 1000;
+    cam.rotation.y += Math.sin(tt * 0.83) * A + Math.sin(tt * 2.1) * A * 0.3; cam.rotation.x += Math.cos(tt * 1.27) * A * 0.8; } else { P.breath = Math.min(1, P.breath + dt * 0.22); P.holding = false; } kick = Math.max(0, kick - dt * ((keys.Mouse0 || touch.fire) ? 0.05 : 0.35));
   // weapon
-  const wantAds = (keys.Mouse2 || touch.ads) && P.reload <= 0 && !sprint;
+  const wantAds = (keys.Mouse2 || touch.ads) && P.reload <= 0 && !sprint && !P.D.melee && P.swapT <= 0 && P.cyc <= (P.D.rate || 0) * 0.35;
   P.ads += ((wantAds ? 1 : 0) - P.ads) * Math.min(1, dt * 12);
-  cam.fov = 72 - P.ads * 27; cam.updateProjectionMatrix();
+  cam.fov = 72 - P.ads * (72 - (P.D.fov || 60)); cam.updateProjectionMatrix();
+  P.swapT = Math.max(0, P.swapT - dt); P.swing = Math.max(0, P.swing - dt); P.cyc = Math.max(0, P.cyc - dt);
+  const scoped = P.D.scope && P.ads > 0.82; ui.scope && ui.scope(scoped ? P.D.scope : null, P.breath, P.holding);
   P.fireT -= dt; P.recoil = Math.max(0, P.recoil - dt * 3);
-  if ((keys.Mouse0 || touch.fire) && !sprint && P.nadeHold < 0) fire();
+  if ((keys.Mouse0 || touch.fire) && !sprint && P.nadeHold < 0) fire(); else if (!(keys.Mouse0 || touch.fire)) P.latch = false;
   updateNadeAim(dt);
-  if (P.reload > 0) { P.reload -= dt; if (P.reload <= 0) { const need = P.magMax - P.mag, take = Math.min(need, P.ammo); P.mag += take; P.ammo -= take; } }
+  if (P.reload > 0) { P.reload -= dt; if (P.reload <= 0) { const need = P.magMax - P.mag, take = Math.min(need, P.ammo); P.mag += take; P.ammo -= take; showWarhead(); } }
   if (P.healT > 0) { P.healT -= dt; P.hp = Math.min(P.maxHp, P.hp + 14 * dt); }
-  vm.visible = P.nadeHold < 0;
-  vm.position.lerpVectors(HIP, ADS, P.ads); vm.position.z += P.recoil * 0.03; vm.position.y += (moving ? Math.sin(P.bob) * 0.006 : 0) - (P.reload > 0 ? Math.sin(Math.min(1, (2.1 - P.reload) / 2.1) * Math.PI) * 0.12 : 0) - (sprint ? 0.05 : 0) - (P.healT > 0 ? 0.25 : 0);
-  vm.rotation.x = P.recoil * 0.04 + (sprint ? -0.4 : 0); vm.rotation.y = sprint ? 0.5 : 0;
+  vm.visible = P.nadeHold < 0 && !scoped;
+  vm.position.lerpVectors(hipPos(), adsPos(), P.ads); vm.position.z += P.recoil * 0.03; vm.position.y += (moving ? Math.sin(P.bob) * 0.006 : 0) - (P.reload > 0 ? Math.sin(Math.min(1, (P.reloadMax - P.reload) / P.reloadMax) * Math.PI) * 0.12 : 0) - (P.swapT > 0 ? Math.sin(P.swapT / 0.45 * Math.PI / 2) * 0.25 : 0) - (P.cyc > 0 ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.03 : 0) - (sprint ? 0.05 : 0) - (P.healT > 0 ? 0.25 : 0);
+  vm.rotation.x = P.recoil * 0.04 + (sprint ? -0.4 : 0) + (P.cyc > 0 && P.D.bolt ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.12 : 0); vm.rotation.y = sprint ? 0.5 : 0; vm.rotation.z = P.cyc > 0 && P.D.bolt ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.25 : 0;
+  if (P.swing > 0) { const k = 1 - P.swing / 0.5; vm.position.x -= Math.sin(k * Math.PI) * 0.16; vm.position.z -= Math.sin(k * Math.PI) * 0.12; vm.rotation.y = Math.sin(k * Math.PI) * 0.9; }
+  const U = vm.userData.U; if (U.pump) U.pump.position.z = -0.3 + (P.cyc > 0 ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.08 : 0);
   if (flash.visible && P.fireT < 0.06) { flash.visible = false; flashLight.intensity = 0; }
   P.hurtT = Math.max(0, P.hurtT - dt * 1.5);
   if (P.hp < P.maxHp && P.hp > 0 && P.hurtT <= 0 && !M.noRegen) P.hp = Math.min(P.hp < 30 ? 30 : P.hp, P.hp + dt * 1.2); // slow wound stabilisation up to 30
   // world
   for (const a of actors) aiUpdate(a, dt);
   for (const d of drones) droneUpdate(d, dt);
+  for (const v of vehicles) vehicleUpdate(v, dt);
+  updateRockets(dt);
   for (let i = shells.length - 1; i >= 0; i--) { const s = shells[i]; s.t -= dt; s.ring.material.opacity = 0.3 + 0.3 * Math.sin(s.t * 20); if (s.t <= 0) { scene.remove(s.ring); explode(s.p.clone().setY(0.2), 6, 95, 'art'); shells.splice(i, 1); } }
   for (let i = nades.length - 1; i >= 0; i--) { const n = nades[i]; n.t -= dt; n.v.y -= 14 * dt; const np = n.m.position.clone().addScaledVector(n.v, dt);
     if (np.y < 0.07) { np.y = 0.07; n.v.y *= -0.3; n.v.x *= 0.6; n.v.z *= 0.6; }
@@ -682,12 +804,14 @@ function loop(t) {
 function bindInput(canvas) {
   addEventListener('keydown', e => { keys[e.code] = true; if (!running || paused) return;
     if (e.code === 'KeyR') startReload(); if (e.code === 'KeyG' && !e.repeat) beginNade(); if (e.code === 'KeyQ' || e.code === 'KeyH') bandage();
-    if (e.code === 'KeyC' || e.code === 'ControlLeft') P.crouch = !P.crouch; });
+    if (e.code === 'KeyC' || e.code === 'ControlLeft') P.crouch = !P.crouch;
+    if (e.code === 'Digit1') switchTo(0); if (e.code === 'Digit2') switchTo(1); if (e.code === 'Digit3') switchTo(2); if (e.code === 'KeyX') nextWeapon(); });
+  addEventListener('wheel', e => { if (running && !paused && P && document.pointerLockElement) nextWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyG' && running && !paused) releaseNade(); });
   canvas.addEventListener('mousedown', e => { if (!running || paused || mobile) return; if (document.pointerLockElement !== canvas) { canvas.requestPointerLock(); return; } keys['Mouse' + e.button] = true; });
   addEventListener('mouseup', e => keys['Mouse' + e.button] = false);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
-  addEventListener('mousemove', e => { if (document.pointerLockElement === canvas && running && !paused) { const s = 0.0022 * SENS.mouse * (1 - P.ads * 0.45); yaw -= e.movementX * s; pitch -= e.movementY * s; } });
+  addEventListener('mousemove', e => { if (document.pointerLockElement === canvas && running && !paused) { const s = 0.0022 * SENS.mouse * (P.D && P.D.scope ? 1 - P.ads * (1 - Math.max(0.2, (P.D.fov || 45) / 72)) : 1 - P.ads * 0.45); yaw -= e.movementX * s; pitch -= e.movementY * s; } });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && running && !mobile && !M.done) ui.pause(true); });
 }
 
@@ -699,8 +823,9 @@ function init(canvas, uiApi, audioApi) {
   if (!mobile) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; }
   G.buildTextures(mobile);
   R.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.6));
-  const rs = () => { R.setSize(innerWidth, innerHeight, false); if (cam) { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); } }; addEventListener('resize', rs);
-  cam = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 400); rs();
+  const VW = () => window.FLV ? FLV.w() : innerWidth, VH = () => window.FLV ? FLV.h() : innerHeight;
+  const rs = () => { R.setSize(VW(), VH(), false); if (cam) { cam.aspect = VW() / VH(); cam.updateProjectionMatrix(); } }; addEventListener('resize', () => setTimeout(rs, 30)); addEventListener('orientationchange', () => setTimeout(rs, 260));
+  cam = new THREE.PerspectiveCamera(72, VW() / VH(), 0.05, 400); rs();
   scene = new THREE.Scene(); bindInput(canvas); requestAnimationFrame(loop);
   return { mobile };
 }
@@ -709,7 +834,7 @@ function start(mission, state, cb) {
   if (scene) { scene.traverse(o => { if (o.geometry && o.geometry !== BOX) o.geometry.dispose(); }); }
   scene = new THREE.Scene(); world = new THREE.Group(); scene.add(world);
   pickups.length = 0;
-  solids.length = actors.length = drones.length = fx.length = shells.length = tracers.length = nades.length = 0; weather = null; sunLight = null;
+  solids.length = actors.length = drones.length = fx.length = shells.length = tracers.length = nades.length = rockets.length = vehicles.length = 0; weather = null; sunLight = null;
   rnd = mulberry(mission.seed || (Date.now() & 0xffffff));
   if (nadeHand) cam.remove(nadeHand); nadeArc = nadeRing = null;
   P = newPlayer(state); yaw = 0; pitch = 0; shake = 0; onEnd = cb;
@@ -721,5 +846,5 @@ function start(mission, state, cb) {
 }
 function setPaused(v) { if (v) cancelNade(); paused = v; if (!v && !mobile) R.domElement.requestPointerLock(); }
 function quit() { running = false; audio.droneOff(); }
-return { setSens: (m, t) => { SENS.mouse = m; SENS.touch = t; }, loadAssets: base => Promise.all([G.loadImages(base, mobile), G.loadSoldier('models/')]), _dbg: () => ({ actors, P, M, drones, pickups }), init, start, setPaused, quit, touch, keys, fire, startReload, throwNade, beginNade, releaseNade, cancelNade, bandage, crouch: () => { P.crouch = !P.crouch; }, get running() { return running; } };
+return { setSens: (m, t, turn) => { SENS.mouse = m; SENS.touch = t; if (turn !== undefined) SENS.turn = turn; }, loadAssets: base => Promise.all([G.loadImages(base, mobile), G.loadSoldier('models/')]), _dbg: () => ({ actors, P, M, drones, pickups, vehicles, rockets, spawnVehicle, cam: () => cam, paused: () => paused, view: () => ({ yaw, pitch, kick }), setView: (y, p) => { yaw = y; pitch = p; } }), switchTo: i => switchTo(i), nextWeapon: () => nextWeapon(), init, start, setPaused, quit, touch, keys, fire, startReload, throwNade, beginNade, releaseNade, cancelNade, bandage, crouch: () => { P.crouch = !P.crouch; }, get running() { return running; } };
 })();
