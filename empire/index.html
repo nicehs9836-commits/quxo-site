@@ -109,6 +109,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 #rot p{margin:0;color:#d9c6a5;max-width:320px}
 @media (orientation:portrait) and (max-width:820px){body.playing #rot{display:flex}}
 @media (prefers-reduced-motion:reduce){#rot .ph{animation:none}}
+#goal{position:fixed;left:max(8px,env(safe-area-inset-left));top:calc(max(6px,env(safe-area-inset-top)) + 40px);z-index:4;background:#000b;border:1px solid #ffcf6e88;border-radius:12px;padding:6px 30px 6px 10px;font-size:12.5px;line-height:1.5;max-width:min(330px,60vw);cursor:pointer}
+#goal b{color:#ffd98a;font-size:13px}
+#goal .gl{color:#e9dcc4}#goal .ok{color:#9be37a}#goal .no{color:#ff9a8a}#goal .gl span{margin-right:5px;white-space:nowrap}
+#goalHelp{position:absolute;right:6px;top:5px;width:20px;height:20px;border-radius:50%;border:1px solid #ffcf6e;background:#2a1c10;color:#ffd98a;font:700 12px/18px system-ui;padding:0}
+.guide{text-align:left}.guide h2{text-align:center}
+.eg{display:flex;gap:10px;background:#2a1c10;border:1px solid #6a4a2a;border-radius:12px;padding:10px 12px;margin:8px 0}
+.eg.on{border-color:#ffcf6e;box-shadow:0 0 0 1px #ffcf6e55}
+.eg .en{flex:none;width:28px;height:28px;border-radius:50%;background:#e9922c;color:#2a1606;font-weight:800;display:grid;place-items:center}
+.eg h3{margin:2px 0 4px;font-size:15px;color:#ffd98a}.eg ul{margin:0;padding-left:18px;color:#d9c6a5;font-size:13px;line-height:1.6}
+@media (max-height:520px){#goal{font-size:11px;line-height:1.4}.eg{padding:7px 9px;margin:5px 0}.eg ul{font-size:12px;line-height:1.45}}
 </style>
 </head>
 <body>
@@ -126,6 +136,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <label><input type="radio" name="diff" value="2"> <span data-t="어려움|Hard"></span></label>
     <button class="big" id="go" disabled data-t="이 문화로 시작|Start with this culture"></button>
     <button class="alt" id="cont" hidden data-t="이어서 하기|Continue"></button>
+    <button class="alt" id="menuGuide" data-t="📜 시대 발전 안내|📜 How to advance through the ages"></button>
   </div>
   <p class="foot"><span data-t="QUXO 아케이드 · 플레이 보상으로 토큰을 지급하지 않아요 · 저장은 이 기기 브라우저에 돼요|QUXO Arcade · No tokens are paid for playing · Progress is saved in this browser"></span> · <a href="https://quxo.me/">quxo.me</a></p>
 </div>
@@ -134,13 +145,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   <canvas id="cv"></canvas>
   <div id="top"><button id="menuBtn" aria-label="menu">⏸</button><button id="homeBtn" title="H">🏠</button><button id="idleBtn" title="."></button><button id="armyBtn">⚔️</button><button id="selMode" title="select mode">▢</button><span id="clock"></span><div id="res"></div></div>
   <div id="tut" hidden></div>
+  <div id="goal" hidden></div>
   <div id="hud"><canvas id="mini" width="320" height="160"></canvas><div id="info"></div><div id="cmd"></div></div>
 </div>
 <div id="rot"><div class="ph">📱</div><b data-t="휴대폰을 가로로 돌려 주세요|Turn your phone sideways"></b><p data-t="이 게임은 가로 화면에서 즐기도록 만들어졌어요. 화면이 돌아가지 않으면 휴대폰의 「화면 회전 잠금」을 꺼 주세요.|This game is made for landscape. If the screen doesn't rotate, turn off your phone's rotation lock."></p><button class="big" id="rotBtn" data-t="가로 화면으로 전환|Switch to landscape"></button></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden></div>
-<script src="i18n.js?v=1"></script>
+<script src="i18n.js?v=2"></script>
 <script src="data.js?v=5"></script>
-<script src="game.js?v=13"></script>
+<script src="game.js?v=14"></script>
 </body>
 </html>

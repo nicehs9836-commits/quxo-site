@@ -1467,6 +1467,7 @@ function openNationPick() {
     toast(T(['🔶 청동기 시대! 구리·주석 광맥에서 청동을 캐세요', '🔶 Bronze Age! Mine bronze from copper and tin veins']), 5000); sfx('horn');
     preload(['b' + pad(NATIONS[S.teams[1].nat].b), 'b' + pad(NATIONS[S.teams[1].nat].b + 1), 'b' + pad(NATIONS[S.teams[1].nat].b + 4), 'b' + pad(NATIONS[S.teams[1].nat].b + 5), 'b' + pad(NATIONS[S.teams[1].nat].b + 6)]);
     save(); ui(true);
+    if (!S.guide2) { S.guide2 = 1; setTimeout(() => openEraGuide(), 1200); }
   };
 }
 function ensureIron() {
@@ -1490,6 +1491,60 @@ function openIronPick() {
     const I = IRON[k]; preload([0, 1, 4, 5, 6].map(o => 'i' + pad3(I.i + o)).concat(['i092', 'i093', 'i094', 'i095', 'i097', 'i098', 'i103', 'i033']));
     save(); ui(true);
   };
+}
+
+/* ---------- era goal tracker + era guide ---------- */
+const ERA_B2 = ['forge', 'barracks', 'stable', 'granary', 'market', 'landmark'];
+function eraProgress() {
+  const e1 = era(1); if (e1 >= 3) return null;
+  const types = new Set(S.ents.filter(x => x.k === 'b' && x.team === 1 && x.prog >= 1 && !['tc', 'house', 'wall', 'bwall'].includes(x.type)).map(x => x.type));
+  const have = e1 >= 2 ? [...types].filter(x => BUILDS[x].era === 2) : [...types];
+  const need = e1 >= 2 ? 3 : 2, cost = eraCost(1), res = S.teams[1].res;
+  const tc = S.ents.find(x => x.k === 'b' && x.team === 1 && x.type === 'tc');
+  const adv = tc && tc.rq === 'era' ? Math.floor(100 * (tc.rqt || 0) / (e1 >= 2 ? 60 : 40)) : -1;
+  return { e1, have, need, cost, res, adv, ok: have.length >= need && Object.keys(cost).every(k => res[k] >= cost[k]) };
+}
+function updGoal() {
+  const g = $('goal'); if (!g) return;
+  if (!S || $('game').hidden) { g.hidden = true; return; }
+  const P = eraProgress(); if (!P) { g.hidden = true; return; }
+  const tgt = P.e1 >= 2 ? '⚔️ ' + T(['철기 시대', 'Iron Age']) : '🌅 ' + T(['청동기 시대', 'Bronze Age']);
+  const bl = P.e1 >= 2 ? T(['청동기 건물', 'Bronze Age buildings']) : T(['집·목책 말고 다른 건물', 'Other building types']);
+  const resH = Object.keys(P.cost).map(k => `<span class="${P.res[k] >= P.cost[k] ? 'ok' : 'no'}">${RES_ICON[k]}${Math.floor(P.res[k])}/${P.cost[k]}</span>`).join(' ');
+  let h = `<b>🎯 ${T(['다음 시대', 'Next era'])}: ${tgt}</b><button id="goalHelp" aria-label="guide">?</button>`;
+  if (P.adv >= 0) h += `<div class="gl ok">⏳ ${T(['발전 중', 'Advancing'])} ${P.adv}%</div>`;
+  else if (!S.goalMini) {
+    h += `<div class="gl ${P.have.length >= P.need ? 'ok' : 'no'}">${P.have.length >= P.need ? '✅' : '⬜'} ${bl} ${Math.min(P.have.length, P.need)}/${P.need}</div><div class="gl">${resH}</div>`;
+    h += `<div class="gl ${P.ok ? 'ok' : ''}">${P.ok ? '👉' : '•'} ${T(['마을 회관 선택', 'Select the town centre'])} → ${P.e1 >= 2 ? '⚔️ ' + T(['철기 시대로', 'Iron Age']) + ' (60' : '🌅 ' + T(['청동기 시대로', 'Bronze Age']) + ' (40'}${T(['초)', 's)'])}</div>`;
+  }
+  if (g.dataset.h !== h) { g.innerHTML = h; g.dataset.h = h; $('goalHelp').onclick = ev => { ev.stopPropagation(); openEraGuide(); }; }
+  g.hidden = false;
+}
+function openEraGuide(after) {
+  const wasPaused = paused; paused = true;
+  const bn = x => T(BUILDS[x].name), cost = c => Object.keys(c).map(k => RES_ICON[k] + c[k]).join(' ');
+  const cur = S ? era(1) : 0;
+  const step = (n, on, title, body) => `<div class="eg${on ? ' on' : ''}"><div class="en">${n}</div><div><h3>${title}</h3>${body}</div></div>`;
+  $('modal').innerHTML = `<div class="box wide guide"><h2>📜 ${T(['시대 발전 안내', 'How to advance through the ages'])}</h2>
+  ${step('1', cur === 1, '🌅 ' + T(['선사시대 → 청동기 시대', 'Prehistory → Bronze Age']), `<ul>
+    <li>${T(['집·목책 말고 다른 건물을 2종 이상 지어요 (예: 채집 움막, 밭, 망루)', 'Build 2+ other kinds of buildings (not houses or palisades)'])}</li>
+    <li>${T(['필요한 자원', 'Resources needed'])}: ${cost(ERA_COST)}</li>
+    <li>${T(['마을 회관을 누르고 「🌅 청동기 시대로」 → 40초 기다리기', 'Select the town centre, press "🌅 Bronze Age" and wait 40s'])}</li>
+    <li>${T(['청동기 나라 하나를 골라요. 구리·주석 광맥에서 🔶청동을 캘 수 있게 돼요', 'Pick a Bronze Age nation. Copper and tin veins now give 🔶 bronze'])}</li></ul>`)}
+  ${step('2', cur === 2, '⚔️ ' + T(['청동기 시대 → 철기 시대 (고대 제국)', 'Bronze Age → Iron Age (ancient empires)']), `<ul>
+    <li>${T(['청동기 건물을 3종 이상 지어요', 'Build 3+ kinds of Bronze Age buildings'])}: ${ERA_B2.map(bn).join(' · ')}</li>
+    <li>${T(['필요한 자원', 'Resources needed'])}: ${cost(ERA3_COST)} — ${T(['🔶청동은 구리·주석 광맥에서 캐거나 장터에서 바꿔요', 'mine 🔶 bronze from copper/tin veins or trade at the market'])}</li>
+    <li>${T(['마을 회관을 누르고 「⚔️ 철기 시대로」 → 60초 기다리기', 'Select the town centre, press "⚔️ Iron Age" and wait 60s'])}</li>
+    <li>${T(['철기 제국 13개 중 하나를 골라요. 「추천」은 지금 나라에서 이어지는 제국이에요', 'Pick one of 13 Iron Age empires. "Recommended" follows from your nation'])}</li></ul>`)}
+  ${step('3', cur === 3, '🏯 ' + T(['철기 시대에서 열리는 것', 'What the Iron Age unlocks']), `<ul>
+    <li>${T(['새 자원 광맥', 'New resources'])}: ⛓️ ${T(['철광석', 'Iron ore'])} · 🧂 ${T(['소금', 'Salt'])} · 🌿 ${T(['뽕나무', 'Mulberry'])}</li>
+    <li>${T(['새 건물', 'New buildings'])}: ${['smithy', 'academy', 'cstable', 'pier', 'swall'].map(bn).join(' · ')}</li>
+    <li>${T(['새 병사', 'New units'])}: ${T(UNITS.guard.name)} · ${T(UNITS.cavalry.name)} — ${T(['제국마다 특수 병사와 특별 능력이 달라요', 'each empire has its own special unit and bonus'])}</li>
+    <li>${T(['대장간·학당에서 철제 무기, 철제 농기구, 문자, 병법을 연구해요', 'Research iron weapons, iron ploughs, writing and tactics at the smithy and academy'])}</li></ul>`)}
+  <p class="sm">💡 ${T(['화면 왼쪽 위 「🎯 다음 시대」에서 지금 무엇이 모자란지 바로 볼 수 있어요', 'The "🎯 Next era" panel at the top left shows what you still need'])}</p>
+  <div class="row"><button class="go" data-g="x">${T(['알겠어요', 'Got it'])}</button></div></div>`;
+  $('modal').hidden = false;
+  $('modal').onclick = ev => { const b = ev.target.closest('[data-g]'); if (!b) return; $('modal').hidden = true; if (after) after(); else paused = S ? wasPaused && !$('game').hidden ? wasPaused : false : false; };
 }
 /* ---------- toasts, end screen ---------- */
 let toastT = 0;
@@ -1594,11 +1649,12 @@ async function start() {
   };
   $('menuBtn').onclick = () => {
     paused = true;
-    $('modal').innerHTML = `<div class="box"><h2>⏸ ${T(['일시 정지', 'Paused'])}</h2><div class="row col"><button class="go" data-m="r">▶ ${T(['계속하기', 'Resume'])}</button><button data-m="s">⏩ ${T(['속도', 'Speed'])}: ${speed}×</button><button data-m="snd">${LS.get('qx-ages-mute') === '1' ? '🔇' : '🔊'} ${T(['효과음', 'Sound'])}</button><button data-m="l">🌐 ${LANG_NAMES[LI]} → ${LANG_NAMES[(LI + 1) % LANGS.length]}</button><button data-m="q">🏠 ${T(['저장하고 메뉴로', 'Save & menu'])}</button><button data-m="n">🔄 ${T(['처음부터 다시', 'Restart'])}</button></div></div>`;
+    $('modal').innerHTML = `<div class="box"><h2>⏸ ${T(['일시 정지', 'Paused'])}</h2><div class="row col"><button class="go" data-m="r">▶ ${T(['계속하기', 'Resume'])}</button><button data-m="g">📜 ${T(['시대 발전 안내', 'How to advance through the ages'])}</button><button data-m="s">⏩ ${T(['속도', 'Speed'])}: ${speed}×</button><button data-m="snd">${LS.get('qx-ages-mute') === '1' ? '🔇' : '🔊'} ${T(['효과음', 'Sound'])}</button><button data-m="l">🌐 ${LANG_NAMES[LI]} → ${LANG_NAMES[(LI + 1) % LANGS.length]}</button><button data-m="q">🏠 ${T(['저장하고 메뉴로', 'Save & menu'])}</button><button data-m="n">🔄 ${T(['처음부터 다시', 'Restart'])}</button></div></div>`;
     $('modal').hidden = false;
     $('modal').onclick = ev => {
       const b = ev.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m;
       if (m === 'r') { $('modal').hidden = true; paused = false; }
+      if (m === 'g') { openEraGuide(() => { paused = false; }); return; }
       if (m === 's') { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; b.textContent = `⏩ ${T(['속도', 'Speed'])}: ${speed}×`; }
       if (m === 'snd') { LS.set('qx-ages-mute', LS.get('qx-ages-mute') === '1' ? '0' : '1'); b.textContent = `${LS.get('qx-ages-mute') === '1' ? '🔇' : '🔊'} ${T(['효과음', 'Sound'])}`; }
       if (m === 'l') { save(); LS.set('qx-ages-lang', LANGS[(LI + 1) % LANGS.length]); location.reload(); }
@@ -1607,6 +1663,9 @@ async function start() {
     };
   };
   requestAnimationFrame(loop);
+  setInterval(updGoal, 600);
+  $('goal').onclick = () => { if (!S) return; S.goalMini = !S.goalMini; $('goal').dataset.h = ''; updGoal(); };
+  const mg = $('menuGuide'); if (mg) mg.onclick = () => openEraGuide(() => { $('modal').hidden = true; });
 }
 start();
 window.__ages = { get S() { return S; }, advanceAI3, openIronPick, unitStats, unitSprite, buildSprite, popCap, E: () => E, step, newGame, tap, toWorld, toScreen, focusOn, get sel() { return sel; }, set sel(v) { sel = v; }, ui, place: () => place, cam, cmdGather, cmdBuild, newBuilding, newUnit, center, spotOk, reveal, buildGround, goTo, findPath };
