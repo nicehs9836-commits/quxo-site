@@ -179,11 +179,13 @@ document.querySelectorAll('.card').forEach(c => c.onclick = () => { S = newState
 $('pbtn').onclick = () => UI.pause(true);
 // settings: sensitivity
 const SETK = 'fl_settings1';
-let SET = { mouse: 1, touch: 1, turn: true }; try { Object.assign(SET, JSON.parse(localStorage.getItem(SETK)) || {}); } catch (e) {}
+let SET = { mouse: 1, touch: 1, turn: true, gfx: 'auto' }; try { Object.assign(SET, JSON.parse(localStorage.getItem(SETK)) || {}); } catch (e) {}
 function applySet() { E.setSens(SET.mouse, SET.touch, SET.turn); document.querySelectorAll('.turnT').forEach(i => i.checked = SET.turn); document.querySelectorAll('.sensM').forEach(i => { i.value = SET.mouse; i.nextElementSibling.textContent = SET.mouse.toFixed(1); }); document.querySelectorAll('.sensT').forEach(i => { i.value = SET.touch; i.nextElementSibling.textContent = SET.touch.toFixed(1); }); try { localStorage.setItem(SETK, JSON.stringify(SET)); } catch (e) {} }
 document.querySelectorAll('.sensM').forEach(i => i.oninput = () => { SET.mouse = +i.value; applySet(); });
 document.querySelectorAll('.sensT').forEach(i => i.oninput = () => { SET.touch = +i.value; applySet(); });
 document.querySelectorAll('.turnT').forEach(i => i.onchange = () => { SET.turn = i.checked; applySet(); });
+document.querySelectorAll('.gfxQ').forEach(i => { i.value = SET.gfx; i.onchange = () => { SET.gfx = i.value; document.querySelectorAll('.gfxQ').forEach(j => { j.value = SET.gfx; }); applySet(); E.setGfx(SET.gfx); }; });
+E.setGfx(SET.gfx);
 applySet();
 document.querySelectorAll('.guide').forEach(g => g.innerHTML = guideHtml(false));
 $('bHelp').onclick = () => show('help'); $('bHelpBack').onclick = () => show('title');

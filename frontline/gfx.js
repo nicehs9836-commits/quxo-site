@@ -388,7 +388,7 @@ const G = (() => {
     for (const s of ['l', 'r']) { const c = P('calf_' + s); const kp = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), gear); kp.scale.set(1, 1, 0.6); attachAt(model, 'calf_' + s, kp, c.x, c.y, c.z + 0.07); }
     const pel = P('pelvis'); const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.07, 12), M('metal', { color: 0x6a6450 })); belt.scale.z = 0.8; attachAt(model, 'pelvis', belt, pel.x, pel.y + 0.06, pel.z);
     // rifle: grip at right hand, muzzle along the aim line
-    const rifleM = rifle(false); rifleM.scale.setScalar(1.25);
+    const rifleM = G.gunModel ? G.gunModel(Math.random() < 0.8 ? 'akr' : 'pkr', false) : rifle(false); rifleM.scale.setScalar(1.25);
     const fwd = new THREE.Vector3(0, 0, 1); // model forward
     const r = new THREE.Group(); r.add(rifleM); rifleM.rotation.y = Math.PI; rifleM.position.set(0, -0.02, 0.06);
     r.position.copy(hr); r.lookAt(hr.clone().add(fwd)); r.rotation.y += 0; model.add(r); r.updateMatrixWorld(true); bone(model, 'hand_r').attach(r);

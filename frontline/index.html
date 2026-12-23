@@ -202,12 +202,12 @@ body.short #title h1{font-size:clamp(28px,calc(6*var(--ah,1vh)),44px)}body.short
   <div class="lfoot"><div id="loKg"></div><div><button class="btn ghost" id="loBack" data-t="loBack"></button><button class="btn" id="loGo" data-t="loGo"></button></div></div>
 </div></div>
 <div class="scr" id="pause"><h2 data-t="paused"></h2>
-  <div class="sets"><label><span data-t="sensM"></span> <input type="range" class="sensM" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="sensT"></span> <input type="range" class="sensT" min="0.2" max="3" step="0.1"><b></b></label><label class="tturn"><input type="checkbox" class="turnT" style="flex:0 0 auto;width:20px;height:20px"> <span data-t="turnT"></span></label></div>
+  <div class="sets"><label><span data-t="sensM"></span> <input type="range" class="sensM" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="sensT"></span> <input type="range" class="sensT" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="gfxQ"></span> <select class="gfxQ" style="padding:6px 10px;border-radius:8px;background:#1c1d17;color:#f1ead6;border:1px solid #6a6348"><option value="auto" data-t="gfxAuto"></option><option value="high" data-t="gfxHigh"></option><option value="mid" data-t="gfxMid"></option><option value="low" data-t="gfxLow"></option></select></label><label class="tturn"><input type="checkbox" class="turnT" style="flex:0 0 auto;width:20px;height:20px"> <span data-t="turnT"></span></label></div>
   <div class="guide"></div>
   <button class="btn" id="bResume" data-t="resume"></button><button class="btn ghost" id="bSound"></button><button class="btn ghost" id="bRetreat" data-t="retreat"></button><button class="btn ghost" id="bMenu" data-t="toMenu"></button><button class="btn ghost" id="bFlip2" data-t="flip"></button>
 </div>
 <div class="scr" id="help"><div class="sbox"><h2 style="margin:6px 0 14px" data-t="helpBtn"></h2>
-  <div class="sets"><label><span data-t="sensM"></span> <input type="range" class="sensM" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="sensT"></span> <input type="range" class="sensT" min="0.2" max="3" step="0.1"><b></b></label><label class="tturn"><input type="checkbox" class="turnT" style="flex:0 0 auto;width:20px;height:20px"> <span data-t="turnT"></span></label></div>
+  <div class="sets"><label><span data-t="sensM"></span> <input type="range" class="sensM" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="sensT"></span> <input type="range" class="sensT" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="gfxQ"></span> <select class="gfxQ" style="padding:6px 10px;border-radius:8px;background:#1c1d17;color:#f1ead6;border:1px solid #6a6348"><option value="auto" data-t="gfxAuto"></option><option value="high" data-t="gfxHigh"></option><option value="mid" data-t="gfxMid"></option><option value="low" data-t="gfxLow"></option></select></label><label class="tturn"><input type="checkbox" class="turnT" style="flex:0 0 auto;width:20px;height:20px"> <span data-t="turnT"></span></label></div>
   <div class="guide"></div><button class="btn" id="bHelpBack" style="margin-top:14px" data-t="backBtn"></button></div></div>
 <div id="rot" data-t="rotate"></div>
 </div>
@@ -216,19 +216,21 @@ map:function(x,y){if(!F.rot())return[x,y];return F.flip?[innerHeight-y,x]:[y,inn
 layout:function(){var r=F.rot();b.classList.toggle("rot90",r);b.classList.toggle("short",F.h()<=500);a.style.width=F.w()+"px";document.documentElement.style.setProperty("--aw",F.w()/100+"px");document.documentElement.style.setProperty("--ah",F.h()/100+"px");a.style.height=F.h()+"px";a.style.transform=r?(F.flip?"translate(0px,"+innerHeight+"px) rotate(-90deg)":"translate("+innerWidth+"px,0px) rotate(90deg)"):"";}};
 try{F.flip=localStorage.getItem("fl_flip")==="1"}catch(e){}F.layout();addEventListener("resize",F.layout);addEventListener("orientationchange",function(){setTimeout(F.layout,200)});})();</script>
 
-<script src="lang.js?v=1223u"></script>
-<script src="three.min.js?v=1223u"></script>
-<script src="gltf.min.js?v=1223u"></script>
-<script src="weapons.js?v=1223u"></script>
-<script src="gfx.js?v=1223u"></script>
-<script src="audio.js?v=1223u"></script>
-<script src="engine.js?v=1223u"></script>
-<script src="story.js?v=1223u"></script>
-<script src="story2.js?v=1223u"></script>
-<script src="loc_en.js?v=1223u"></script>
-<script src="loc_ja.js?v=1223u"></script>
-<script src="loc_zh.js?v=1223u"></script>
-<script src="loc_es.js?v=1223u"></script>
-<script src="loc_fr.js?v=1223u"></script>
-<script src="main.js?v=1223u"></script>
+<script src="lang.js?v=1224a"></script>
+<script src="three.min.js?v=1224a"></script>
+<script src="gltf.min.js?v=1224a"></script>
+<script src="post.min.js?v=1224a"></script>
+<script src="weapons.js?v=1224a"></script>
+<script src="gfx.js?v=1224a"></script>
+<script src="gfx2.js?v=1224a"></script>
+<script src="audio.js?v=1224a"></script>
+<script src="engine.js?v=1224a"></script>
+<script src="story.js?v=1224a"></script>
+<script src="story2.js?v=1224a"></script>
+<script src="loc_en.js?v=1224a"></script>
+<script src="loc_ja.js?v=1224a"></script>
+<script src="loc_zh.js?v=1224a"></script>
+<script src="loc_es.js?v=1224a"></script>
+<script src="loc_fr.js?v=1224a"></script>
+<script src="main.js?v=1224a"></script>
 </body></html>
