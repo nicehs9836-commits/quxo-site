@@ -38,11 +38,11 @@ function addBox(x, y, z, w, h, d, color, solid = true, rotY = 0, force = false, 
 
 // ---------- world generation ----------
 const PAL = {
-  day:   { top: 0x6f8fb4, bot: 0xb9c6d0, fog: 0xb3bec6, near: 30, far: 170, hemi: 0.75, sun: 2.2, sunC: 0xfff0dc, exp: 1.0, ground: 'grass', sky: 'sky_day', sunDir: [0.5, 0.75, 0.3] },
-  dusk:  { top: 0x3c3c5a, bot: 0xc88a62, fog: 0x8c6e62, near: 20, far: 120, hemi: 0.45, sun: 1.6, sunC: 0xffa66a, exp: 0.95, ground: 'grass', sky: 'sky_dusk', sunDir: [0.8, 0.12, -0.3] },
-  night: { top: 0x05070c, bot: 0x1a2232, fog: 0x121822, near: 8, far: 60, hemi: 0.22, sun: 0.35, sunC: 0x9fb4ff, exp: 1.15, ground: 'grass', sky: 'sky_night', sunDir: [-0.3, 0.6, -0.5] },
-  snow:  { top: 0x8e9aa8, bot: 0xd6dbe0, fog: 0xcfd5db, near: 18, far: 120, hemi: 0.85, sun: 1.3, sunC: 0xf4f6ff, exp: 0.95, ground: 'snow', sky: 'sky_day', sunDir: [0.4, 0.5, 0.4] },
-  mud:   { top: 0x5e646c, bot: 0x9da3a8, fog: 0x8f969c, near: 18, far: 120, hemi: 0.7, sun: 0.9, sunC: 0xe8e8e8, exp: 1.0, ground: 'mud', sky: 'sky_day', sunDir: [0.3, 0.8, 0.2] },
+  day:   { top: 0x6f8fb4, bot: 0xb9c6d0, fog: 0xb4c6d4, near: 45, far: 330, hemi: 0.7, sun: 3.6, sunC: 0xffe6c0, exp: 0.88, ground: 'grass', sky: 'sky_day', sunDir: [0.62, 0.52, 0.42], fx: { zen: 0x2f66ad, hor: 0xb9cfe0, sc: 0xffdca8, cov: 0.5 } },
+  dusk:  { top: 0x3c3c5a, bot: 0xc88a62, fog: 0x8c6e62, near: 25, far: 230, hemi: 0.5, sun: 1.6, sunC: 0xffa66a, exp: 1.25, ground: 'grass', sky: 'sky_dusk', sunDir: [0.8, 0.12, -0.3] },
+  night: { top: 0x05070c, bot: 0x1a2232, fog: 0x121822, near: 8, far: 85, hemi: 0.5, sun: 0.7, sunC: 0x9fb4ff, exp: 1.75, ground: 'grass', sky: 'sky_night', sunDir: [-0.3, 0.6, -0.5] },
+  snow:  { top: 0x8e9aa8, bot: 0xd6dbe0, fog: 0xcfd5db, near: 22, far: 190, hemi: 0.85, sun: 1.3, sunC: 0xf4f6ff, exp: 0.95, ground: 'snow', sky: 'sky_day', sunDir: [0.4, 0.5, 0.4] },
+  mud:   { top: 0x5e646c, bot: 0x9da3a8, fog: 0x8f969c, near: 20, far: 180, hemi: 0.7, sun: 0.9, sunC: 0xe8e8e8, exp: 1.0, ground: 'mud', sky: 'sky_day', sunDir: [0.3, 0.8, 0.2] },
 };
 let sunLight = null, weather = null, skyMesh = null;
 const ENV = {};
@@ -50,10 +50,11 @@ function envFor(k) { // reflections from the sky image
   const t = G.T[k]; if (!t || !R) return null; if (ENV[k]) return ENV[k];
   try { const pm = new THREE.PMREMGenerator(R); ENV[k] = pm.fromEquirectangular(t).texture; pm.dispose(); } catch (e) { return null; } return ENV[k];
 }
+function envSky(sd, fx) { if (ENV.day) return ENV.day; if (!R || mobile) return envFor('sky_day'); try { const sc = new THREE.Scene(); sc.add(G.daySky(sd, fx)); const gm = new THREE.Mesh(new THREE.CircleGeometry(300, 24), new THREE.MeshBasicMaterial({ color: 0x4a4632 })); gm.rotation.x = -Math.PI / 2; gm.position.y = -8; sc.add(gm); const pm = new THREE.PMREMGenerator(R); ENV.day = pm.fromScene(sc, 0, 0.5, 500).texture; pm.dispose(); } catch (e) { return envFor('sky_day'); } return ENV.day; }
 let mist = [], ash = null, grade = null;
 function atmosphere(o, pal, sd) {
   mist = []; ash = null; const night = o.time === 'night', dusk = o.time === 'dusk';
-  grade = { tint: dusk ? [1.05, 0.985, 0.93] : night ? [0.92, 0.98, 1.08] : o.time === 'snow' ? [0.98, 1.0, 1.035] : o.time === 'mud' ? [0.985, 1.0, 1.0] : [1.025, 1.0, 0.965], sat: o.time === 'mud' ? 0.86 : night ? 0.8 : 0.96 };
+  grade = { tint: dusk ? [1.05, 0.985, 0.93] : night ? [0.92, 0.98, 1.08] : o.time === 'snow' ? [0.98, 1.0, 1.035] : o.time === 'mud' ? [0.985, 1.0, 1.0] : [1.03, 1.0, 0.95], sat: o.time === 'mud' ? 0.86 : night ? 0.8 : 0.96 };
   // low drifting ground mist
   const map = G.T.smokep || G.T.soft, n = mobile ? 7 : 16, c = new THREE.Color(pal.fog).lerp(new THREE.Color(pal.sunC), dusk ? 0.35 : 0.12);
   for (let i = 0; i < n; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: c, transparent: true, opacity: 0.1 + Math.random() * 0.09, depthWrite: false, fog: false })); const s = 16 + Math.random() * 18; m.scale.set(s, s * 0.32, 1); m.position.set((Math.random() - 0.5) * 150, 1.2 + Math.random() * 1.8, (Math.random() - 0.5) * 150); m.userData.o = m.material.opacity; m.userData.v = 0.25 + Math.random() * 0.4; scene.add(m); mist.push(m); }
@@ -76,14 +77,15 @@ function ground(pal) {
   const col = [], t = new THREE.Color();
   for (let i = 0; i < g.attributes.position.count; i++) { const x = g.attributes.position.getX(i), z = g.attributes.position.getZ(i); const n = 0.78 + 0.22 * (Math.sin(x * 0.07) * Math.cos(z * 0.05) * 0.5 + 0.5) + rr(-0.05, 0.05); t.setRGB(n, n, n * 0.97); col.push(t.r, t.g, t.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const m = new THREE.Mesh(g, G.M(pal.ground, { vertexColors: true, ns: 1.2 })); m.receiveShadow = true; world.add(m);
+  const m = new THREE.Mesh(g, G.groundMat(pal.ground, pal.ground === 'snow' ? 'mud' : pal.ground === 'mud' ? 'dirt' : 'dirt', pal.ground === 'snow' ? 0.72 : pal.ground === 'mud' ? 0.6 : 0.56)); m.receiveShadow = true; world.add(m);
   // dirt tracks
   for (let i = 0; i < 3; i++) { const L = rr(80, 200), w = rr(2.5, 4); const r = new THREE.PlaneGeometry(w, L); r.rotateX(-Math.PI / 2); const ruv = r.attributes.uv; for (let k = 0; k < ruv.count; k++) ruv.setXY(k, ruv.getX(k) * w / 3, ruv.getY(k) * L / 3);
     const rm = new THREE.Mesh(r, G.M(pal.ground === 'snow' ? 'mud' : 'dirt', { color: 0xdddddd })); rm.position.set(rr(-50, 50), 0.012 + i * 0.002, rr(-40, 40)); rm.rotation.y = rr(0, Math.PI); rm.receiveShadow = true; world.add(rm); }
 }
+let leafy = 0;
 function tree(x, z, s = 1, snow = false, dead = false) {
   for (const [cx, cz, cr] of clearZones) if (Math.hypot(x - cx, z - cz) < cr + 2) return;
-  const t = dead ? G.deadTree(s) : G.pine(s, snow); t.position.set(x, 0, z); world.add(t);
+  const t = dead ? G.deadTree(s) : !snow && Math.random() < (leafy || 0) ? G.oak(s) : G.pine(s, snow); t.position.set(x, 0, z); world.add(t);
   solids.push({ x0: x - 0.22 * s, x1: x + 0.22 * s, y0: 0, y1: 6 * s, z0: z - 0.22 * s, z1: z + 0.22 * s });
 }
 function bushAt(x, z, snow) { for (const [cx, cz, cr] of clearZones) if (Math.hypot(x - cx, z - cz) < cr + 5) return; const b = G.bush(rr(0.8, 1.5), snow); b.position.set(x, 0, z); world.add(b); }
@@ -102,27 +104,27 @@ function windowsOn(x0, z0, len, H, axis, outward, matKey) { // dark window reces
   const n = Math.max(1, Math.floor(len / 2.6));
   for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; const cx = axis === 'x' ? x0 + t * len : x0, cz = axis === 'z' ? z0 + t * len : z0;
     const w = axis === 'x' ? 0.9 : 0.06, d = axis === 'z' ? 0.9 : 0.06;
-    const win = addBox(cx + (axis === 'z' ? outward * 0.16 : 0), 1.0, cz + (axis === 'x' ? outward * 0.16 : 0), w, 1.0, d, 0x14161a, false, 0, true);
-    const fr = addBox(cx + (axis === 'z' ? outward * 0.17 : 0), 0.92, cz + (axis === 'x' ? outward * 0.17 : 0), axis === 'x' ? 1.1 : 0.08, 0.08, axis === 'z' ? 1.1 : 0.08, 'wood', false, 0, true); }
+    const u = G.windowUnit(rnd() < 0.45); u.position.set(cx + (axis === 'z' ? outward * 0.17 : 0), 1.55, cz + (axis === 'x' ? outward * 0.17 : 0)); u.rotation.y = axis === 'x' ? (outward < 0 ? Math.PI : 0) : outward * Math.PI / 2; world.add(u); }
 }
 function house(x, z, w, d, rot, broken, pal) {
   const swap = Math.abs(Math.sin(rot)) > 0.5; const W = swap ? d : w, D = swap ? w : d;
   for (const [cx, cz, cr] of clearZones) if (Math.hypot(x - cx, z - cz) < cr + Math.max(W, D) / 2) return;
   const wm = rnd() < 0.3 ? 'brick' : ['plaster', pick([0xffffff, 0xe8e0c8, 0xd8e0e0, 0xf0dcc0])];
   const H = broken ? rr(1.4, 2.6) : 2.8, t = 0.3;
-  const seg = (cx, cz, sw, sd, h = H) => addBox(cx, 0, cz, sw, h, sd, wm, true, 0, true, Array.isArray(wm) ? 3 : 2.2);
+  const seg = (cx, cz, sw, sd, h = H) => addBox(cx, 0, cz, sw, h, sd, wm, true, 0, true, Array.isArray(wm) ? 6.5 : 2.6);
   addBox(x, 0, z, W + 0.4, 0.25, D + 0.4, 'concrete', false, 0, true);
   seg(x, z - D / 2, W, t); seg(x - W / 2, z, t, D); seg(x + W / 2, z, t, D * (broken ? 0.6 : 1));
   const gap = 1.3; const side = (W - gap) / 2;
   seg(x - W / 2 + side / 2, z + D / 2, side, t); seg(x + W / 2 - side / 2, z + D / 2, side, t);
   if (!broken) {
+    const dr = G.doorUnit(); dr.position.set(x, 0, z + D / 2); world.add(dr); for (const sg of [-1, 1]) if (side > 2) { const u = G.windowUnit(rnd() < 0.45); u.position.set(x + sg * (gap / 2 + side / 2), 1.55, z + D / 2 + 0.17); world.add(u); }
     seg(x, z + D / 2, gap, t, 0.6).position.y = H - 0.3;
     windowsOn(x, z - D / 2, W, H, 'x', -1); windowsOn(x - W / 2, z, D, H, 'z', -1); windowsOn(x + W / 2, z, D, H, 'z', 1);
     // gable roof: two slanted slabs
     const rk = rnd() < 0.5 ? 'tile' : 'roof', ov = 0.4, half = D / 2 + ov, slope = 0.55, len = half / Math.cos(slope);
     for (const sgn of [-1, 1]) { const r = new THREE.Mesh(G.boxGeo(W + ov * 2, 0.12, len, rk === 'tile' ? 2.5 : 3), G.M(rk)); r.position.set(x, H + Math.tan(slope) * half / 2, z + sgn * half / 2); r.rotation.x = sgn * slope; r.castShadow = true; r.receiveShadow = true; world.add(r); }
     const gable = new THREE.Shape(); gable.moveTo(-D / 2, 0); gable.lineTo(D / 2, 0); gable.lineTo(0, Math.tan(slope) * D / 2); gable.lineTo(-D / 2, 0);
-    for (const sgn of [-1, 1]) { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gable), G.M(Array.isArray(wm) ? 'plaster' : 'brick', { side: THREE.DoubleSide, color: Array.isArray(wm) ? wm[1] : undefined })); gm.rotation.y = Math.PI / 2; gm.position.set(x + sgn * W / 2, H, z); world.add(gm); }
+    for (const sgn of [-1, 1]) { const gg = new THREE.ShapeGeometry(gable), gu = gg.attributes.uv; for (let i = 0; i < gu.count; i++) gu.setXY(i, gu.getX(i) / 6.5 + 0.2, gu.getY(i) / 6.5 + 0.55); const gm = new THREE.Mesh(gg, G.M(Array.isArray(wm) ? 'plaster' : 'brick', { side: THREE.DoubleSide, color: Array.isArray(wm) ? wm[1] : undefined })); gm.rotation.y = Math.PI / 2; gm.position.set(x + sgn * W / 2, H, z); world.add(gm); }
     if (rnd() < 0.6) addBox(x + W * 0.25, H + 0.6, z - D * 0.2, 0.5, 1.4, 0.5, 'brick', false, 0, true);
   } else { const rb = G.rubble(Math.min(W, D) * 0.42); rb.position.set(x, 0.1, z); world.add(rb); const r2 = G.rubble(1.6); r2.position.set(x + W / 2 + 0.6, 0, z + rr(-D / 3, D / 3)); world.add(r2); for (let i = 0; i < 2; i++) addBox(x + rr(-W / 3, W / 3), 0, z + rr(-D / 3, D / 3), rr(0.6, 1.6), rr(0.25, 0.7), rr(0.6, 1.6), ['concrete', 0xa09a90], true, rr(0, 3), true, 1); }
 }
@@ -158,20 +160,36 @@ function weatherFx(kind) {
   m.frustumCulled = false; scene.add(m); weather = { m, kind };
 }
 
+const PSZ = { concrete_road_barrier_02: [1.57, 1.05, 0.44], covered_car: [1.8, 1.4, 4.3], namaqualand_boulder_04: [2.2, 1.6, 2.2], Barrel_01: [0.56, 0.88, 0.56], barrel_03: [0.62, 0.92, 0.62], old_military_crate: [0.95, 0.36, 0.7], wooden_military_crate: [1.2, 0.4, 0.7], wooden_crate_02: [0.53, 0.45, 1.15], dead_tree_trunk: [3, 0.28, 0.28], street_lamp_01: [0.3, 3.8, 0.3] };
+function prop(n, x, z, rot = 0, s = 1, solid = true, y = 0, rx = 0, rz = 0) {
+  if (!G.PROP[n]) return; for (const [cx, cz, cr] of clearZones) if (y === 0 && Math.hypot(x - cx, z - cz) < cr + 1) return; if (y === 0 && solid && blocked(x, z, (PSZ[n] ? Math.max(PSZ[n][0], PSZ[n][2]) / 2 : 0.4) * s * 0.7, 0, 1)) return;
+  const dy = { covered_car: 0.29, old_tyre: 0, old_military_crate: 0.1, dead_tree_trunk: 0.03, wooden_crate_02: 0.03, wooden_military_crate: 0.03, metal_jerrycan_green: 0.04, tree_stump_01: -0.02 }[n] || 0;
+  G.propAdd(n, x, y + dy * s, z, rot, s, rx, rz); const z0 = PSZ[n]; if (solid && z0) { const c = Math.abs(Math.cos(rot)), q = Math.abs(Math.sin(rot)), w = (z0[0] * c + z0[2] * q) * s, d = (z0[0] * q + z0[2] * c) * s; solids.push({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + z0[1] * s, z0: z - d / 2, z1: z + d / 2, rot: 1 }); } return true;
+}
+function dressMap(type, snow) { const r = (a, b) => a + (b - a) * Math.random(), k = mobile ? 0.55 : 1, N = (n, f) => { for (let i = 0; i < Math.round(n * k); i++) f(r(-72, 72), r(-72, 54), i); }; const city = type === 'ruins' || type === 'industrial', wild = type === 'forest' || type === 'field' || type === 'trench';
+  if (city || type === 'village') { N(city ? 13 : 5, (x, z) => { const a = r(0, 3.14), n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) prop('concrete_road_barrier_02', x + Math.cos(a) * i * 1.68, z - Math.sin(a) * i * 1.68, a + r(-0.06, 0.06)); }); N(city ? 9 : 6, (x, z) => prop('covered_car', x, z, r(0, 6))); N(city ? 9 : 4, (x, z) => { for (let i = 0; i < 4; i++) prop('trashbag', x + r(-0.8, 0.8), z + r(-0.8, 0.8), r(0, 6), r(0.8, 1.2), false); }); N(city ? 8 : 5, (x, z) => { for (let i = 0; i < 3; i++) prop('cement_bag', x + r(-0.1, 0.1), z + r(-0.08, 0.08), r(-0.2, 0.2), 1, false, i * 0.17); }); if (city) N(11, (x, z) => prop('street_lamp_01', x, z, r(0, 6), 1.15, true, 0, 0, Math.random() < 0.3 ? 0.12 : 0)); }
+  N(city ? 13 : 7, (x, z) => { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const lie = Math.random() < 0.25; prop(Math.random() < 0.45 ? 'Barrel_01' : 'barrel_03', x + i * 0.72, z + r(-0.25, 0.25), r(0, 6), 1, !lie, lie ? 0.3 : 0, lie ? Math.PI / 2 : 0); } });
+  N(12, (x, z) => { const a = r(0, 6); if (prop(Math.random() < 0.5 ? 'old_military_crate' : 'wooden_military_crate', x, z, a)) { if (Math.random() < 0.5) prop('ammo_box', x + r(-0.2, 0.2), z + r(-0.1, 0.1), a + r(-0.5, 0.5), 1.15, false, 0.44); if (Math.random() < 0.5) prop('metal_jerrycan_green', x + 0.95, z + 0.4, r(0, 6), 1, false); } });
+  N(8, (x, z) => { for (let i = 0; i < 1 + (Math.random() * 3 | 0); i++) prop('old_tyre', x + r(-0.06, 0.06), z + r(-0.06, 0.06), 0, 1.15, false, 0.09 + i * 0.18, Math.PI / 2, 0); });
+  if (wild) { N(type === 'forest' ? 18 : 9, (x, z) => prop('namaqualand_boulder_04', x, z, r(0, 6), r(0.45, 1.15))); N(type === 'forest' ? 24 : 9, (x, z) => prop('dead_tree_trunk', x, z, r(0, 6), r(1.2, 2.1))); N(type === 'forest' ? 26 : 10, (x, z) => prop('tree_stump_01', x, z, r(0, 6), r(0.7, 1.15), false)); }
+  // supplies by the starting cover
+  G.propAdd('wooden_military_crate', 2.9, 0.03, 60.2, 0.35, 1); solids.push({ x0: 2.3, x1: 3.5, y0: 0, y1: 0.42, z0: 59.8, z1: 60.7, rot: 1 }); G.propAdd('ammo_box', 2.75, 0.43, 60.2, 0.7, 1.15); G.propAdd('metal_jerrycan_green', 3.75, 0.04, 60.7, 1.1, 1); G.propFlush(world);
+}
 function buildMap(o) {
+  G.propReset();
   const pal = PAL[o.time] || PAL.day; const snow = o.time === 'snow';
   const sd = new V3(...pal.sunDir).normalize();
   scene.background = new THREE.Color(pal.bot); scene.fog = new THREE.Fog(pal.fog, pal.near, pal.far);
-  skyMesh = G.sky(pal.top, pal.bot, sd, pal.sky); scene.add(skyMesh);
+  skyMesh = pal.fx ? G.daySky(sd, pal.fx) : G.sky(pal.top, pal.bot, sd, pal.sky); scene.add(skyMesh); world.add(G.horizon(snow ? 'snow' : ''));
   R.toneMappingExposure = pal.exp * (mobile ? 1.05 : 1.22);
   const env = !mobile && G.T[pal.sky]; const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x4a4030, pal.hemi * (env ? 0.62 : 1.45)); world.add(hemi);
-  scene.environment = envFor(pal.sky); atmosphere(o, pal, sd);
+  scene.environment = pal.fx ? envSky(sd, pal.fx) : envFor(pal.sky); atmosphere(o, pal, sd);
   sunLight = new THREE.DirectionalLight(pal.sunC, pal.sun); sunLight.position.copy(sd).multiplyScalar(60);
-  { sunLight.castShadow = GFX.shadow; const ms = mobile ? 1024 : 2048, sr = mobile ? 26 : 38; sunLight.shadow.mapSize.set(ms, ms); const sc = sunLight.shadow.camera; sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.near = 1; sc.far = 160; sunLight.shadow.bias = -0.0006; sunLight.shadow.normalBias = 0.03; }
+  { sunLight.castShadow = GFX.shadow; const ms = mobile ? 1024 : GFX.level >= 2 ? 4096 : 2048, sr = mobile ? 26 : GFX.level >= 2 ? 58 : 40; sunLight.shadow.mapSize.set(ms, ms); const sc = sunLight.shadow.camera; sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.near = 1; sc.far = 160; sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.03; }
   scene.add(sunLight); scene.add(sunLight.target);
   ground(pal);
-  for (const [x, z, w, d] of [[0, -82, 170, 3], [0, 82, 170, 3], [-82, 0, 3, 170], [82, 0, 3, 170]]) addBox(x, 0, z, w, 4, d, snow ? 'snow' : 'dirt', true, 0, true, 3);
-  const type = o.map;
+  for (const [x, z, w, d] of [[0, -82, 170, 3], [0, 82, 170, 3], [-82, 0, 3, 170], [82, 0, 3, 170]]) { solids.push({ x0: x - w / 2, x1: x + w / 2, y0: 0, y1: 1.1, z0: z - d / 2, z1: z + d / 2, rot: 1 }); }
+  const type = o.map; leafy = o.time === 'mud' ? 0.15 : type === 'forest' ? 0.28 : 0.62;
   const keepClear = (x, z) => Math.hypot(x - 0, z - 64) < 7;
   if (type === 'forest' || type === 'field' || type === 'trench') {
     const n = type === 'forest' ? (mobile ? 150 : 230) : 60;
@@ -211,6 +229,7 @@ function buildMap(o) {
   M_plumes = []; for (let i = 0; i < 3; i++) M_plumes.push(new V3(rr(-70, 70), 0, rr(-75, -20)));
   if (!mobile && !snow) puddles(o.time === 'mud' ? 46 : type === 'trench' ? 16 : 7);
   if (o.time === 'mud') weatherFx('rain'); else if (snow) weatherFx('snow');
+  dressMap(type, snow);
   // start position cover
   sandbags(0, 58, 4, 0, 1, 'sandbag', true); sandbags(-4, 60, 3, 1.2, 1, 'sandbag', true);
 }
@@ -325,6 +344,8 @@ const PICK = { ammo: { label: 'pAmmo', col: 0xffd060 }, ammobox: { label: 'pAmmo
 function pickupMesh(kind) {
   const g = new THREE.Group();
   if (kind === 'ammo') { for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(BOX, mat(0x2b2a26, { roughness: 0.6 })); b.scale.set(0.035, 0.05, 0.07); b.position.set(0, 0.025 + i * 0.045, i * 0.016); b.rotation.x = -i * 0.09; g.add(b); } g.rotation.z = Math.PI / 2; g.position.y = 0.05; }
+  else if (kind === 'ammobox' && G.PROP.ammo_box) { const b = G.propMesh('ammo_box', 1.2); b.position.y = 0.02; g.add(b); }
+  else if (kind === 'band' && G.PROP.medical_box) { const b = G.propMesh('medical_box', 0.6); b.position.y = 0.03; g.add(b); }
   else if (kind === 'ammobox') { const b = new THREE.Mesh(G.boxGeo(0.32, 0.2, 0.16, 0.5), G.M('metal', { color: 0x6a7a48, rough: 0.6 })); b.position.y = 0.1; g.add(b); const h = new THREE.Mesh(BOX, mat(0x222222)); h.scale.set(0.14, 0.03, 0.03); h.position.y = 0.215; g.add(h); }
   else if (kind === 'band') { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.09, 12), mat(0xf2efe6, { roughness: 0.9 })); r.rotation.z = Math.PI / 2; r.position.y = 0.05; g.add(r); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.025, 12), mat(0xb8a27a)); t.rotation.z = Math.PI / 2; t.position.y = 0.05; g.add(t); }
   else { const n = nadeModel(2.2); n.position.y = 0.09; g.add(n); }
@@ -432,7 +453,7 @@ function fire() {
   if (P.mag <= 0) { audio.click(); P.fireT = 0.3; if (P.ammo > 0) startReload(); return; }
   P.mag--; P.fireT = D.rate; P.cyc = D.bolt || D.pump ? D.rate : 0;
   P.recoil = Math.min(P.recoil + D.recoil, 2.4);
-  flash.visible = true; flash.material.rotation = rr(0, 6); flashLight.intensity = 3.2;
+  flash.visible = true; P.flashT = 0.05; P.flashNew = true; flash.material.rotation = rr(0, 6); flashLight.intensity = 3.2;
   if (D.kind === 'launcher') { fireRocket(D); return; }
   audio.shot(0); if (D.kind === 'sniper') { audio.shot(0); } casing(); muzzleSmoke();
   if (D.bolt || D.pump) setTimeout(() => audio.click(), D.rate * 450);
@@ -824,13 +845,14 @@ function update(dt) {
   if ((keys.Mouse0 || touch.fire) && !sprint && P.nadeHold < 0) fire(); else if (!(keys.Mouse0 || touch.fire)) P.latch = false;
   updateNadeAim(dt);
   if (P.reload > 0) { P.reload -= dt; if (P.reload <= 0) { const need = P.magMax - P.mag, take = Math.min(need, P.ammo); P.mag += take; P.ammo -= take; showWarhead(); } }
+  if (P.mag <= 0 && P.ammo > 0 && !P.D.melee && P.reload <= 0 && P.fireT <= 0 && P.swapT <= 0 && P.healT <= 0 && P.nadeHold < 0) startReload(); // empty magazine reloads by itself
   if (P.healT > 0) { P.healT -= dt; P.hp = Math.min(P.maxHp, P.hp + 14 * dt); }
   vm.visible = P.nadeHold < 0 && !scoped;
   vm.position.lerpVectors(hipPos(), adsPos(), P.ads); vm.position.z += P.recoil * 0.03; vm.position.y += (moving ? Math.sin(P.bob) * 0.006 : 0) - (P.reload > 0 ? Math.sin(Math.min(1, (P.reloadMax - P.reload) / P.reloadMax) * Math.PI) * 0.12 : 0) - (P.swapT > 0 ? Math.sin(P.swapT / 0.45 * Math.PI / 2) * 0.25 : 0) - (P.cyc > 0 ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.03 : 0) - (sprint ? 0.05 : 0) - (P.healT > 0 ? 0.25 : 0);
   vm.rotation.x = P.recoil * 0.04 + (sprint ? -0.4 : 0) + (P.cyc > 0 && P.D.bolt ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.12 : 0); vm.rotation.y = sprint ? 0.5 : 0; vm.rotation.z = P.cyc > 0 && P.D.bolt ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.25 : 0;
   if (P.swing > 0) { const k = 1 - P.swing / 0.5; vm.position.x -= Math.sin(k * Math.PI) * 0.16; vm.position.z -= Math.sin(k * Math.PI) * 0.12; vm.rotation.y = Math.sin(k * Math.PI) * 0.9; }
   const U = vm.userData.U; if (U.pump) U.pump.position.z = -0.3 + (P.cyc > 0 ? Math.sin(P.cyc / P.D.rate * Math.PI) * 0.08 : 0);
-  if (flash.visible && P.fireT < 0.06) { flash.visible = false; flashLight.intensity = 0; }
+  if (P.flashNew) P.flashNew = false; else P.flashT = (P.flashT || 0) - dt; if (flash.visible && P.flashT <= 0) { flash.visible = false; flashLight.intensity = 0; }
   P.hurtT = Math.max(0, P.hurtT - dt * 1.5);
   if (P.hp < P.maxHp && P.hp > 0 && P.hurtT <= 0 && !M.noRegen) P.hp = Math.min(P.hp < 30 ? 30 : P.hp, P.hp + dt * 1.2); // slow wound stabilisation up to 30
   // world
@@ -916,5 +938,5 @@ function start(mission, state, cb) {
 }
 function setPaused(v) { if (v) cancelNade(); paused = v; if (!v && !mobile) R.domElement.requestPointerLock(); }
 function quit() { running = false; audio.droneOff(); }
-return { setGfx, gfx: GFX, setSens: (m, t, turn) => { SENS.mouse = m; SENS.touch = t; if (turn !== undefined) SENS.turn = turn; }, loadAssets: base => Promise.all([G.loadImages(base, mobile), G.loadSoldier('models/')]).then(r => { G.resetVmat && G.resetVmat(); return r; }), _dbg: () => ({ boom: (x, z, r) => explode(new V3(x, 0.2, z), r, 0, 'art'), actors, P, M, drones, pickups, vehicles, rockets, spawnVehicle, cam: () => cam, paused: () => paused, view: () => ({ yaw, pitch, kick }), setView: (y, p) => { yaw = y; pitch = p; } }), switchTo: i => switchTo(i), nextWeapon: () => nextWeapon(), init, start, setPaused, quit, touch, keys, fire, startReload, throwNade, beginNade, releaseNade, cancelNade, bandage, crouch: () => { P.crouch = !P.crouch; }, get running() { return running; } };
+return { setGfx, gfx: GFX, setSens: (m, t, turn) => { SENS.mouse = m; SENS.touch = t; if (turn !== undefined) SENS.turn = turn; }, loadAssets: base => Promise.all([G.loadImages(base, mobile), G.loadSoldier('models/'), G.loadReal('models/')]).then(r => { G.resetVmat && G.resetVmat(); return r; }), _dbg: () => ({ boom: (x, z, r) => explode(new V3(x, 0.2, z), r, 0, 'art'), actors, P, M, drones, pickups, vehicles, rockets, spawnVehicle, cam: () => cam, paused: () => paused, view: () => ({ yaw, pitch, kick }), setView: (y, p) => { yaw = y; pitch = p; } }), switchTo: i => switchTo(i), nextWeapon: () => nextWeapon(), init, start, setPaused, quit, touch, keys, fire, startReload, throwNade, beginNade, releaseNade, cancelNade, bandage, crouch: () => { P.crouch = !P.crouch; }, get running() { return running; } };
 })();

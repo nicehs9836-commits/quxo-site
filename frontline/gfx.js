@@ -367,7 +367,7 @@ const G = (() => {
     const P = n => { const v = new THREE.Vector3(); bone(model, n).getWorldPosition(v); return model.worldToLocal(v); };
     const hr = P('hand_r'), hl = P('hand_l'), head = P('Head'), chest = P('spine_03');
     const camo = M(side === 'ua' ? 'camoUA' : 'camoRU', { ns: 0.5 }), gear = M('camoUA', { color: side === 'ua' ? 0x9a9a7a : 0x7f826a, ns: 0.4 });
-    const helmC = M('camoUA', { color: side === 'ua' ? 0x8a8f6a : 0x9a9570 });
+    const helmC = M(side === 'ua' ? 'camoUA' : 'camoRU', { color: 0xffffff, ns: 0.4 });
     // helmet + goggles
     const helm = new THREE.Group();
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), helmC); shell.scale.set(1, 0.95, 1.08); shell.castShadow = true; helm.add(shell);
