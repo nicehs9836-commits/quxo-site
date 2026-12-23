@@ -216,19 +216,19 @@ map:function(x,y){if(!F.rot())return[x,y];return F.flip?[innerHeight-y,x]:[y,inn
 layout:function(){var r=F.rot();b.classList.toggle("rot90",r);b.classList.toggle("short",F.h()<=500);a.style.width=F.w()+"px";document.documentElement.style.setProperty("--aw",F.w()/100+"px");document.documentElement.style.setProperty("--ah",F.h()/100+"px");a.style.height=F.h()+"px";a.style.transform=r?(F.flip?"translate(0px,"+innerHeight+"px) rotate(-90deg)":"translate("+innerWidth+"px,0px) rotate(90deg)"):"";}};
 try{F.flip=localStorage.getItem("fl_flip")==="1"}catch(e){}F.layout();addEventListener("resize",F.layout);addEventListener("orientationchange",function(){setTimeout(F.layout,200)});})();</script>
 
-<script src="lang.js"></script>
-<script src="three.min.js"></script>
-<script src="gltf.min.js"></script>
-<script src="weapons.js"></script>
-<script src="gfx.js"></script>
-<script src="audio.js"></script>
-<script src="engine.js"></script>
-<script src="story.js"></script>
-<script src="story2.js"></script>
-<script src="loc_en.js"></script>
-<script src="loc_ja.js"></script>
-<script src="loc_zh.js"></script>
-<script src="loc_es.js"></script>
-<script src="loc_fr.js"></script>
-<script src="main.js"></script>
+<script src="lang.js?v=1223u"></script>
+<script src="three.min.js?v=1223u"></script>
+<script src="gltf.min.js?v=1223u"></script>
+<script src="weapons.js?v=1223u"></script>
+<script src="gfx.js?v=1223u"></script>
+<script src="audio.js?v=1223u"></script>
+<script src="engine.js?v=1223u"></script>
+<script src="story.js?v=1223u"></script>
+<script src="story2.js?v=1223u"></script>
+<script src="loc_en.js?v=1223u"></script>
+<script src="loc_ja.js?v=1223u"></script>
+<script src="loc_zh.js?v=1223u"></script>
+<script src="loc_es.js?v=1223u"></script>
+<script src="loc_fr.js?v=1223u"></script>
+<script src="main.js?v=1223u"></script>
 </body></html>
