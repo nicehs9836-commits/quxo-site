@@ -43,7 +43,7 @@ function quote(raw,a,bal,rate){
  if(pay>bal)return {error:'low'}
  const price=a==='SOL'?priceUnits(rate):100000000n
  if(!price)return {error:'missing'}
- const get=pay*price*1000n*factor('QUXO')/(factor(a)*100000000n)
+ const get=pay*price*500n*factor('QUXO')/(factor(a)*100000000n)
  return get?{pay,get}:{error:'invalid'}
 }
 if(typeof document==='undefined')module.exports={marketClock,validOrder,validTrade,quote,fmt,translations,labels}
