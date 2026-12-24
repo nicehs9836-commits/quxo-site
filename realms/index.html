@@ -431,7 +431,7 @@ async function resume(){const h=location.hash;if(h.startsWith('#carry-')){histor
 async function out(){window.QXKeep?.clear();await push();const t=tok;setTok(null);addr='';try{await prov?.disconnect()}catch{}prov=null;S.own=[];S.boosts=0;credit=0;if(HERO[S.h].x)hero_('knight');save();wear0();if(t)api('/world/logout',{token:t.token}).catch(()=>{});redraw()}
 // ---- QUXO shop
 let want=null
-const usd=p=>String(+(p*([[Date.UTC(2027,0,15,9),.0035],[Date.UTC(2026,11,24,9),.002]].find(x=>Date.now()>=x[0])?.[1]??.001)).toFixed(3)) // 프리세일 차수별 가격, 결제 서버와 같아야 한다
+const usd=p=>String(+(p*([[Date.UTC(2027,0,15,9),.0035],[Date.UTC(2026,11,26),.002],[Date.UTC(2026,11,24,14),.0005],[Date.UTC(2026,11,24,9),.002]].find(x=>Date.now()>=x[0])?.[1]??.001)).toFixed(4)) // 프리세일 차수별 가격, 결제 서버와 같아야 한다
 function quxo(){page='quxo';const w=tok&&tok.wallet,W=wallets(),left=S.boosts-S.bu
  const price_=x=>off(x)?`<s>${fmt(x.p)}</s> ${fmt(cost(x))}`:fmt(x.p)
  const btn=x=>x.t==='chest'?heroesLeft()?`<button class="p" data-b="${x.id}">${price_(x)} QUXO</button>`:tr_('특수 캐릭터를 모두 모았어요'):x.t==='hero'&&!has(x.id)?tr_('보물상자에서 나와요'):x.t==='boost'?(left>0?`<button class="p" data-q="use">${tr_('사용하기 ({0}개)',left)}</button>`:'')+`<button class="${left>0?'':'p'}" data-b="${x.id}">${price_(x)} QUXO</button>`:x.t==='revive'?`<button class="p" data-b="${x.id}">${price_(x)} QUXO</button>`:x.t==='pack'?(has(x.id)?tr_('보유 중'):`<button class="p" data-b="${x.id}">${price_(x)} QUXO</button>`):!has(x.id)?`<button class="p" data-b="${x.id}">${price_(x)} QUXO</button>`:on(x)?`<button data-e="${x.id}">${tr_('벗기')}</button>`:`<button class="p" data-e="${x.id}">${x.t==='pet'?tr_('데려가기'):tr_('쓰기')}</button>`
