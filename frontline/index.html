@@ -152,6 +152,17 @@ body.touchui #bUse{right:calc(162px + env(safe-area-inset-right));bottom:184px}
 body.touchui #brb{display:none}
 body.short #title h1{font-size:clamp(28px,calc(6*var(--ah,1vh)),44px)}body.short #title{padding-top:10px;padding-bottom:10px}body.short #title .sub{margin:6px 0 10px;font-size:13px}body.short #title .btn{padding:10px 18px}body.short #langs{margin-top:8px}body.short #bFull{margin-top:6px;padding:7px 14px}body.short .lcards{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:150px;overflow-x:auto;padding-bottom:4px}body.short .lc p{display:none}body.short .lrow h3{margin:6px 0 4px}body.short .lbox .lsub{font-size:12px;margin-bottom:4px}body.short .lfoot{padding:8px}
 .tturn{display:none!important}body.touchui .tturn{display:flex!important}
+.btn.mode{background:rgba(18,20,14,.78);color:#f0e7cd;border:1px solid #c9b77a;position:relative}.btn.mode i{position:absolute;top:-9px;right:-8px;background:#d8452e;color:#fff;font:800 10px/1 inherit;font-style:normal;font-size:10px;padding:4px 6px;border-radius:8px;letter-spacing:.04em}
+#title{overflow:auto;justify-content:safe center}
+.md{background:linear-gradient(#141510,#0c0d0a);flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 12px 40px}
+.pk{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:8px 0 2px}#side .pk{justify-content:center;margin-top:16px}.pk>b{font-size:14px;color:#c9b77a}.pkS,.pkH{display:flex;gap:6px;flex-wrap:wrap}.pill{background:#1b1c15;border:1px solid #4a4738;color:#d9d2bd;border-radius:18px;padding:9px 15px;font:600 13.5px inherit;font-family:inherit;cursor:pointer}.pill.on{background:#c9b77a;color:#16140c;border-color:#c9b77a;font-weight:800}.pkHd{font-size:12.5px;color:#a59e88;margin:6px 0 12px;line-height:1.5}
+.opg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+.opc{position:relative;text-align:left;min-height:128px;border-radius:12px;border:1px solid #4a4738;padding:12px 13px;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;background:#22231b center/cover;overflow:hidden;text-shadow:0 1px 4px #000}
+.opc:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,9,7,.1),rgba(8,9,7,.86))}.opc>*{position:relative}.opc em{font-style:normal;font-size:12px;color:#e2d39d}.opc b{font-size:17px;line-height:1.25}.opc span{font-size:12.5px;color:#d6d0bd}.opc strong{color:#ffd45e;font-size:16px;letter-spacing:.1em}.opc strong u,.bigst u{text-decoration:none;color:rgba(255,255,255,.22)}.opc:hover{border-color:#c9b77a}.opc.lock{filter:grayscale(1) brightness(.5);cursor:default}
+.bigst{color:#ffd45e;font-size:1.5em;letter-spacing:.12em}
+.map-city{background-image:url(tex/m_city.webp)}.map-rail{background-image:url(tex/m_rail.webp)}.map-air{background-image:url(tex/m_air.webp)}.map-field{background-image:url(tex/m_field.webp)}.map-village{background-image:url(tex/m_village.webp)}.map-ruins{background-image:url(tex/m_ruins.webp)}
+#boost{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,7,5,.62);padding:16px}#boost.on{display:flex}#boost h3{font-size:22px;margin:0 0 14px;color:#f0e7cd}#boost .bc{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#boost button{width:min(210px,calc(28*var(--aw,1vw)));min-height:104px;background:#1d1f17;border:1px solid #c9b77a;border-radius:12px;color:#fff;font-family:inherit;padding:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}#boost i{font-style:normal;color:#c9b77a;font-size:13px}#boost b{font-size:16px;line-height:1.35}#boost p{color:#b5ae98;font-size:13px;margin-top:12px}
+#side{overflow:auto;justify-content:safe center!important}body.short #side{padding-top:12px}body.short #side .card img{aspect-ratio:auto;height:118px}body.short #title br{display:none}body.short #title .btn{margin:4px;padding:9px 15px;font-size:15px}
 </style></head>
 <body>
 <div id="app">
@@ -165,6 +176,7 @@ body.short #title h1{font-size:clamp(28px,calc(6*var(--ah,1vh)),44px)}body.short
 <div id="npow"><i></i><span></span></div><div id="toast"></div><div id="prompt"></div><div id="prog"><i></i></div>
 <div id="endmsg"></div><button id="pbtn">❚❚</button></div>
 
+<div id="boost"></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div>
 <div class="tb" id="bFire" data-t="bFire"></div><div class="tb" id="bAds" data-t="bAds"></div><div class="tb" id="bRel" data-t="bRel"></div>
 <div class="tb" id="bNade" data-t="bNade"></div><div class="tb" id="bBand" data-t="bBand"></div><div class="tb" id="bCrouch" data-t="bCrouch"></div><div class="tb" id="bUse" data-t="bUse"></div><div class="tb" id="bWep" data-t="bWep"></div><div class="tb" id="bJump" data-t="bJump"></div></div>
@@ -172,7 +184,7 @@ body.short #title h1{font-size:clamp(28px,calc(6*var(--ah,1vh)),44px)}body.short
 <div class="scr on" id="title">
   <h1><span data-t="gameTitle"></span><small>FRONTLINE · SURVIVOR</small></h1>
   <p class="sub" data-t="sub"></p>
-  <div><button class="btn" id="bNew" data-t="newGame"></button><button class="btn ghost" id="bCont" style="display:none" data-t="cont"></button><button class="btn ghost" id="bHelp" data-t="helpBtn"></button></div>
+  <div><button class="btn" id="bNew" data-t="newGame"></button><button class="btn ghost" id="bCont" style="display:none" data-t="cont"></button><br><button class="btn mode" id="bOps"><span data-t="bOps"></span><i data-t="bNewTag"></i></button><button class="btn mode" id="bSurv"><span data-t="bSurv"></span><i data-t="bNewTag"></i></button><br><button class="btn ghost" id="bHelp" data-t="helpBtn"></button></div>
   <div id="langs"></div>
   <button class="btn ghost" id="bFull" data-t="full"></button><button class="btn ghost" id="bFlip" data-t="flip"></button>
   <p class="note" id="iosTip" style="display:none" data-t="iosTip"></p>
@@ -185,6 +197,7 @@ body.short #title h1{font-size:clamp(28px,calc(6*var(--ah,1vh)),44px)}body.short
     <div class="card" data-s="ua"><img src="tex/side_ua.webp" alt=""><h3><span class="tape" style="background:#d8c53a"></span><span data-t="uaTitle"></span></h3><p data-t="uaDesc"></p></div>
     <div class="card" data-s="ru"><img src="tex/side_ru.webp" alt=""><h3><span class="tape" style="background:#e9e9e4"></span><span data-t="ruTitle"></span></h3><p data-t="ruDesc"></p></div>
   </div>
+  <div class="pk"><b data-t="hardT"></b><div class="pkH"></div></div><p class="pkHd"></p>
   <button class="btn ghost" id="bBack" style="margin-top:18px" data-t="back"></button>
 </div>
 
@@ -201,6 +214,8 @@ body.short #title h1{font-size:clamp(28px,calc(6*var(--ah,1vh)),44px)}body.short
   <div class="lrow"><h3 data-t="loH"></h3><div class="lcards" id="loH"></div></div>
   <div class="lfoot"><div id="loKg"></div><div><button class="btn ghost" id="loBack" data-t="loBack"></button><button class="btn" id="loGo" data-t="loGo"></button></div></div>
 </div></div>
+<div class="scr md" id="ops"><div class="lbox"><h2 data-t="bOps"></h2><p class="lsub" data-t="opsSub"></p><div class="pk"><div class="pkS"></div><div class="pkH"></div></div><p class="pkHd"></p><div class="opg" id="opGrid"></div><button class="btn ghost" id="bOpsBack" data-t="backBtn"></button></div></div>
+<div class="scr md" id="surv"><div class="lbox"><h2 data-t="bSurv"></h2><p class="lsub" data-t="survSub"></p><div class="pk"><div class="pkS"></div><div class="pkH"></div></div><p class="pkHd"></p><div class="opg" id="svGrid"></div><button class="btn ghost" id="bSurvBack" data-t="backBtn"></button></div></div>
 <div class="scr" id="pause"><h2 data-t="paused"></h2>
   <div class="sets"><label><span data-t="sensM"></span> <input type="range" class="sensM" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="sensT"></span> <input type="range" class="sensT" min="0.2" max="3" step="0.1"><b></b></label><label><span data-t="gfxQ"></span> <select class="gfxQ" style="padding:6px 10px;border-radius:8px;background:#1c1d17;color:#f1ead6;border:1px solid #6a6348"><option value="auto" data-t="gfxAuto"></option><option value="high" data-t="gfxHigh"></option><option value="mid" data-t="gfxMid"></option><option value="low" data-t="gfxLow"></option></select></label><label class="tturn"><input type="checkbox" class="turnT" style="flex:0 0 auto;width:20px;height:20px"> <span data-t="turnT"></span></label></div>
   <div class="guide"></div>
@@ -216,21 +231,24 @@ map:function(x,y){if(!F.rot())return[x,y];return F.flip?[innerHeight-y,x]:[y,inn
 layout:function(){var r=F.rot();b.classList.toggle("rot90",r);b.classList.toggle("short",F.h()<=500);a.style.width=F.w()+"px";document.documentElement.style.setProperty("--aw",F.w()/100+"px");document.documentElement.style.setProperty("--ah",F.h()/100+"px");a.style.height=F.h()+"px";a.style.transform=r?(F.flip?"translate(0px,"+innerHeight+"px) rotate(-90deg)":"translate("+innerWidth+"px,0px) rotate(90deg)"):"";}};
 try{F.flip=localStorage.getItem("fl_flip")==="1"}catch(e){}F.layout();addEventListener("resize",F.layout);addEventListener("orientationchange",function(){setTimeout(F.layout,200)});})();</script>
 
-<script src="lang.js?v=1224d"></script>
-<script src="three.min.js?v=1224d"></script>
-<script src="gltf.min.js?v=1224d"></script>
-<script src="post.min.js?v=1224d"></script>
-<script src="weapons.js?v=1224d"></script>
-<script src="gfx.js?v=1224d"></script>
-<script src="gfx2.js?v=1224d"></script>
-<script src="audio.js?v=1224d"></script>
-<script src="engine.js?v=1224d"></script>
-<script src="story.js?v=1224d"></script>
-<script src="story2.js?v=1224d"></script>
-<script src="loc_en.js?v=1224d"></script>
-<script src="loc_ja.js?v=1224d"></script>
-<script src="loc_zh.js?v=1224d"></script>
-<script src="loc_es.js?v=1224d"></script>
-<script src="loc_fr.js?v=1224d"></script>
-<script src="main.js?v=1224d"></script>
+<script src="lang.js?v=1225a"></script>
+<script src="lang2.js?v=1225a"></script>
+<script src="three.min.js?v=1225a"></script>
+<script src="gltf.min.js?v=1225a"></script>
+<script src="post.min.js?v=1225a"></script>
+<script src="weapons.js?v=1225a"></script>
+<script src="gfx.js?v=1225a"></script>
+<script src="gfx2.js?v=1225a"></script>
+<script src="audio.js?v=1225a"></script>
+<script src="engine.js?v=1225a"></script>
+<script src="story.js?v=1225a"></script>
+<script src="story2.js?v=1225a"></script>
+<script src="loc_en.js?v=1225a"></script>
+<script src="loc_ja.js?v=1225a"></script>
+<script src="loc_zh.js?v=1225a"></script>
+<script src="loc_es.js?v=1225a"></script>
+<script src="loc_fr.js?v=1225a"></script>
+<script src="story3.js?v=1225a"></script>
+<script src="ops.js?v=1225a"></script>
+<script src="main.js?v=1225a"></script>
 </body></html>
