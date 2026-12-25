@@ -13,7 +13,7 @@ function load() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (
 
 // ---------- UI api for engine ----------
 const UI = {
-  start(m) { $('hud').classList.add('on'); $('endmsg').style.display = 'none'; document.body.classList.add('playing'); if (ENG.mobile) $('touch').classList.add('on'); $('bUse').style.display = m.type === 'rescue' || m.type === 'demo' ? 'flex' : 'none'; $('bUse').textContent = tr(m.type === 'demo' ? 'bPlant' : 'bUse'); UI.boost(null); show('none'); },
+  start(m) { $('hud').classList.add('on'); $('endmsg').style.display = 'none'; document.body.classList.add('playing'); if (ENG.mobile) $('touch').classList.add('on'); $('bUse').style.display = m.type === 'rescue' || m.type === 'demo' ? 'flex' : 'none'; $('bUse').textContent = tr(m.type === 'demo' ? 'bPlant' : 'bUse'); UI.boost(null); aimHint(); show('none'); },
   hud(P, M, obj, arr, nd) {
     $('hpb').firstChild.style.width = (P.hp / P.maxHp * 100) + '%';
     $('hpb').firstChild.style.background = P.hp < 35 ? '#e0574a' : '#cfd8c0';
@@ -227,6 +227,11 @@ $('bMenu').onclick = () => { if (preMission) S = JSON.parse(preMission); save();
 addEventListener('keydown', e => { if (e.code === 'Escape' && E.running && !(E.M && E.M.choose)) UI.pause(!$('pause').classList.contains('on')); if (e.code === 'KeyP' && E.running) UI.pause(true); });
 if (load()) $('bCont').style.display = 'inline-block';
 
+// ---------- first-time aiming hint on phones ----------
+let hintOn = false, hintD = 0, hintT = 0;
+function endHint() { if (!hintOn) return; hintOn = false; clearTimeout(hintT); $('aimHint').classList.remove('on'); SET.aimSeen = 1; applySet(); }
+function aimHint() { clearTimeout(hintT); if (!ENG.mobile || SET.aimSeen) { hintOn = false; $('aimHint').classList.remove('on'); return; } hintOn = true; hintD = 0; $('aimHint').classList.add('on'); hintT = setTimeout(endHint, 14000); }
+
 // ---------- touch controls ----------
 const T = E.touch; let stickId = null, lookId = null, lx = 0, ly = 0, sc = null;
 const stick = $('stick'), knob = $('knob');
@@ -266,6 +271,7 @@ tz.addEventListener('pointerdown', e => {
   try { tz.setPointerCapture(e.pointerId); } catch (er) {}
 }, { passive: false });
 tz.addEventListener('pointermove', e => {
+  if (hintOn && e.pointerId === lookId) { hintD += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly); if (hintD > 140) endHint(); }
   if (e.pointerId === stickId) stickMove(e);
   else if (e.pointerId === lookId) { const [dx, dy] = FLV.dmap(e.clientX - lx, e.clientY - ly); const k = (T.ads ? 0.55 : 1) * LOOK_GAIN; T.lookX += dx * k; T.lookY += dy * k; lx = e.clientX; ly = e.clientY; }
 }, { passive: false });

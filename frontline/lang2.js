@@ -1,5 +1,7 @@
 // FRONTLINE update: strings for special operations, survival and difficulty [ko, en, ja, zh, es, fr]
 Object.assign(UIS, {
+  hAim: ['오른쪽 화면을 문질러 조준하세요', 'Drag the right side of the screen to aim', '画面右側をなぞって照準を動かそう', '在屏幕右侧滑动来瞄准', 'Arrastra el lado derecho de la pantalla para apuntar', 'Glissez sur la droite de l’écran pour viser'],
+  hAim2: ['사격 버튼을 누른 채로 밀어도 돼요', 'You can also drag while holding Fire', '射撃ボタンを押したままでも動かせます', '按住射击键滑动也可以', 'También puedes arrastrar mientras disparas', 'Vous pouvez aussi glisser en tirant'],
   bOps: ['특수작전', 'Special ops', '特殊作戦', '特别行动', 'Operaciones', 'Opérations'],
   bSurv: ['무한 생존', 'Survival', '無限サバイバル', '无尽生存', 'Supervivencia', 'Survie'],
   bNewTag: ['NEW', 'NEW', 'NEW', 'NEW', 'NUEVO', 'NEW'],
