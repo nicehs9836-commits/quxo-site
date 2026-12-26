@@ -1,0 +1,43 @@
+'use strict';
+/* car handling, collisions, drivers */
+const PH = (() => {
+  const TAU = Math.PI * 2, wrap = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+  const mk = (st, o = {}) => Object.assign({ x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, r: 0, st: 0, s: 0, d: 0, i: 0, prog: 0, ls: 0, vf: 0, vl: 0, spd: 0, nit: .35, boost: 0, drift: 0, dt: 0, dscore: 0, thr: 0, brk: 0, hb: 0, sti: 0, slip: 0, pitch: 0, roll: 0, wr: 0, gear: 1, off: 0, hit: 0, wall: 0, stat: st, draft: 0, q: {}, mass: 1, bump: 0 }, o);
+  const place = (c, t, s, d) => { const a = t.at(s, d); c.x = a.x; c.y = a.y; c.z = a.z; c.h = Math.atan2(a.tx, a.tz); c.i = a.i; c.s = (s % t.len + t.len) % t.len; c.ls = c.s; c.d = d; c.vx = c.vz = c.r = c.vl = 0; };
+  const step = (c, t, dt) => {
+    const S = c.stat, th = t.theme, q = c.q; const sh = Math.sin(c.h), ch = Math.cos(c.h); let vf = c.vx * sh + c.vz * ch, vl = c.vx * ch - c.vz * sh; // vl: + = left (left = (cos h, -sin h))
+    const v = Math.abs(vf), hw = t.hw, off = Math.abs(c.d) > hw + (t.kerb || 0) + .2; c.off = off ? 1 : 0; const onK = !off && Math.abs(c.d) > hw - .9 && t.kerbAt && t.kerbAt(c.i); c.kerb = onK ? 1 : 0;
+    const grip = S.grip * th.grip * (off ? th.off.g : 1) * (onK ? .95 : 1) * (1 + v * .0022) * (c.flat ? .55 : 1);
+    // steering, softer at speed
+    c.st += clamp(c.sti - c.st, -dt * (Math.abs(c.sti) < Math.abs(c.st) || c.sti * c.st < 0 ? 7.5 : 4.4), dt * (Math.abs(c.sti) < Math.abs(c.st) || c.sti * c.st < 0 ? 7.5 : 4.4));
+    const slip = Math.atan2(vl, Math.max(v, 3)); c.slip = slip; const hb = c.hb && v > 7;
+    // drift state
+    if (!c.drift) { if (v > 13 && Math.abs(c.st) > .35 && (hb || (c.brk > .5 && c.thr > .4))) { c.drift = Math.sign(c.st); c.dt = 0; } } else { c.dt += dt; if (v < 8 || (c.dt > .45 && Math.abs(slip) < .09 && !hb)) c.drift = 0; }
+    const D = c.drift ? 1 : 0; let yaw = Math.min(v / 7.5, grip * 1.18 / Math.max(v, 4)); let want = c.st * yaw * (vf < -.5 ? -1 : 1); if (D) { want = c.st * yaw * 1.25 + c.drift * yaw * .42; const mx = .72; if (Math.abs(slip) > mx && Math.sign(-slip) === Math.sign(want)) want *= .15; }
+    if (hb && !D) want *= 1.2; c.r += (want - c.r) * Math.min(1, dt * (D ? 5 : 8.5)); if (c.flat) c.r += Math.sin(c.x * .4) * dt * v * .02; c.h += c.r * dt;
+    // lateral grip: tyres pull velocity back in line, limited by grip
+    let lat = -vl * (D ? 2.3 : 10); const lim = grip * (D ? .74 : 1.06); if (Math.abs(lat) > lim) lat = Math.sign(lat) * lim; const nvl = vl + lat * dt; const s2 = Math.sin(c.h), c2 = Math.cos(c.h);
+    // rebuild velocity in the turned frame
+    let vx = sh * vf + ch * nvl, vz = ch * vf - sh * nvl; vf = vx * s2 + vz * c2; vl = vx * c2 - vz * s2;
+    // engine
+    const vm = S.spd / 3.6 * (1 + c.draft * .045 + (c.boost > 0 ? .115 : 0)) * (c.lim || 1), u = clamp(v / vm, 0, 1.4); let a = 0; if (c.thr > 0) { a = c.thr * S.acc * (1 - Math.pow(u, 2.3)) * (off ? .75 : 1) * (.72 + th.grip * .28) * (D ? .92 : 1); if (c.boost > 0) a += S.acc * .62 * S.nit * Math.max(0, 1.1 - u); } if (u > 1) a -= (u - 1) * 22;
+    if (c.brk > 0) { if (vf > .6) a -= c.brk * 1.02 * S.brk * th.grip ** .7 * (off ? .75 : 1); else a -= c.brk * 5 * Math.max(0, 1 + vf / 9); } a -= (.35 + v * .006) * Math.sign(vf) * (c.thr ? .4 : 1.9); if (off) a -= th.off.drag * Math.min(1, v / 14) * Math.sign(vf) * (v > 16 ? 1 : .4); if (hb) a -= 3.6 * Math.sign(vf); if (D) a -= Math.abs(slip) * 2.2; a -= 9.2 * (q.sl || 0) * (sh * (q.tx || 0) + ch * (q.tz || 0)) * .8; const pv = vf; vf += a * dt; if (!c.thr && !c.brk && Math.abs(vf) < .25) vf = 0; if (c.brk && pv > 0 && vf < 0) vf = 0; c.acc = a;
+    c.vx = s2 * vf + c2 * vl; c.vz = c2 * vf - s2 * vl; c.x += c.vx * dt; c.z += c.vz * dt; t.proj(c.x, c.z, c.i, q); c.i = q.i; c.s = q.s; c.d = q.d; let ds = c.s - c.ls; if (ds > t.len / 2) ds -= t.len; if (ds < -t.len / 2) ds += t.len; c.prog += ds; c.ls = c.s;
+    // walls
+    c.wall = 0; const wl = (c.d > 0 ? t.wl[c.i] : t.wr[c.i]) - .95; if (Math.abs(c.d) > wl) { const sd = Math.sign(c.d), nx = -q.tz * sd, nz = q.tx * sd, pen = Math.abs(c.d) - wl; c.x += nx * pen; c.z += nz * pen; const vn = c.vx * nx + c.vz * nz; if (vn < 0) { const hit = -vn; c.vx -= vn * nx * 1.22; c.vz -= vn * nz * 1.22; const f = 1 - Math.min(.35, hit * .016) - .25 * dt; c.vx *= f; c.vz *= f; c.wall = hit; c.hit = Math.max(c.hit, hit); const al = Math.atan2(q.tx, q.tz), e = wrap(al - c.h); if (Math.abs(e) < 1.5) { c.h += e * Math.min(1, .05 + hit * .025) * (hit > 1 ? 1 : dt * 8); } c.r *= .6; if (hit > 5) c.drift = 0; } c.d = sd * wl; }
+    // height with a light spring
+    const gy = q.y + (off ? .02 : 0); c.y += (gy - c.y) * Math.min(1, dt * 22); const sl = Math.atan((q.sl || 0) * (s2 * q.tx + c2 * q.tz)); c.pitch += (-sl - clamp(a * .0032, -.045, .03) - c.pitch) * Math.min(1, dt * 7); c.roll += (clamp(c.r * v * .0028, -.05, .05) - c.roll) * Math.min(1, dt * 6); c.vf = vf; c.vl = vl; c.spd = Math.hypot(c.vx, c.vz); c.wr += vf / .36 * dt;
+    if (c.boost > 0) { c.nit -= dt / 3.4; if (c.nit <= 0) { c.nit = 0; c.boost = 0; } } c.nit = Math.min(1, c.nit + dt * (.014 + (D && v > 12 ? .13 : 0) + c.draft * .05)); if (D && v > 12) c.dscore += Math.abs(slip) * v * dt * 10;
+    c.hit *= Math.exp(-dt * 6);
+  };
+  // two circles per car
+  const collide = (a, b, cb) => { const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > 34 || Math.abs(a.y - b.y) > 3) return; const A = [Math.sin(a.h), Math.cos(a.h)], B = [Math.sin(b.h), Math.cos(b.h)]; let best = null; for (const i of [1.25, -1.25]) for (const j of [1.25, -1.25]) { const x = b.x + B[0] * j - a.x - A[0] * i, z = b.z + B[1] * j - a.z - A[1] * i, d = Math.hypot(x, z), p = 2.02 - d; if (p > 0 && (!best || p > best[0])) best = [p, x / (d || 1), z / (d || 1), i, j]; } if (!best) return; const [p, nx, nz, ia, ib] = best, ma = a.mass, mb = b.mass, w = mb / (ma + mb); a.x -= nx * p * w; a.z -= nz * p * w; b.x += nx * p * (1 - w); b.z += nz * p * (1 - w); const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv < 0) { const j = -rv * 1.25; a.vx -= nx * j * w; a.vz -= nz * j * w; b.vx += nx * j * (1 - w); b.vz += nz * j * (1 - w); const la = nx * A[1] - nz * A[0], lb = nx * B[1] - nz * B[0], k = Math.min(1, j * .035); a.r -= la * Math.sign(ia) * k * 1.1 * w; b.r += lb * Math.sign(ib) * k * 1.1 * (1 - w); a.hit = Math.max(a.hit, j * w); b.hit = Math.max(b.hit, j * (1 - w)); if (cb) cb(a, b, -rv, a.x + nx, a.z + nz); } };
+  // driver
+  const ai = (c, t, cars, dt, o = {}) => { const v = c.spd, N = t.N, look = 6.5 + v * .40, i1 = Math.floor(((c.s + look) % t.len) / t.ds) % N; c.want = c.want || 0; let base = t.line[i1] * (c.lineK ?? 1) + (c.lineO || 0); // avoid cars in front
+    let av = 0; for (const b of cars) { if (b === c) continue; let g = b.s - c.s; if (g > t.len / 2) g -= t.len; if (g < -t.len / 2) g += t.len; if (g > -4.5 && g < 5 + Math.max(6, (v - (b.on ? -b.spd : b.spd)) * 1.7 + 8) && Math.abs(b.d - c.d) < 2.7) { const sd = (b.d > c.d + (c.bias || 0)) ? -1 : 1; const room = t.hw - 1.4; let tgt = b.d + sd * 3; if (Math.abs(tgt) > room) tgt = b.d - sd * 3; av = tgt; c.avT = .5; c.avD = tgt; } } c.avT = Math.max(0, (c.avT || 0) - dt); if (c.avT > 0) base = c.avD; if (o.d !== undefined) base = o.d; const m = t.hw - 1.35; base = clamp(base, -m, m); c.want += clamp(base - c.want, -dt * 5.5, dt * 5.5); const p = t.at(c.s + look, c.want, c._p || (c._p = {})); const e = wrap(Math.atan2(p.x - c.x, p.z - c.z) - c.h); const pv = Math.atan2(c.vl, Math.max(3, c.vf)); c.sti = clamp(e * 3.3 + pv * -.0, -1, 1);
+    const j = Math.floor(((c.s + v * .1) % t.len) / t.ds) % N; let tv = o.v ?? c.vline[j] * (c.skill || 1) * (c.rub || 1); if (Math.abs(c.d) > t.hw) tv = Math.min(tv, 32); c.tv = tv; const df = tv - c.vf; c.thr = df > -.4 ? clamp(.35 + df * .6, 0, 1) : 0; c.brk = df < -1.3 ? clamp(-df * .22, 0, 1) : 0; if (Math.abs(e) > .5 && v > 14) { c.thr *= .4; } c.hb = 0; if (c.boost <= 0 && c.nit > .55 && df > 6 && Math.abs(e) < .09 && c.vline[(j + 14) % N] > v * 1.12) c.boost = 1; if (c.boost > 0 && (df < 1 || Math.abs(e) > .16)) c.boost = 0;
+    // stuck recovery
+    if (v < 2.5 && c.thr > .3) { c.stk = (c.stk || 0) + dt; if (c.stk > 2.2) { c.stk = 0; const pr = c.prog; place(c, t, c.s, clamp(c.d, -3, 3)); c.prog = pr; } } else c.stk = 0; };
+  const drafts = (cars, t) => { for (const c of cars) { let k = 0; for (const b of cars) if (b !== c) { let g = b.s - c.s; if (g > t.len / 2) g -= t.len; if (g < -t.len / 2) g += t.len; if (g > 4 && g < 30 && Math.abs(b.d - c.d) < 1.5 && b.spd > 25) k = Math.max(k, 1 - g / 34); } c.draft += (k - c.draft) * .08; } };
+  return { mk, place, step, collide, ai, drafts, wrap };
+})();

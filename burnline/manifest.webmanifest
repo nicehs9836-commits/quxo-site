@@ -1,0 +1,1 @@
+{"name": "BURNLINE", "short_name": "BURNLINE", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0b0c0e", "theme_color": "#0b0c0e", "icons": [{"src": "icon192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}]}
