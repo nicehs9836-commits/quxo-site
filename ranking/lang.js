@@ -32,6 +32,7 @@ pt:['{0} pts','{0}점','{0}点','{0} 分','{0} pts','{0} pts'],w:['Wave {0}','�
 st:['{0} stars','별 {0}개','星 {0}個','{0} 颗星','{0} estrellas','{0} étoiles'],n:['{0} nights','밤 {0}개','{0}夜','{0} 夜','{0} noches','{0} nuits'],
 e:['{0} of 6 endings','결말 {0}/6','エンディング {0}/6','结局 {0}/6','{0} de 6 finales','{0} fins sur 6'],lv:['Level {0}','레벨 {0}','レベル {0}','等级 {0}','Nivel {0}','Niveau {0}'],
 win:['{0} wins','{0}승','{0}勝','{0} 胜','{0} victorias','{0} victoires'],sg:['Stage {0}','{0}단계','ステージ {0}','第 {0} 关','Fase {0}','Étape {0}'],k:['{0} kills','{0} 처치','{0} 撃破','击败 {0}','{0} derribos','{0} éliminations'],
+rd:['{0} rounds','{0}판','{0}回','{0} 局','{0} partidas','{0} parties'],ch:['{0} chips','칩 {0}개','チップ {0}枚','{0} 筹码','{0} fichas','{0} jetons'],wr:['{0} in a row','{0}연승','{0}連勝','{0} 连胜','{0} seguidas','{0} d’affilée'],
 f:['Floor {0}','{0}층','{0}階','第 {0} 层','Piso {0}','Étage {0}'],a:[['','Stone Age','Bronze Age','Iron Age'],['','선사 시대','청동기 시대','철기 시대'],['','石器時代','青銅器時代','鉄器時代'],['','石器时代','青铜时代','铁器时代'],['','Edad de Piedra','Edad del Bronce','Edad del Hierro'],['','Âge de pierre','Âge du bronze','Âge du fer']]
 };
 const TR={city:['Neon City','네온 시티','ネオンシティ','霓虹城市','Ciudad de neón','Cité néon'],coast:['Sunset Coast','선셋 코스트','サンセットコースト','落日海岸','Costa del atardecer','Côte du couchant'],snow:['Winter Pass','윈터 패스','ウィンターパス','冬季山道','Paso invernal','Col d’hiver'],ring:['Grand Prix Circuit','그랑프리 서킷','グランプリサーキット','大奖赛赛道','Circuito Gran Premio','Circuit Grand Prix']};
@@ -41,6 +42,7 @@ const NG=[['Nightmare Night · Story','악몽의 밤 · 이야기','悪夢の夜
 const j=(a,b)=>a.map((x,i)=>x+b[i]);
 // game: [folder, title, card, boards: [id, label, unit, sub unit]]
 const GAMES=[
+['royale','NEON ROYALE','royale-card.webp',[['rate',['Win rate (100+ rounds)','승률 (100판 이상)','勝率（100回以上）','胜率（100 局以上）','Tasa de victorias (100+ partidas)','Taux de victoire (100+ parties)'],'pc','rd'],['used',['Chips played','사용 포인트','使用チップ','使用筹码','Fichas jugadas','Jetons joués'],'ch','rd'],['profit',['Best net profit','최고 순이익','最高純利益','最高净赢','Mejor ganancia neta','Meilleur gain net'],'ch'],['win',['Biggest win','한 판 최고 이익','1回の最高利益','单局最高赢取','Mayor victoria','Plus gros gain'],'ch'],['bj',['Blackjack streak','블랙잭 연승','ブラックジャック連勝','21 点连胜','Racha de blackjack','Série au blackjack'],'wr']]],
 ['burnline','BURNLINE','burnline-card.webp',[...['city','coast','snow','ring'].flatMap(t=>[['lap_'+t+'_0',TR[t],'t'],['lap_'+t+'_1',j(TR[t],REV),'t']]),['career',['Career stars','커리어 별','キャリアの星','生涯星数','Estrellas de carrera','Étoiles de carrière'],'st']]],
 ['breathe',"DON'T BREATHE A WORD",'breathe-card.webp',[...[1,2,0].map(d=>['night_'+d,NG[d],'n']),['ends',['Endings found','발견한 결말','見つけた結末','已发现的结局','Finales vistos','Fins découvertes'],'e']]],
 ['frontline','FRONTLINE: SURVIVOR','frontline-card.webp',[...Object.keys(MP).map(m=>['surv_'+m,MP[m],'pt','w']),['ops',['Special ops stars','특수작전 별','特殊作戦の星','特种作战星数','Estrellas de operaciones','Étoiles des opérations'],'st']]],

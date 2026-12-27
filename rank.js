@@ -20,8 +20,11 @@
     if (d = get('quxo-pop')) { put('pop.stage', d.lv - 1); put('pop.stars', sum(d.stars)); }
     if (d = get('quxo-world2-proto')) { put('realms.stage', d.sg - 1); put('realms.tower', d.tw); if (d.L > 1) put('realms.lv', d.L); }
     if (d = get('qx-ages-p1')) { const S = d.S, e = S && S.teams && S.teams[1] && S.teams[1].era; if (e > 1) put('empire.age', e, S.stats && S.stats.kills); }
+    if (d = get('nr_save')) { put('royale.profit', d.best); put('royale.win', d.win); put('royale.bj', d.bj); }
     return R;
   }
+  // NEON ROYALE: [wins, rounds, chips bet]. The server adds up every device of the same wallet
+  const stat = () => { const d = get('nr_save'); if (!d || !d.n) return null; const n = sum(d.n), s = [d.w, n, d.used].map(x => Math.floor(+x || 0)); return n > 0 && s[0] <= n ? s : null; };
   const key = make => { let p = get(PK); if (!(p && p.key) && make) p = { key: [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('') }; return p; };
   async function call(path, body) {
     const r = await fetch(API + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({}));
@@ -43,13 +46,13 @@
     const p = key(); if (!p || !p.id || busy) return null;
     const R = read(), sent = get(SK) || {}, up = {};
     for (const b in R) if (all || !sent[b] || (ASC(b) ? R[b][0] < sent[b] : R[b][0] > sent[b])) up[b] = R[b];
-    if (!all && !Object.keys(up).length) return null;
+    const st = stat(), sk = st && st.join(); if (!all && !Object.keys(up).length && (!st || sent._st === sk)) return null;
     busy = 1;
-    try { const d = await call('sync', { key: p.key, recs: up }); for (const b in up) sent[b] = up[b][0]; set(SK, sent); return { ...d, up: Object.keys(up) }; }
+    try { const d = await call('sync', { key: p.key, recs: up, ...(st ? { stat: st } : {}) }); if (st) sent._st = sk; for (const b in up) sent[b] = up[b][0]; set(SK, sent); return { ...d, up: Object.keys(up) }; }
     catch (e) { if (e.message === 'no player') keep({}); throw e; }
     finally { busy = 0; }
   }
-  window.QXRank = { read, sync, link, check, unlink, leave, hash, call, me: key, ASC };
+  window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC };
   if (window.RANK_PAGE) return;
   // inside a game: look for a new best every 20 s
   const note = d => {
