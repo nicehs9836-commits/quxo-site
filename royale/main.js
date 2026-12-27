@@ -220,6 +220,8 @@
       };
     });
   }
+  // the chip count opens a card with a link to the QUXO presale
+  { const b = $('bal'), open = () => { if (!$('dlg').hidden) return; SND.click(); dlg(`<h2>${esc(tr('blt'))}</h2><div style="height:14px"></div><a class="pg" href="https://app.quxo.me/" target="_blank" rel="noopener">${esc(tr('blg'))}</a><button class="b" data-x style="width:100%;margin-top:10px">${esc(tr('close'))}</button>`); }; b.setAttribute('role', 'button'); b.tabIndex = 0; b.onclick = open; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; }
   const GL = ['bj', 'bc', 'rl', 'sl', 'pk', 'vp'];
   // ---- casino rankings ----
   const RAPI = window.RANK_API || 'https://app.quxo.me/api/rank/', RC = {}; const TOP = 5, CROWN = (a, b, c, n) => `<svg class="cw" viewBox="0 0 32 26" role="img" aria-label="${n}"><path d="M3 21 1 6l8 6 7-11 7 11 8-6-2 15z" fill="${b}" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><path d="M16 4l5.4 9-5.4 6-5.4-6z" fill="${a}"/><rect x="3" y="20.4" width="26" height="4.6" rx="1.6" fill="${a}" stroke="${c}" stroke-width="1.2"/><circle cx="1.9" cy="5.4" r="1.9" fill="${a}"/><circle cx="30.1" cy="5.4" r="1.9" fill="${a}"/><circle cx="16" cy="2" r="2" fill="${a}"/></svg>`, MED = [CROWN('#fff0a8', '#ffc21f', '#a86400', 1), CROWN('#ffffff', '#c3cddd', '#66738a', 2), CROWN('#ffd3a6', '#d57f3c', '#7c3d0f', 3)], GN = g => tr(g);
