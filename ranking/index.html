@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QUXO Rankings</title>
+<meta name="description" content="Best scores and records from every QUXO game.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://quxo.me/ranking/">
+<link rel="icon" href="../logo.png">
+<meta property="og:title" content="QUXO Rankings">
+<meta property="og:description" content="Best scores and records from every QUXO game.">
+<meta property="og:image" content="https://quxo.me/burnline-card.webp">
+<meta property="og:url" content="https://quxo.me/ranking/">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#060b1f;color:#eaf6ff;font:16px/1.6 system-ui,-apple-system,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#5dfaf6}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header,main{max-width:860px;margin:0 auto;padding:0 16px}
+header{padding-top:18px;padding-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:20px;letter-spacing:.04em;min-height:44px}
+.home img{width:36px;height:36px;border-radius:50%}
+select{min-height:44px;border-radius:12px;border:1px solid #2f5f86;background:#0d1530;padding:0 10px;font-weight:600;font-size:15px}
+main{padding-bottom:60px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:8px 0 4px;letter-spacing:-.01em;color:#fff}
+.lead{color:#aebfe0;margin:0 0 20px}
+#demo{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:#ffc93c1f;color:#ffd866;font-weight:700;font-size:14px}
+.box{border:1px solid #2f5f86;border-radius:18px;background:#0a1128;padding:16px;margin-bottom:26px}
+.box h2{margin:0;font-size:19px;color:#fff;line-height:1.35}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nm{color:#5dfaf6}
+.box p{margin:6px 0 0;color:#aebfe0;font-size:14px}
+form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+input{flex:1 1 200px;min-width:0;min-height:48px;border-radius:12px;border:1px solid #2f5f86;background:#060b1f;padding:0 14px;font-size:16px}
+input::placeholder{color:#8c9cc4}
+.b{min-height:48px;border:0;border-radius:12px;padding:0 24px;background:#5dfaf6;color:#060b1f;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b:disabled{opacity:.5}
+.l{border:0;background:none;color:#9fb0d6;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;font-size:14px;cursor:pointer}
+.err{color:#ff9a8f!important;font-weight:700}
+details{margin-top:12px;border-radius:12px;background:#ffffff0a;padding:0 14px}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700}summary:after{content:'▾';color:#9fb0d6}details[open] summary:after{content:'▴'}summary::-webkit-details-marker{display:none}
+.rs{list-style:none;margin:12px 0 0;padding:0}
+.rs li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 0;border-top:1px solid #ffffff14;align-items:baseline}
+.rs small{display:block;color:#9fb0d6;font-size:13px;line-height:1.35}
+.rs b{font-weight:700;color:#fff;font-size:15px;line-height:1.35}
+.rs .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gs{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px;scrollbar-width:thin}
+.gs button{flex:0 0 104px;padding:0;border:0;border-radius:12px;overflow:hidden;background:#111a33;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff1f;text-align:left;display:flex;flex-direction:column}
+.gs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;opacity:.7}
+.gs span{padding:6px 7px 8px;font-weight:800;font-size:11.5px;line-height:1.2;color:#c9d5f0}
+.gs [aria-pressed=true]{box-shadow:0 0 0 3px #5dfaf6}.gs [aria-pressed=true] img{opacity:1}.gs [aria-pressed=true] span{color:#fff}
+@media(min-width:800px){.gs{display:grid;grid-template-columns:repeat(9,1fr);overflow:visible}.gs button{flex:none}.gs span{font-size:11px}}
+.bar{display:flex;gap:10px;margin:12px 0 10px}.bar select{flex:1;min-width:0;min-height:48px}
+ol{list-style:none;margin:0;padding:0}
+ol button{width:100%;display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;min-height:52px;padding:6px 12px 6px 4px;border:0;border-top:1px solid #ffffff14;background:none;text-align:left;cursor:pointer}
+ol button:hover{background:#ffffff0a}
+ol i{font-style:normal;font-weight:900;text-align:center;color:#9fb0d6;font-variant-numeric:tabular-nums}
+ol li:nth-child(1) i{color:#ffd866;font-size:21px}ol li:nth-child(2) i{color:#d5e1f5;font-size:20px}ol li:nth-child(3) i{color:#eda36b;font-size:19px}
+ol .p{font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol .s{text-align:right;font-weight:800;color:#5dfaf6;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.3}
+ol .s small{display:block;color:#9fb0d6;font-weight:600;font-size:12.5px}
+ol .me{background:#5dfaf61c}ol .me .p:after{content:attr(data-y);margin-left:8px;font-size:12px;padding:1px 8px;border-radius:10px;background:#5dfaf6;color:#060b1f}
+.msg{padding:28px 10px;text-align:center;color:#aebfe0}
+.note{color:#8c9cc4;font-size:13px;margin-top:26px}
+dialog{width:min(520px,calc(100% - 24px));max-height:82vh;border:1px solid #2f5f86;border-radius:18px;background:#0a1128;color:inherit;padding:18px}
+dialog::backdrop{background:#000a}dialog h2{margin:0;color:#fff;font-size:22px}
+</style>
+</head>
+<body>
+<header><a class="home" href="../"><img src="../logo.png" alt="">QUXO</a><select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="es">Español</option><option value="fr">Français</option></select></header>
+<main>
+<h1 id="h"></h1><p class="lead" id="ld"></p><p id="demo" hidden></p>
+<section class="box" id="my"></section>
+<div class="gs" id="gs"></div>
+<div class="bar"><select id="bs" aria-label="Record"></select><a class="b" id="pl"></a></div>
+<ol id="bd"></ol>
+<p class="note" id="nt"></p>
+</main>
+<dialog id="dg" aria-labelledby="dn"></dialog>
+<script>window.RANK_PAGE=1</script>
+<script src="../rank.js?v=1"></script>
+<script src="lang.js?v=1"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Q=window.QXRank
+let L=0;try{L=Math.max(0,LX.indexOf(new URLSearchParams(location.search).get('lang')||localStorage.getItem('quxo-lang')||window.DEFLANG||'en'))}catch{}
+const t=(k,...a)=>UI[k][L].replace(/\{(\d)\}/g,(m,i)=>a[i]),num=n=>Number(n).toLocaleString('en-US')
+const show=(u,s)=>u==='t'?Math.floor(s/60000)+':'+(s%60000/1000).toFixed(2).padStart(5,'0'):u==='a'?V.a[L][s]||s:V[u][L].replace('{0}',num(s))
+const day=x=>new Date(x).toLocaleDateString(LX[L],{year:'numeric',month:'short',day:'numeric'})
+const find=id=>{const[g,b]=id.split('.');const G=GAMES.find(x=>x[0]===g),B=G&&G[3].find(x=>x[0]===b);return B&&[G,B]}
+const order=GAMES.flatMap(g=>g[3].map(b=>g[0]+'.'+b[0]))
+let gi=0,bi=0,mine=null,edit=0,seq=0
+const recs=(rs)=>`<ul class="rs">${rs.filter(r=>find(r.b)).sort((a,b)=>order.indexOf(a.b)-order.indexOf(b.b)).map(r=>{const[G,B]=find(r.b);return`<li><span><b>${esc(G[1])}</b><small>${esc(B[1][L])}</small></span><span class="v"><b>${esc(show(B[2],r.s))}</b><small>${r.r?esc(t('rank',num(r.r),num(r.of))):''}</small></span></li>`}).join('')}</ul>`
+function paintMy(err){
+ const me=Q.me(),nm=me&&me.name,loc=Q.read(),rs=mine||Object.keys(loc).map(b=>({b,s:loc[b][0]}))
+ const open=$('dt')&&$('dt').open,dl=`<button class="l" id="dl">${esc(t('del'))}</button>`
+ const form=`<form id="f"><input id="n" maxlength="14" autocomplete="off" placeholder="${esc(t('nick'))}" aria-label="${esc(t('nick'))}" value="${esc(edit&&nm||'')}"><button class="b">${esc(t(nm?'save':'go'))}</button></form>${err?`<p class="err" role="alert">${esc(t(UI[err]?err:'fail'))}</p>`:''}<p>${esc(t('hint'))}</p>`
+ $('my').innerHTML=(nm?`<div class="top"><h2>👤 <span class="nm">${esc(nm)}</span></h2><button class="l" id="ed">${esc(t('edit'))}</button></div>${edit?form:''}`:`<h2>${esc(t('join'))}</h2>${form}`)+(rs.length?`<details id="dt"${open?' open':''}><summary>${esc(t('my'))} (${rs.length})</summary>${recs(rs)}${nm?dl:''}</details>`:`<p>${esc(t('none'))}</p>`+(nm?dl:''))
+ const f=$('f');if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),v=$('n').value.trim();if(!v)return $('n').focus();b.disabled=true;try{await Q.join(v);edit=0;await up(true);board()}catch(x){paintMy(x.message);$('n').value=v}}
+ if($('ed'))$('ed').onclick=()=>{edit=!edit;paintMy();edit&&$('n').focus()}
+ if($('dl'))$('dl').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c=1;b.textContent=t('del2');b.style.color='#ff9a8f';return}try{await Q.leave();mine=null;edit=0;paintMy();board()}catch{b.textContent=t('fail')}}
+}
+async function up(all){try{const d=await Q.sync(all);if(d)mine=d.recs}catch{mine=null}paintMy()}
+function nav(){
+ $('gs').innerHTML=GAMES.map((g,i)=>`<button data-i="${i}" aria-pressed="${i===gi}"><img src="${window.CARD?CARD(g[2]):'../'+g[2]+'?v=1'}" alt="" width="104" height="78"><span>${esc(g[1])}</span></button>`).join('')
+ $('bs').innerHTML=GAMES[gi][3].map((b,i)=>`<option value="${i}"${i===bi?' selected':''}>${esc(b[1][L])}</option>`).join('')
+ $('pl').href=(window.BASE||'../')+GAMES[gi][0]+'/';$('pl').textContent=t('play')
+}
+async function board(){
+ const n=++seq,G=GAMES[gi],B=G[3][bi],me=Q.me(),o=$('bd'),m=x=>o.innerHTML=`<li class="msg">${esc(x)}</li>`;m(t('load'))
+ try{const d=await Q.call('board?b='+G[0]+'.'+B[0]);if(n!==seq)return
+  if(!d.board.length)return m(t('empty'))
+  o.innerHTML=d.board.map((r,i)=>`<li><button data-p="${+r.id}" class="${me&&me.id===r.id?'me':''}"><i>${i+1}</i><span class="p" data-y="${esc(t('you'))}">${esc(r.n)}</span><span class="s">${esc(show(B[2],r.s))}${B[3]&&r.u?`<small>${esc(show(B[3],r.u))}</small>`:''}</span></button></li>`).join('')
+ }catch{if(n===seq)m(t('fail'))}
+}
+function all(){
+ document.documentElement.lang=LX[L];$('lang').value=LX[L];document.title='QUXO · '+t('title');$('h').textContent='🏆 '+t('title');$('ld').textContent=t('lead');$('nt').textContent=t('note')
+ $('demo').hidden=!window.RANK_DEMO;$('demo').textContent=t('demo');paintMy();nav();board()
+}
+$('lang').onchange=e=>{L=LX.indexOf(e.target.value);try{localStorage.setItem('quxo-lang',LX[L])}catch{}all()}
+$('gs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;gi=+b.dataset.i;bi=0;const x=$('gs').scrollLeft;nav();$('gs').scrollLeft=x;board();try{history.replaceState(null,'','#'+GAMES[gi][0])}catch{}}
+$('bs').onchange=e=>{bi=+e.target.value;board()}
+$('bd').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const g=$('dg'),x=`<button class="b" style="width:100%;margin-top:16px" id="cl">${esc(t('close'))}</button>`,end=()=>$('cl').onclick=()=>g.close()
+ g.innerHTML=`<h2 id="dn">${esc(t('load'))}</h2>`+x;end();g.showModal()
+ try{const d=await Q.call('player?id='+b.dataset.p);g.innerHTML=`<h2 id="dn">${esc(d.name)}</h2><small style="color:#9fb0d6">${esc(t('since',day(d.at)))}</small>${recs(d.recs)}`+x}catch{g.innerHTML=`<h2 id="dn">${esc(t('fail'))}</h2>`+x}end()}
+$('dg').onclick=e=>{if(e.target===$('dg'))$('dg').close()}
+const h=GAMES.findIndex(g=>'#'+g[0]===location.hash);if(h>0)gi=h
+all();up(true)
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+// QUXO rankings: reads the best records the games keep in this browser and, only after the player has chosen a nickname, sends new bests.
+(() => {
+  if (window.QXRank) return;
+  const API = window.RANK_API || 'https://app.quxo.me/api/rank/', PK = 'quxo-player', SK = 'quxo-rank-sent';
+  const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const ASC = b => b.startsWith('burnline.lap_');
+  const sum = o => o && typeof o === 'object' ? Object.values(o).reduce((a, v) => a + (+v || 0), 0) : 0;
+  function read() {
+    const R = {}, put = (b, s, u = 0) => { s = Math.floor(+s); if (Number.isFinite(s) && s > 0) R[b] = [s, Math.max(0, Math.floor(+u || 0))]; };
+    let d;
+    if (d = get('qr_save')) { for (const k in d.best || {}) { const m = /^(city|coast|snow|ring)([01])$/.exec(k); if (m && d.best[k]) put(`burnline.lap_${m[1]}_${m[2]}`, Math.round(d.best[k] * 1000)); } put('burnline.career', sum(d.st)); }
+    if (d = get('fl_surv1')) for (const m of ['city', 'rail', 'air', 'village', 'ruins']) if (d[m]) put('frontline.surv_' + m, d[m].s, d[m].w);
+    if (d = get('fl_ops1')) put('frontline.ops', sum(d));
+    if (d = get('qw_night')) for (const k of [0, 1, 2]) if (d[k]) put('breathe.night_' + k, d[k].n, d[k].t);
+    if (d = get('qw_ends')) put('breathe.ends', new Set(d).size);
+    if (d = get('neonOutlaws.v1')) { if (d.lv > 1) put('outlaws.lv', d.lv); put('outlaws.wins', d.stats && d.stats.wins); }
+    put('rooftop.wave', get('rd_best'));
+    if (d = get('quxo-defense')) { put('defense.stage', d.lv - 1); put('defense.kills', d.kills); }
+    if (d = get('quxo-pop')) { put('pop.stage', d.lv - 1); put('pop.stars', sum(d.stars)); }
+    if (d = get('quxo-world2-proto')) { put('realms.stage', d.sg - 1); put('realms.tower', d.tw); if (d.L > 1) put('realms.lv', d.L); }
+    if (d = get('qx-ages-p1')) { const S = d.S, e = S && S.teams && S.teams[1] && S.teams[1].era; if (e > 1) put('empire.age', e, S.stats && S.stats.kills); }
+    return R;
+  }
+  const key = make => { let p = get(PK); if (!(p && p.key) && make) p = { key: [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('') }; return p; };
+  async function call(path, body) {
+    const r = await fetch(API + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Error(d.error || 'fail'); return d;
+  }
+  async function join(name) { const p = key(true), d = await call('join', { key: p.key, name }); set(PK, { key: p.key, id: d.id, name: d.name }); return d; }
+  async function leave() { const p = key(); if (p) await call('leave', { key: p.key }); set(PK, null); set(SK, null); }
+  let busy = 0;
+  async function sync(all) { // sends only records better than the last ones sent
+    const p = key(); if (!p || !p.name || busy) return null;
+    const R = read(), sent = get(SK) || {}, up = {};
+    for (const b in R) if (all || !sent[b] || (ASC(b) ? R[b][0] < sent[b] : R[b][0] > sent[b])) up[b] = R[b];
+    if (!all && !Object.keys(up).length) return null;
+    busy = 1;
+    try { const d = await call('sync', { key: p.key, recs: up }); for (const b in up) sent[b] = up[b][0]; set(SK, sent); return { ...d, up: Object.keys(up) }; }
+    catch (e) { if (e.message === 'no player') { set(PK, null); set(SK, null); } throw e; }
+    finally { busy = 0; }
+  }
+  window.QXRank = { read, sync, join, leave, call, me: key, ASC };
+  if (window.RANK_PAGE) return;
+  // inside a game: look for a new best every 20 s
+  const note = d => {
+    const top = (d.recs || []).filter(r => d.up.includes(r.b) && r.r <= 100).sort((a, b) => a.r - b.r)[0]; if (!top) return;
+    const e = document.createElement('div'); e.textContent = '🏆 #' + top.r;
+    e.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;pointer-events:none;padding:7px 16px;border-radius:20px;background:#0a1128ee;color:#ffd866;font:800 16px system-ui;box-shadow:inset 0 0 0 1px #ffc93c88';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 3500);
+  };
+  let wait = 0;
+  const tick = () => { if (document.hidden || wait-- > 0) return; sync().then(d => d && note(d)).catch(() => { wait = 15; }); };
+  setTimeout(tick, 6000); setInterval(tick, 20000);
+})();
