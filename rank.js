@@ -20,11 +20,8 @@
     if (d = get('quxo-pop')) { put('pop.stage', d.lv - 1); put('pop.stars', sum(d.stars)); }
     if (d = get('quxo-world2-proto')) { put('realms.stage', d.sg - 1); put('realms.tower', d.tw); if (d.L > 1) put('realms.lv', d.L); }
     if (d = get('qx-ages-p1')) { const S = d.S, e = S && S.teams && S.teams[1] && S.teams[1].era; if (e > 1) put('empire.age', e, S.stats && S.stats.kills); }
-    if (d = get('nr_save')) { put('royale.profit', d.best); put('royale.win', d.win); put('royale.bj', d.bj); }
     return R;
   }
-  // NEON ROYALE: [wins, rounds, chips bet]. The server adds up every device of the same wallet
-  const stat = () => { const d = get('nr_save'); if (!d || !d.n) return null; const n = sum(d.n), s = [d.w, n, d.used].map(x => Math.floor(+x || 0)); return n > 0 && s[0] <= n ? s : null; };
   const key = make => { let p = get(PK); if (!(p && p.key) && make) p = { key: [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('') }; return p; };
   async function call(path, body) {
     const r = await fetch(API + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({}));
@@ -46,33 +43,14 @@
     const p = key(); if (!p || !p.id || busy) return null;
     const R = read(), sent = get(SK) || {}, up = {};
     for (const b in R) if (all || !sent[b] || (ASC(b) ? R[b][0] < sent[b] : R[b][0] > sent[b])) up[b] = R[b];
-    const st = stat(), sk = st && st.join(); if (!all && !Object.keys(up).length && (!st || sent._st === sk)) return null;
+    if (!all && !Object.keys(up).length) return null;
     busy = 1;
-    try { const d = await call('sync', { key: p.key, recs: up, ...(st ? { stat: st } : {}) }); if (st) sent._st = sk; for (const b in up) sent[b] = up[b][0]; set(SK, sent); return { ...d, up: Object.keys(up) }; }
+    try { const d = await call('sync', { key: p.key, recs: up }); for (const b in up) sent[b] = up[b][0]; set(SK, sent); return { ...d, up: Object.keys(up) }; }
     catch (e) { if (e.message === 'no player') keep({}); throw e; }
     finally { busy = 0; }
   }
-  window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC };
+  window.QXRank = { read, sync, link, check, unlink, leave, hash, call, me: key, ASC };
   if (window.RANK_PAGE) return;
-  // 🏆 on each game's start screen: [game, start screen, language menu it sits beside (or a corner)]
-  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'] };
-  const game = window.RANK_GAME || (location.pathname.match(/^\/(\w+)\//) || [])[1], H = HOMES[game];
-  if (H) {
-    const LB = { en: 'Rankings', ko: '게임 순위', ja: 'ランキング', zh: '排行榜', es: 'Clasificación', fr: 'Classement' }, b = document.createElement('button');
-    b.type = 'button'; b.textContent = '🏆'; b.id = 'qxrank';
-    b.style.cssText = 'all:unset;box-sizing:border-box;position:fixed;z-index:60;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:24px/1 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";background:#0b1026d9;box-shadow:inset 0 0 0 1.5px #ffc93cb0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto';
-    for (const e of ['pointerdown', 'mousedown', 'touchstart', 'keydown']) b.addEventListener(e, v => v.stopPropagation(), { passive: true });
-    b.addEventListener('focus', () => { b.style.outline = b.matches(':focus-visible') ? '3px solid #fff' : ''; }); b.addEventListener('blur', () => { b.style.outline = ''; });
-    b.onclick = e => { e.stopPropagation(); location.href = '/ranking/#' + game; };
-    const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-    const put = () => {
-      const box = document.querySelector(H[0]); if (!box || !seen(box)) return; if (b.parentNode !== box) box.appendChild(b);
-      const n = LB[(document.documentElement.lang || 'en').slice(0, 2)] || LB.en; if (b.title !== n) { b.title = n; b.setAttribute('aria-label', n); }
-      const c = H[1].length > 1 && box.querySelector(H[1]), r = c && c.getBoundingClientRect(), w = box.getBoundingClientRect(), R = Math.min(innerWidth, w.right), x = r ? r.left - 54 : H[1] === 'l' ? Math.max(0, w.left) + 14 : R - 58, y = r ? Math.max(4, r.top + r.height / 2 - 22) : Math.max(0, w.top) + 14;
-      const p = b.getBoundingClientRect(), dx = x - p.left, dy = y - p.top; if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { b.style.left = (parseFloat(b.style.left) || 0) + dx + 'px'; b.style.top = (parseFloat(b.style.top) || 0) + dy + 'px'; }
-    };
-    b.style.left = b.style.top = '0px'; setInterval(put, 500); addEventListener('resize', put); put();
-  }
   // inside a game: look for a new best every 20 s
   const note = d => {
     const top = (d.recs || []).filter(r => d.up.includes(r.b) && r.r <= 100).sort((a, b) => a.r - b.r)[0]; if (!top) return;
