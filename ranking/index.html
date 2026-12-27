@@ -78,7 +78,7 @@ dialog::backdrop{background:#000a}dialog h2{margin:0;color:#fff;font-size:22px}
 <script>window.RANK_PAGE=1</script>
 <script src="../wallet-keep.js?v=1"></script>
 <script src="../rank.js?v=5"></script>
-<script src="lang.js?v=3"></script>
+<script src="lang.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Q=window.QXRank
@@ -108,7 +108,7 @@ async function connect(k){
   await Q.link(a,async m=>{try{const x=await w.signMessage(m,'utf8');return x.signature||x}catch{throw Error('cancel')}},from)
   if(!window.RANK_DEMO&&window.QXKeep)QXKeep.save(k);info=from?t('done'):'';if(from){from='';try{history.replaceState(null,'',location.pathname+location.hash)}catch{}}
   busy=0;await up(true);board()
- }catch(x){info='';err=t(x.message==='cancel'||x.code===4001?'cancel':'fail')}
+ }catch(x){info='';err=t(x.message==='cancel'||x.code===4001?'cancel':x.message==='many'?'many':'fail')}
  busy=0;paintMy()
 }
 // after the wallet app was opened: wait here until it has linked this browser
