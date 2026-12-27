@@ -29,14 +29,12 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:8px 0 4px;letter-spacin
 .box{border:1px solid #2f5f86;border-radius:18px;background:#0a1128;padding:16px;margin-bottom:26px}
 .box h2{margin:0;font-size:19px;color:#fff;line-height:1.35}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.nm{color:#5dfaf6}
+.nm{color:#5dfaf6;font-variant-numeric:tabular-nums}
 .box p{margin:6px 0 0;color:#aebfe0;font-size:14px}
-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-input{flex:1 1 200px;min-width:0;min-height:48px;border-radius:12px;border:1px solid #2f5f86;background:#060b1f;padding:0 14px;font-size:16px}
-input::placeholder{color:#8c9cc4}
-.b{min-height:48px;border:0;border-radius:12px;padding:0 24px;background:#5dfaf6;color:#060b1f;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.b:disabled{opacity:.5}
-.l{border:0;background:none;color:#9fb0d6;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;font-size:14px;cursor:pointer}
+.ws{display:flex;gap:8px;margin:12px 0 4px}.b{min-height:48px;border:0;border-radius:12px;padding:0 24px;background:#5dfaf6;color:#060b1f;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b:disabled{opacity:.5}.w{flex:1;padding:0 10px;gap:9px}.w img{border-radius:6px}
+.box .inf{color:#ffd866;font-weight:700}
+.l{margin-right:14px;border:0;background:none;color:#9fb0d6;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;font-size:14px;cursor:pointer}
 .err{color:#ff9a8f!important;font-weight:700}
 details{margin-top:12px;border-radius:12px;background:#ffffff0a;padding:0 14px}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700}summary:after{content:'▾';color:#9fb0d6}details[open] summary:after{content:'▴'}summary::-webkit-details-marker{display:none}
 .rs{list-style:none;margin:12px 0 0;padding:0}
@@ -78,8 +76,9 @@ dialog::backdrop{background:#000a}dialog h2{margin:0;color:#fff;font-size:22px}
 </main>
 <dialog id="dg" aria-labelledby="dn"></dialog>
 <script>window.RANK_PAGE=1</script>
-<script src="../rank.js?v=1"></script>
-<script src="lang.js?v=1"></script>
+<script src="../wallet-keep.js?v=1"></script>
+<script src="../rank.js?v=2"></script>
+<script src="lang.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Q=window.QXRank
@@ -89,16 +88,41 @@ const show=(u,s)=>u==='t'?Math.floor(s/60000)+':'+(s%60000/1000).toFixed(2).padS
 const day=x=>new Date(x).toLocaleDateString(LX[L],{year:'numeric',month:'short',day:'numeric'})
 const find=id=>{const[g,b]=id.split('.');const G=GAMES.find(x=>x[0]===g),B=G&&G[3].find(x=>x[0]===b);return B&&[G,B]}
 const order=GAMES.flatMap(g=>g[3].map(b=>g[0]+'.'+b[0]))
-let gi=0,bi=0,mine=null,edit=0,seq=0
+let gi=0,bi=0,mine=null,seq=0
 const recs=(rs)=>`<ul class="rs">${rs.filter(r=>find(r.b)).sort((a,b)=>order.indexOf(a.b)-order.indexOf(b.b)).map(r=>{const[G,B]=find(r.b);return`<li><span><b>${esc(G[1])}</b><small>${esc(B[1][L])}</small></span><span class="v"><b>${esc(show(B[2],r.s))}</b><small>${r.r?esc(t('rank',num(r.r),num(r.of))):''}</small></span></li>`}).join('')}</ul>`
-function paintMy(err){
- const me=Q.me(),nm=me&&me.name,loc=Q.read(),rs=mine||Object.keys(loc).map(b=>({b,s:loc[b][0]}))
- const open=$('dt')&&$('dt').open,dl=`<button class="l" id="dl">${esc(t('del'))}</button>`
- const form=`<form id="f"><input id="n" maxlength="14" autocomplete="off" placeholder="${esc(t('nick'))}" aria-label="${esc(t('nick'))}" value="${esc(edit&&nm||'')}"><button class="b">${esc(t(nm?'save':'go'))}</button></form>${err?`<p class="err" role="alert">${esc(t(UI[err]?err:'fail'))}</p>`:''}<p>${esc(t('hint'))}</p>`
- $('my').innerHTML=(nm?`<div class="top"><h2>👤 <span class="nm">${esc(nm)}</span></h2><button class="l" id="ed">${esc(t('edit'))}</button></div>${edit?form:''}`:`<h2>${esc(t('join'))}</h2>${form}`)+(rs.length?`<details id="dt"${open?' open':''}><summary>${esc(t('my'))} (${rs.length})</summary>${recs(rs)}${nm?dl:''}</details>`:`<p>${esc(t('none'))}</p>`+(nm?dl:''))
- const f=$('f');if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),v=$('n').value.trim();if(!v)return $('n').focus();b.disabled=true;try{await Q.join(v);edit=0;await up(true);board()}catch(x){paintMy(x.message);$('n').value=v}}
- if($('ed'))$('ed').onclick=()=>{edit=!edit;paintMy();edit&&$('n').focus()}
- if($('dl'))$('dl').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c=1;b.textContent=t('del2');b.style.color='#ff9a8f';return}try{await Q.leave();mine=null;edit=0;paintMy();board()}catch{b.textContent=t('fail')}}
+const WN={p:'Phantom',s:'Solflare'},phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)
+const wallets=()=>window.RANK_WALLETS||{p:window.phantom&&phantom.solana&&phantom.solana.isPhantom?phantom.solana:null,s:window.solflare&&solflare.isSolflare?solflare:null}
+let from=(m=>m?m[1]:'')(/[?&]link=([0-9a-f]{64})/.exec(location.search))
+let busy=0,info='',err='',poll=0
+async function connect(k){
+ if(busy)return;err=info='';const w=wallets()[k]
+ if(!w){
+  if(!phone){err=t('nowal',WN[k]);return paintMy()}
+  const h=await Q.hash(),u=location.origin+location.pathname+'?link='+h+'&lang='+LX[L]
+  info=t('opened',h.slice(0,4).toUpperCase());paintMy();poll=150
+  location.href=(k==='p'?'https://phantom.com/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin);return
+ }
+ busy=1;info=t('sign');paintMy()
+ try{
+  const c=await w.connect(),a=String(c&&c.publicKey||w.publicKey||'');if(!a)throw Error('cancel')
+  await Q.link(a,async m=>{try{const x=await w.signMessage(m,'utf8');return x.signature||x}catch{throw Error('cancel')}},from)
+  if(!window.RANK_DEMO&&window.QXKeep)QXKeep.save(k);info=from?t('done'):'';if(from){from='';try{history.replaceState(null,'',location.pathname+location.hash)}catch{}}
+  busy=0;await up(true);board()
+ }catch(x){info='';err=t(x.message==='cancel'||x.code===4001?'cancel':'fail')}
+ busy=0;paintMy()
+}
+// after the wallet app was opened: wait here until it has linked this browser
+const back=async()=>{if(document.hidden||busy||poll<1||(Q.me()||{}).id)return;poll--;try{if(await Q.check()){poll=0;info='';await up(true);board()}}catch{}}
+setInterval(back,3000);document.addEventListener('visibilitychange',back)
+function paintMy(){
+ const me=Q.me(),nm=me&&me.id&&me.name,loc=Q.read(),rs=mine||Object.keys(loc).map(b=>({b,s:loc[b][0]})),open=$('dt')&&$('dt').open
+ const say=(info?`<p class="inf" role="status">${esc(info)}</p>`:'')+(err?`<p class="err" role="alert">${esc(err)}</p>`:''),ends=nm?`<button class="l" id="of">${esc(t('off'))}</button> <button class="l" id="dl">${esc(t('del'))}</button>`:''
+ const go=`${from&&!info?`<p class="inf">${esc(t('from',from.slice(0,4).toUpperCase()))}</p>`:''}<div class="ws">${['p','s'].map(k=>`<button class="b w" data-w="${k}"${busy?' disabled':''}><img src="${window.CARD?'':'../wallets/'}${k==='p'?'phantom':'solflare'}.svg" alt="" width="24" height="24">${WN[k]}</button>`).join('')}</div>${say}<p>${esc(t('hint'))}</p><p>${esc(t('pub'))}</p>`
+ $('my').innerHTML=(nm&&!from?`<h2>👛 <span class="nm">${esc(nm)}</span></h2>${say}`:`<h2>${esc(t('join'))}</h2>${go}`)+(rs.length?`<details id="dt"${open?' open':''}><summary>${esc(t('my'))} (${rs.length})</summary>${recs(rs)}</details>`:`<p>${esc(t('none'))}</p>`)+ends
+ $('my').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>connect(b.dataset.w))
+ const act=async(b,f)=>{try{await f();mine=null;info=err='';paintMy();board()}catch{b.textContent=t('fail')}}
+ if($('of'))$('of').onclick=e=>act(e.target,Q.unlink)
+ if($('dl'))$('dl').onclick=e=>{const b=e.target;if(!b.dataset.c){b.dataset.c=1;b.textContent=t('del2');b.style.color='#ff9a8f';return}act(b,Q.leave)}
 }
 async function up(all){try{const d=await Q.sync(all);if(d)mine=d.recs}catch{mine=null}paintMy()}
 function nav(){
@@ -125,7 +149,7 @@ $('bd').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;cons
  try{const d=await Q.call('player?id='+b.dataset.p);g.innerHTML=`<h2 id="dn">${esc(d.name)}</h2><small style="color:#9fb0d6">${esc(t('since',day(d.at)))}</small>${recs(d.recs)}`+x}catch{g.innerHTML=`<h2 id="dn">${esc(t('fail'))}</h2>`+x}end()}
 $('dg').onclick=e=>{if(e.target===$('dg'))$('dg').close()}
 const h=GAMES.findIndex(g=>'#'+g[0]===location.hash);if(h>0)gi=h
-all();up(true)
+all();(async()=>{try{await Q.check()}catch{}await up(true);board()})()
 }
 </script>
 </body>

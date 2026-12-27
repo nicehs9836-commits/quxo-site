@@ -1,4 +1,4 @@
-// QUXO rankings: reads the best records the games keep in this browser and, only after the player has chosen a nickname, sends new bests.
+// QUXO rankings: reads the best records the games keep in this browser and, only after the player has linked a wallet by signing a message, sends new bests.
 (() => {
   if (window.QXRank) return;
   const API = window.RANK_API || 'https://app.quxo.me/api/rank/', PK = 'quxo-player', SK = 'quxo-rank-sent';
@@ -27,20 +27,29 @@
     const r = await fetch(API + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({}));
     if (!r.ok) throw Error(d.error || 'fail'); return d;
   }
-  async function join(name) { const p = key(true), d = await call('join', { key: p.key, name }); set(PK, { key: p.key, id: d.id, name: d.name }); return d; }
-  async function leave() { const p = key(); if (p) await call('leave', { key: p.key }); set(PK, null); set(SK, null); }
+  const hash = async () => { let p = key(); if (!p) set(PK, p = key(true)); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rank|' + p.key)))].map(x => x.toString(16).padStart(2, '0')).join(''); };
+  const keep = d => { const p = key(true); if ((p.id || 0) !== (d.id || 0)) set(SK, null); set(PK, d.id ? { key: p.key, id: d.id, name: d.name } : { key: p.key }); return d.id ? d : null; };
+  // one signature (no transaction) links this browser, and the browser that opened the wallet app, to the wallet
+  async function link(wallet, sign, from) {
+    const hashes = [...new Set([await hash(), ...(/^[0-9a-f]{64}$/.test(from || '') ? [from] : [])])], { now: ts } = await call('now');
+    const sig = await sign(new TextEncoder().encode(`QUXO Rankings\n\nSave my game records to this wallet.\nThis is not a transaction and costs nothing.\n\nWallet: ${wallet}\nLink: ${hashes.join(',')}\nTime: ${ts}`));
+    return keep(await call('link', { wallet, hashes, ts, sig: btoa(String.fromCharCode(...sig)) }));
+  }
+  async function check() { const p = key(); return p ? keep(await call('me', { key: p.key })) : null; }
+  async function unlink() { const p = key(); if (p) await call('unlink', { key: p.key }).catch(e => { if (e.message !== 'no player') throw e; }); keep({}); }
+  async function leave() { const p = key(); if (p) await call('leave', { key: p.key }); keep({}); }
   let busy = 0;
   async function sync(all) { // sends only records better than the last ones sent
-    const p = key(); if (!p || !p.name || busy) return null;
+    const p = key(); if (!p || !p.id || busy) return null;
     const R = read(), sent = get(SK) || {}, up = {};
     for (const b in R) if (all || !sent[b] || (ASC(b) ? R[b][0] < sent[b] : R[b][0] > sent[b])) up[b] = R[b];
     if (!all && !Object.keys(up).length) return null;
     busy = 1;
     try { const d = await call('sync', { key: p.key, recs: up }); for (const b in up) sent[b] = up[b][0]; set(SK, sent); return { ...d, up: Object.keys(up) }; }
-    catch (e) { if (e.message === 'no player') { set(PK, null); set(SK, null); } throw e; }
+    catch (e) { if (e.message === 'no player') keep({}); throw e; }
     finally { busy = 0; }
   }
-  window.QXRank = { read, sync, join, leave, call, me: key, ASC };
+  window.QXRank = { read, sync, link, check, unlink, leave, hash, call, me: key, ASC };
   if (window.RANK_PAGE) return;
   // inside a game: look for a new best every 20 s
   const note = d => {
