@@ -57,24 +57,33 @@
   }
   window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC };
   if (window.RANK_PAGE) return;
-  // 🏆 on each game's start screen: [game, start screen, language menu it sits beside (or a corner)]
-  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'], atlas: ['#home', 'r'] };
+  // 🏠 and 🏆 on each game's start screen: [start screen, what they sit beside (a menu, or the right / left corner), 1 = the game has its own 🏆]
+  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'], atlas: ['#home', 'r'], royale: ['#menu', '#wl', 1] };
   const game = window.RANK_GAME || (location.pathname.match(/^\/(\w+)\//) || [])[1], H = HOMES[game];
   if (H) {
-    const LB = { en: 'Rankings', ko: '게임 순위', ja: 'ランキング', zh: '排行榜', es: 'Clasificación', fr: 'Classement' }, b = document.createElement('button');
-    b.type = 'button'; b.textContent = '🏆'; b.id = 'qxrank';
-    b.style.cssText = 'all:unset;box-sizing:border-box;position:fixed;z-index:60;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:24px/1 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";background:#0b1026d9;box-shadow:inset 0 0 0 1.5px #ffc93cb0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto';
-    for (const e of ['pointerdown', 'mousedown', 'touchstart', 'keydown']) b.addEventListener(e, v => v.stopPropagation(), { passive: true });
-    b.addEventListener('focus', () => { b.style.outline = b.matches(':focus-visible') ? '3px solid #fff' : ''; }); b.addEventListener('blur', () => { b.style.outline = ''; });
-    b.onclick = e => { e.stopPropagation(); location.href = '/ranking/#' + game; };
+    const LR = { en: 'Rankings', ko: '게임 순위', ja: 'ランキング', zh: '排行榜', es: 'Clasificación', fr: 'Classement' }, LM = { en: 'QUXO home', ko: 'QUXO 홈으로', ja: 'QUXOホームへ', zh: 'QUXO 首页', es: 'Inicio de QUXO', fr: 'Accueil QUXO' };
+    const mk = (id, href, html, L) => { const b = document.createElement('a'); b.id = id; b.href = href; b.innerHTML = html; b.L = L; b.draggable = false;
+      b.style.cssText = 'all:unset;box-sizing:border-box;position:fixed;left:0;top:0;z-index:60;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:24px/1 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";background:#0b1026d9;box-shadow:inset 0 0 0 1.5px #ffc93cb0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto';
+      for (const e of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click']) b.addEventListener(e, v => v.stopPropagation(), { passive: true });
+      b.addEventListener('focus', () => { b.style.outline = b.matches(':focus-visible') ? '3px solid #fff' : ''; }); b.addEventListener('blur', () => { b.style.outline = ''; }); return b; };
+    const home = mk('qxhome', '/', '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" style="display:block"><path d="M3.2 11.6 12 4l8.8 7.6" fill="none" stroke="#ffc93c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4V20h4.3v-5.2h3.8V20h4.3v-8.6L12 6.3z" fill="#fff"/></svg>', LM), cup = H[2] ? null : mk('qxrank', '/ranking/#' + game, '🏆', LR), all = cup ? [cup, home] : [home];
     const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+    let was = '';
     const put = () => {
-      const box = document.querySelector(H[0]); if (!box || !seen(box)) return; if (b.parentNode !== box) box.appendChild(b);
-      const n = LB[(document.documentElement.lang || 'en').slice(0, 2)] || LB.en; if (b.title !== n) { b.title = n; b.setAttribute('aria-label', n); }
-      const c = H[1].length > 1 && box.querySelector(H[1]), r = c && c.getBoundingClientRect(), w = box.getBoundingClientRect(), R = Math.min(innerWidth, w.right), x = r ? r.left - 54 : H[1] === 'l' ? Math.max(0, w.left) + 14 : R - 58, y = r ? Math.max(4, r.top + r.height / 2 - 22) : Math.max(0, w.top) + 14;
-      const p = b.getBoundingClientRect(), dx = x - p.left, dy = y - p.top; if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { b.style.left = (parseFloat(b.style.left) || 0) + dx + 'px'; b.style.top = (parseFloat(b.style.top) || 0) + dy + 'px'; }
+      const box = document.querySelector(H[0]); if (!box || !seen(box)) return; const lang = (document.documentElement.lang || 'en').slice(0, 2);
+      for (const b of all) { if (b.parentNode !== box) { box.appendChild(b); was = ''; } const n = b.L[lang] || b.L.en; if (b.title !== n) { b.title = n; b.setAttribute('aria-label', n); } }
+      const c = H[1].length > 1 && box.querySelector(H[1]), cr = c && seen(c) && c.getBoundingClientRect(), br = box.getBoundingClientRect(), sig = [innerWidth, innerHeight, br.left, br.top, br.right, br.bottom, ...(cr ? [cr.left, cr.top, cr.right, cr.bottom] : []), getComputedStyle(box).transform, ...(b => [b.left, b.top])(home.getBoundingClientRect())].join(); if (sig === was) return;
+      // some games turn the whole screen on a phone held upright: measure how the start screen maps to the display, then place in its own coordinates
+      const mid = (x, y) => { home.style.left = x + 'px'; home.style.top = y + 'px'; const r = home.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      const o = mid(0, 0), u = mid(100, 0), v = mid(0, 100), a = (u[0] - o[0]) / 100, b = (u[1] - o[1]) / 100, d = (v[0] - o[0]) / 100, e = (v[1] - o[1]) / 100, D = a * e - b * d; if (Math.abs(D) < 1e-6) return;
+      const inv = (x, y) => { x -= o[0]; y -= o[1]; return [(x * e - y * d) / D + 22, (y * a - x * b) / D + 22]; }, loc = r => { const P = [inv(r.left, r.top), inv(r.right, r.bottom)]; return [Math.min(P[0][0], P[1][0]), Math.min(P[0][1], P[1][1]), Math.max(P[0][0], P[1][0]), Math.max(P[0][1], P[1][1])]; };
+      const B = loc(br), V = loc({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }), L0 = Math.max(B[0], V[0]), T0 = Math.max(B[1], V[1]), R0 = Math.min(B[2], V[2]), C = cr && loc(cr);
+      const y = C ? Math.max(V[1] + 4, (C[1] + C[3]) / 2 - 22) : T0 + 14, x = C ? C[0] - 54 : H[1] === 'l' ? L0 + 14 : R0 - 58, step = H[1] === 'l' ? 52 : -52;
+      all.forEach((q, k) => { q.style.left = x + step * k + 'px'; q.style.top = y + 'px'; });
+      if (game === 'defense' && R0 - L0 < 385) { home.style.left = L0 + 12 + 'px'; home.style.top = y + 54 + 'px'; } // small phones: the rank badge fills the top left
+      was = [innerWidth, innerHeight, br.left, br.top, br.right, br.bottom, ...(cr ? [cr.left, cr.top, cr.right, cr.bottom] : []), getComputedStyle(box).transform, ...(b => [b.left, b.top])(home.getBoundingClientRect())].join();
     };
-    b.style.left = b.style.top = '0px'; setInterval(put, 500); addEventListener('resize', put); put();
+    setInterval(put, 500); addEventListener('resize', put); put();
   }
   // inside a game: look for a new best every 20 s
   const note = d => {
