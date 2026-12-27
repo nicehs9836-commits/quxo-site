@@ -54,6 +54,25 @@
   }
   window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC };
   if (window.RANK_PAGE) return;
+  // 🏆 on each game's start screen: [game, start screen, language menu it sits beside (or a corner)]
+  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'] };
+  const game = window.RANK_GAME || (location.pathname.match(/^\/(\w+)\//) || [])[1], H = HOMES[game];
+  if (H) {
+    const LB = { en: 'Rankings', ko: '게임 순위', ja: 'ランキング', zh: '排行榜', es: 'Clasificación', fr: 'Classement' }, b = document.createElement('button');
+    b.type = 'button'; b.textContent = '🏆'; b.id = 'qxrank';
+    b.style.cssText = 'all:unset;box-sizing:border-box;position:fixed;z-index:60;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:24px/1 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";background:#0b1026d9;box-shadow:inset 0 0 0 1.5px #ffc93cb0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto';
+    for (const e of ['pointerdown', 'mousedown', 'touchstart', 'keydown']) b.addEventListener(e, v => v.stopPropagation(), { passive: true });
+    b.addEventListener('focus', () => { b.style.outline = b.matches(':focus-visible') ? '3px solid #fff' : ''; }); b.addEventListener('blur', () => { b.style.outline = ''; });
+    b.onclick = e => { e.stopPropagation(); location.href = '/ranking/#' + game; };
+    const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+    const put = () => {
+      const box = document.querySelector(H[0]); if (!box || !seen(box)) return; if (b.parentNode !== box) box.appendChild(b);
+      const n = LB[(document.documentElement.lang || 'en').slice(0, 2)] || LB.en; if (b.title !== n) { b.title = n; b.setAttribute('aria-label', n); }
+      const c = H[1].length > 1 && box.querySelector(H[1]), r = c && c.getBoundingClientRect(), w = box.getBoundingClientRect(), R = Math.min(innerWidth, w.right), x = r ? r.left - 54 : H[1] === 'l' ? Math.max(0, w.left) + 14 : R - 58, y = r ? Math.max(4, r.top + r.height / 2 - 22) : Math.max(0, w.top) + 14;
+      const p = b.getBoundingClientRect(), dx = x - p.left, dy = y - p.top; if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { b.style.left = (parseFloat(b.style.left) || 0) + dx + 'px'; b.style.top = (parseFloat(b.style.top) || 0) + dy + 'px'; }
+    };
+    b.style.left = b.style.top = '0px'; setInterval(put, 500); addEventListener('resize', put); put();
+  }
   // inside a game: look for a new best every 20 s
   const note = d => {
     const top = (d.recs || []).filter(r => d.up.includes(r.b) && r.r <= 100).sort((a, b) => a.r - b.r)[0]; if (!top) return;
