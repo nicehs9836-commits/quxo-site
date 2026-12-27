@@ -21,6 +21,7 @@
     if (d = get('quxo-world2-proto')) { put('realms.stage', d.sg - 1); put('realms.tower', d.tw); if (d.L > 1) put('realms.lv', d.L); }
     if (d = get('qx-ages-p1')) { const S = d.S, e = S && S.teams && S.teams[1] && S.teams[1].era; if (e > 1) put('empire.age', e, S.stats && S.stats.kills); }
     if (d = get('nr_save')) { put('royale.profit', d.best); put('royale.win', d.win); put('royale.bj', d.bj); }
+    if (d = get('ga_set')) { put('atlas.win', d.win); put('atlas.worth', d.best); }
     return R;
   }
   // NEON ROYALE: [wins, rounds, chips bet]. The server adds up every device of the same wallet
@@ -57,7 +58,7 @@
   window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC };
   if (window.RANK_PAGE) return;
   // 🏆 on each game's start screen: [game, start screen, language menu it sits beside (or a corner)]
-  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'] };
+  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'], atlas: ['#home', 'r'] };
   const game = window.RANK_GAME || (location.pathname.match(/^\/(\w+)\//) || [])[1], H = HOMES[game];
   if (H) {
     const LB = { en: 'Rankings', ko: '게임 순위', ja: 'ランキング', zh: '排行榜', es: 'Clasificación', fr: 'Classement' }, b = document.createElement('button');
