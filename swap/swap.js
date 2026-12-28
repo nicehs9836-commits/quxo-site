@@ -6,7 +6,7 @@
   const store = k => { try { return localStorage.getItem(k); } catch { return null; } }, norm = x => x && (/^zh/i.test(x) ? 'zh-Hans' : x.slice(0, 2).toLowerCase());
   let L = [norm(Q.get('lang')), norm(store('quxo-lang'))].find(x => TXT[x]) || 'en'; const t = k => TXT[L][k], esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
   let state = '', open = false;
-  const show = s => { state = s; const w = $('wt'), pair = `<div class="pair"><i>SOL</i><i>USDT</i><img src="../logo.png" alt=""></div>`; w.hidden = s === 'open'; $('jx').hidden = s !== 'open'; $('tst').hidden = !(PREVIEW && s === 'open');
+  const show = s => { state = s; const w = $('wt'), pair = `<div class="pair"><img src="solana.webp" alt="SOL"><img src="usdt.svg" alt="USDT"><img src="../logo.png" alt=""></div>`; w.hidden = s === 'open'; $('jx').hidden = s !== 'open'; $('pw').hidden = s === 'open'; $('tst').hidden = !(PREVIEW && s === 'open');
     if (s === 'wait') { w.innerHTML = `${pair}<b class="t">${esc(t('soon'))}</b><p>${esc(t('when'))}</p><div class="cd" role="timer">${t('d').map((x, i) => `<div><span id="c${i}">0</span><small>${esc(x)}</small></div>`).join('')}</div><a class="b s" href="https://app.quxo.me/">${esc(t('pre'))}</a>`; tick(); }
     if (s === 'prep') w.innerHTML = `${pair}<b class="t">${esc(t('prep'))}</b><p>${esc(t('prepd'))}</p>`;
     if (s === 'load') w.innerHTML = `${pair}<p>${esc(t('load'))}</p>`;
