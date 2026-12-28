@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QUXO Swap</title>
+<meta name="description" content="Swap SOL, USDT and other Solana tokens for QUXO. Opens after the QUXO DEX listing.">
+<link rel="canonical" href="https://quxo.me/swap/">
+<meta property="og:title" content="QUXO Swap"><meta property="og:description" content="Swap Solana tokens for QUXO. Opens after the QUXO DEX listing."><meta property="og:image" content="https://quxo.me/news/img/quxo-swap.webp"><meta property="og:url" content="https://quxo.me/swap/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../logo.png">
+<style>
+:root{--jupiter-plugin-primary:93,250,246;--jupiter-plugin-background:10,17,40;--jupiter-plugin-primaryText:234,246,255;--jupiter-plugin-warning:255,216,102;--jupiter-plugin-interactive:34,48,92;--jupiter-plugin-module:19,29,62}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#060b1f;color:#eaf6ff;font:16px/1.6 system-ui,-apple-system,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}:lang(ja),:lang(zh-Hans){word-break:normal}
+a{color:#5dfaf6}button,select{font:inherit;color:inherit}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header,main{max-width:960px;margin:0 auto;padding:0 16px}header{padding-top:18px;padding-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:20px;letter-spacing:.04em;min-height:44px}.home img{width:36px;height:36px;border-radius:50%}
+select{min-height:44px;border-radius:12px;border:1px solid #2f5f86;background:#0d1530;padding:0 10px;font-weight:600;font-size:15px}
+main{padding-bottom:60px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+.hd{grid-column:1/-1}h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:8px 0 4px;color:#fff}.hd p{color:#aebfe0;margin:0}
+.sw{border:1px solid #2f5f86;border-radius:22px;background:#0a1128;overflow:hidden;min-height:420px}
+#jx{width:100%;height:560px}.wt{padding:30px 22px;text-align:center;display:grid;gap:14px;justify-items:center}.pair{gap:10px;display:flex;align-items:center;justify-content:center}.pair img,.pair i{width:70px;height:70px;border-radius:50%}.pair i{display:grid;place-items:center;font:800 17px/1 system-ui;background:linear-gradient(135deg,#9945ff,#14f195);color:#fff;font-style:normal}.pair i+i{background:#26a17b}
+.wt b.t{font-size:23px;line-height:1.3;color:#fff}.wt p{margin:0;color:#c6d4ee}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.cd div{background:#131d3e;border-radius:14px;padding:12px 2px;font-weight:800;font-size:27px;line-height:1.1;color:#5dfaf6;font-variant-numeric:tabular-nums}.cd small{display:block;margin-top:5px;font-size:13px;font-weight:600;color:#aebfe0}
+.b{min-height:50px;border:0;border-radius:13px;padding:0 20px;background:#5dfaf6;color:#060b1f;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:100%}.b.s{background:#1b2850;color:#eaf6ff}
+.sd{display:grid;gap:16px}.box{border:1px solid #23406a;border-radius:18px;background:#0a1128;padding:18px}.box h2{margin:0 0 8px;font-size:19px;color:#fff;line-height:1.35}.box ol,.box ul{margin:0;padding-left:21px;color:#c6d4ee}.box li{margin:5px 0}.box p{margin:0;color:#c6d4ee}
+.mt{display:flex;gap:9px;align-items:center;margin-top:12px}.mt code{flex:1;min-width:0;font:600 15px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#5dfaf6;background:#131d3e;padding:12px;border-radius:12px;word-break:break-all}.mt .b{width:auto;flex:none}
+.wl{padding:0 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:9px}.wl p{grid-column:1/-1;margin:0;color:#c6d4ee;font-size:15px}.tst{background:#ffc93c;color:#231700;font-weight:800;text-align:center;padding:9px 12px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);gap:18px}}
+</style>
+</head>
+<body>
+<header><a class="home" href="/"><img src="../logo.png" alt="" width="36" height="36">QUXO</a><select id="lang" aria-label="Language"></select></header>
+<main>
+<div class="hd"><h1 data-t="h"></h1><p data-t="lead"></p></div>
+<section class="sw" aria-live="polite"><div class="tst" id="tst" hidden data-t="test"></div><div class="wt" id="wt"></div><div id="jx" hidden></div><div class="wl" id="wl" hidden></div></section>
+<div class="sd">
+<section class="box"><h2 data-t="ch"></h2><p data-t="cp"></p><div class="mt"><code id="mint"></code><button class="b s" id="cp" data-t="copy"></button></div></section>
+<section class="box"><h2 data-t="hh"></h2><ol id="hs"></ol></section>
+<section class="box"><h2 data-t="nh"></h2><ul id="ns"></ul></section>
+</div>
+</main>
+<script src="lang.js?v=1"></script><script src="swap.js?v=1"></script>
+</body>
+</html>
