@@ -1,0 +1,15 @@
+{
+const{$,esc,t,show,game,board,cov,name,pic,link,hex,ago,me,post,fbtn,follow,Q}=UIX;let tab='every',all=null,home=null,err=false
+function row(x){let g,html,side;const n=`<b>${esc(name(x))}</b>`,gn=g=>`<b>${esc(game(g)[1])}</b>`
+ if(x.k==='top'){const p=x.r.split('.');g=p[0];if(!game(g)||!board(g,p[1]))return'';const B=board(g,p[1]);html=t('etop','\u0001','\u0002')+`<small>${esc(B[1][UIX.L])}: ${esc(show(B[2],x.v))} · ${esc(ago(x.t))}</small>`;side=`<u style="background-image:${cov(g)}"></u>`}
+ else{const m=/^([a-z]+)(\d)$/.exec(x.r);g=m&&m[1];if(!g||!ACH[g]||!ACH[g][m[2]])return'';html=t('each','\u0001','\u0002','\u0003').replace('\u0003',`<b>${esc(ACH[g][m[2]].N[UIX.L])}</b>`)+`<small>${esc(ago(x.t))}</small>`;side=hex(g,+m[2])}
+ return`<div class="fe"><a href="${link(x)}" aria-label="${esc(name(x))}">${pic(x)}</a><span>${html.replace('\u0001',`<a href="${link(x)}">${n}</a>`).replace('\u0002',`<a href="../games/?g=${g}">${gn(g)}</a>`)}</span><a href="../games/?g=${g}" tabindex="-1" aria-hidden="true">${side}</a></div>`}
+const person=(p,on)=>`<div class="pe"><a href="${link(p)}">${pic(p)}</a><a href="${link(p)}"><b>${esc(name(p))}</b><small>${esc(p.nk?p.n:'')}${p.c?(p.nk?' · ':'')+esc(t('recs',p.c)):''}</small></a>${fbtn(p.id,on)}</div>`
+function paint(){const u=me(),F=tab==='every'?all&&all.feed:home&&home.feed,sug=(home||all||{}).sug||[];document.title='QUXO · '+t('feed');$('lk').textContent=u?TX.title[UIX.L]:t('games');$('lk').href=u?'../me/':'../games/'
+ $('m').innerHTML=`<h1 style="margin-top:22px">${esc(t('feed'))}</h1><p class="m" style="margin-top:6px">${esc(t('fl'))}</p><div class="two"><div><div class="tabs">${['every','fol'].map(k=>`<button class="chip" data-tab="${k}" aria-pressed="${tab===k}">${esc(t(k))}</button>`).join('')}</div>${tab==='fol'&&!u?`<p class="m">${esc(t('nolog'))}</p><p style="margin-top:14px"><a class="b" href="../me/#login">${esc(TX.logw[UIX.L])}</a></p>`:F?F.map(row).join('')||`<p class="m">${esc(t(tab==='every'?'none':'nonef'))}</p>`:`<p class="m">${esc(err?UI.fail[UIX.L]:UI.load[UIX.L])}</p>`}</div>
+ <div>${sug.length?`<h2>${esc(t('sug'))}</h2>${sug.map(p=>person(p,false)).join('')}`:''}${home&&home.fol.length?`<h2>${esc(t('youf'))}</h2>${home.fol.map(p=>person(p,true)).join('')}`:''}${home?`<label class="ck"><input type="checkbox" id="qt"${home.quiet?' checked':''}><span>${esc(t('quiet'))}<small>${esc(t('qn'))}</small></span></label>`:''}</div></div><p class="note">${esc(t('note'))}</p>`}
+const load=async()=>{try{if(me())home=await post('home',{});else home=null}catch{}paint()}
+$('m').onclick=e=>{const k=e.target.closest('[data-tab]'),f=e.target.closest('[data-f]');if(k){tab=k.dataset.tab;paint()}else if(f)follow(f,()=>setTimeout(load,700))}
+$('m').onchange=async e=>{if(e.target.id!=='qt')return;const on=e.target.checked;try{home.quiet=(await post('quiet',{on})).quiet;all=await Q.call('feed')}catch{}paint()}
+UIX.lang(paint);(async()=>{try{all=await Q.call('feed')}catch{err=true}paint();try{await Q.check()}catch{}if(me()){try{await Q.sync()}catch{}load()}})()
+}

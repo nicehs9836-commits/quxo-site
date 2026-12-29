@@ -7,7 +7,7 @@ const MS=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','
 const show=(u,s)=>u==='mo'?money(s):u==='t'?Math.floor(s/60000)+':'+(s%60000/1000).toFixed(2).padStart(5,'0'):u==='a'?V.a[L][s]||s:u==='pc'?(s/100).toFixed(2)+'%':V[u][L].replace('{0}',num(s))
 const game=g=>GAMES.find(x=>x[0]===g),board=(g,b)=>game(g)[3].find(x=>x[0]===b),IDS=GAMES.map(g=>g[0]).filter(g=>ACH[g])
 const img=(g,i)=>`b/${g}${i}.webp`,cov=c=>`c/${c}.webp?v=2`
-const VIEW=/^\d{1,9}$/.test(new URLSearchParams(location.search).get('id')||'')?+new URLSearchParams(location.search).get('id'):0;let WHO=null // ?id=12: another player's public profile
+const VIEW=/^\d{1,9}$/.test(new URLSearchParams(location.search).get('id')||'')?+new URLSearchParams(location.search).get('id'):0;let WHO=null,FOL=false // ?id=12: another player's public profile
 let P=VIEW?{}:LS.get('quxo-profile')||{},recs=null,acc=null,S,fresh=[],info='',err='',busy=0,poll=0
 const save=()=>VIEW||LS.set('quxo-profile',P)
 // everything on the page follows from the records of this browser and, after login, of the wallet
@@ -35,7 +35,7 @@ function paint(){
  $('st').innerHTML=[[S.played.length,'played'],[S.n+'<small> / 60</small>','ach'],[S.rk?'#'+S.rk.r:'–','best']].map(([v,k])=>`<div><b>${v}</b><small>${esc(t(k))}</small></div>`).join('')
  $('log').hidden=!!nm&&!info&&!err;const say=(info?`<p class="say" role="status">${esc(info)}</p>`:'')+(err?`<p class="say e" role="alert">${esc(err)}</p>`:'')
  $('log').innerHTML=(nm?'':`<p>${esc(from?t('from',from.slice(0,4).toUpperCase()):t('why'))}</p><button class="b" id="li">${esc(t('logw'))}</button>`)+say;if($('li'))$('li').onclick=login
- $('of').hidden=!nm;$('of').textContent=t('out');$('sh').hidden=!nm;$('sh').textContent=t('share');$('nt').textContent=t('note')
+ $('of').hidden=!nm;$('of').textContent=t('out');$('sh').hidden=!nm;$('sh').textContent=t('share');$('fd').hidden=false;$('fd').textContent=GX.feed[L];$('nt').textContent=t('note')
  const k=S.played[0]||'skyline',r=(recs||[]).filter(x=>x.b.startsWith(k+'.')&&x.r).sort((a,b)=>a.r-b.r)[0],B=game(k)[3].find(b=>S.R[k+'.'+b[0]])
  $('keep').innerHTML=`<h2>${esc(t(S.played.length?'keep':'start'))}</h2><a href="../${k}/"><div class="p" style="background-image:url(${cov(k)})"></div><div class="c"><div><h3>${esc(game(k)[1])}</h3><p>${B?esc(`${B[1][L]}: ${show(B[2],S.R[k+'.'+B[0]][0])}`)+(r?' · '+esc(t('rank',r.r)):''):esc(S.played.length?'':t('startn'))}</p></div><span class="b">${esc(t(S.played.length?'go':'play'))}</span></div></a>`
  lists('mine')
@@ -54,10 +54,10 @@ function pub(){
  for(const i of['tt','nb','log','msec','of','fr'])$(i).hidden=true;$('cv').textContent=t('title');$('cv').className='chip mine';$('av').disabled=true
  $('hero').style.backgroundImage=`url(${cov(S.played[0]||'skyline')})`;$('av').style.backgroundImage=`url(${w&&w.pic?Q.pic(w.pic):'../logo.png'})`
  $('nm').textContent=w===0?t('gone'):nk||'…';$('wa').hidden=!w;$('wa').textContent=w?[w.nk&&w.name,UI.since[L].replace('{0}',new Date(w.at).toLocaleDateString(LX[L],{year:'numeric',month:'short'}))].filter(Boolean).join(' · '):''
- $('sh').hidden=!w;$('sh').textContent=t('share2');$('cols').hidden=!w;$('nt').textContent=w?t('pubn'):'';if(!w)return
+ $('sh').hidden=!w;$('sh').textContent=t('share2');{const m=Q.me(),self=m&&m.id===VIEW;$('fo').hidden=!w||self;$('fo').className='b'+(FOL?' alt':'');$('fo').textContent=GX[FOL?'foll':'follow'][L];$('fn').textContent=w&&w.fl?GX.fers[L].replace('{0}',num(w.fl)):''}$('cols').hidden=!w;$('nt').textContent=w?t('pubn'):'';if(!w)return
  $('lv').innerHTML=`<div><strong>${esc(t('lv',S.lv))}</strong></div><div class="bar"><i style="width:${S.p*100}%"></i></div>`
  $('st').innerHTML=[[S.played.length,'played'],[S.n+'<small> / 60</small>','ach'],[S.rk?'#'+S.rk.r:'–','best']].map(([v,k])=>`<div><b>${v}</b><small>${esc(t(k))}</small></div>`).join('')
- const top=recs.filter(r=>r.r&&find(r.b)).sort((a,b)=>a.r-b.r||b.of-a.of).filter((r,i,l)=>l.findIndex(x=>x.b.split('.')[0]===r.b.split('.')[0])===i).slice(0,5);$('keep').innerHTML=`<h2>${esc(t('bestr'))}</h2>`+(top.length?`<ul class="tp">${top.map(r=>{const[g,b]=r.b.split('.'),B=board(g,b);return`<li><a href="../ranking/#${g}"><u style="background-image:url(${cov(g)})"></u><span><b>${esc(game(g)[1])}</b><small>${esc(B[1][L]+': '+show(B[2],r.s))}</small></span><em>#${r.r}</em></a></li>`}).join('')}</ul>`:`<p class="no">${esc(t('norec'))}</p>`)
+ const top=recs.filter(r=>r.r&&find(r.b)).sort((a,b)=>a.r-b.r||b.of-a.of).filter((r,i,l)=>l.findIndex(x=>x.b.split('.')[0]===r.b.split('.')[0])===i).slice(0,5);$('keep').innerHTML=`<h2>${esc(t('bestr'))}</h2>`+(top.length?`<ul class="tp">${top.map(r=>{const[g,b]=r.b.split('.'),B=board(g,b);return`<li><a href="../games/?g=${g}"><u style="background-image:url(${cov(g)})"></u><span><b>${esc(game(g)[1])}</b><small>${esc(B[1][L]+': '+show(B[2],r.s))}</small></span><em>#${r.r}</em></a></li>`}).join('')}</ul>`:`<p class="no">${esc(t('norec'))}</p>`)
  lists('played');$('hs').parentNode.hidden=!S.n
 }
 // achievements that were not there the last time this page was open
@@ -115,6 +115,7 @@ $('tt').onclick=()=>{const l=S.all.filter(x=>x.on).sort((a,b)=>b.t-a.t);dlg(`<h2
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const x=by(b.dataset.a),pinned=(P.pins||[]).includes(x.id)
  dlg(`<div class="one t${x.t} ${x.on?'':'off'}">${hex(x)}<h2>${esc(x.N[L])}</h2><p>${esc(game(x.g)[1])}</p><p>${esc(desc(x))}</p><p${VIEW&&!x.on?' hidden':''}><b style="color:${x.on?'#ffc93c':'#eef3ff'}">${esc(x.on?`${t('got')} · ${prog(x)}`:prog(x))}</b></p></div>${VIEW?'':x.on?`<button class="b" id="pn">${esc(t(pinned?'unpin':'pin'))}</button>`:`<a class="b" href="../${x.g}/">${esc(t('play'))}</a>`}`)
  if($('pn'))$('pn').onclick=()=>{P.pins=(P.pins||[]).filter(i=>i!==x.id);if(!pinned)P.pins=[x.id,...P.pins].slice(0,8);save();$('dg').close();paint()}})
+$('fo').onclick=async()=>{const m=Q.me();if(!m||!m.id)return location.href='./#login';$('fo').disabled=true;try{const r=await Q.call('follow',{key:m.key,id:VIEW,on:!FOL});FOL=r.on;WHO.fl=r.fl;paint()}catch{$('fo').textContent=UI.fail[L]}$('fo').disabled=false}
 $('sh').onclick=async()=>{const u=location.origin+location.pathname+'?id='+(VIEW||Q.me().id),d={title:$('nm').textContent+' · QUXO Arcade',url:u};try{if(phone&&navigator.share)return await navigator.share(d);await navigator.clipboard.writeText(u);$('sh').textContent=t('copied');setTimeout(()=>$('sh').textContent=t(VIEW?'share2':'share'),2000)}catch(e){if(e.name!=='AbortError')prompt('',u)}}
 $('lang').onchange=e=>{L=LX.indexOf(e.target.value);try{localStorage.setItem('quxo-lang',LX[L])}catch{}paint()}
 // log in: one free signature links this browser to the wallet (same account as the rankings)
@@ -139,5 +140,5 @@ setInterval(back,3000);document.addEventListener('visibilitychange',back)
 $('of').onclick=()=>{dlg(`<h2>${esc(t('out'))}</h2><p>${esc(t('outn'))}</p><button class="b" id="yo">${esc(t('out'))}</button>`);$('yo').onclick=async()=>{$('dg').close();try{await Q.unlink();recs=acc=null}catch{err=UI.fail[L]}paint()}}
 async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}const m=Q.me();if(m&&m.id)try{acc=await Q.call('prof',{key:m.key})}catch{}news()}
 if(window.ME_DEMO){$('dm').hidden=false;const D=ME_DEMO,bar=()=>{$('dm').innerHTML=`${esc(t('dm'))} <button data-d="0" aria-pressed="${!D.empty}">${esc(t('d1'))}</button><button data-d="1" aria-pressed="${D.empty}">${esc(t('d2'))}</button>`;$('dm').querySelectorAll('button').forEach(b=>b.onclick=()=>{D.reset(b.dataset.d==='1');P=LS.get('quxo-profile')||{};recs=acc=null;info=err='';news();paint();bar();up(true).then(paint)})};bar();$('lang').addEventListener('change',bar)}
-if(VIEW){paint();(async()=>{try{const d=await Q.call('player?id='+VIEW);WHO=d;recs=d.recs}catch{WHO=0}paint()})()}else{news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint();if(location.hash==='#nickname')nick()})()}
+if(VIEW){paint();(async()=>{try{const d=await Q.call('player?id='+VIEW);WHO=d;recs=d.recs}catch{WHO=0}paint();const m=Q.me();if(WHO&&m&&m.id&&m.id!==VIEW)try{FOL=(await Q.call('home',{key:m.key})).fol.some(x=>x.id===VIEW);paint()}catch{}})()}else{news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint();if(location.hash==='#nickname')nick()})()}
 }

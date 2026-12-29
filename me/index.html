@@ -26,7 +26,7 @@ h1,h2,h3,p{margin:0}button,select{font:inherit;color:inherit}button{border:0;bac
 #cols{display:block}
 .lv{margin-top:22px}.lv div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lv strong{font-size:22px;font-weight:800;color:#ffc93c;white-space:nowrap}.lv span{color:#a9b8dc;font-size:14px;text-align:right}.bar{height:9px;border-radius:9px;background:#1b2546;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:#5dfaf6}.lv .bar{margin-top:8px}.lv .bar i{background:#ffc93c}
 .st{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;border:solid #202c50;border-width:1px 0;padding:15px 0}.st div+div{border-left:1px solid #202c50;padding-left:16px}.st b{display:block;font-size:26px;font-weight:800;line-height:1.1}.st small{color:#a9b8dc;font-size:13.5px}
-#sh{margin-top:18px;min-height:44px;font-size:15px}#cv.mine:before{display:none}#keep .tp{padding:0}#keep .tp a{border-radius:0;background:none;overflow:visible;display:grid;grid-template-columns:64px 1fr auto;gap:13px;align-items:center;padding:9px 0;text-decoration:none;border-top:1px solid #1a2443}#keep .tp u{display:block;width:64px;height:44px;border-radius:9px;background:center/cover}#keep .tp em{font-style:normal;font-weight:800;font-size:19px;color:#ffc93c}.no{color:#a9b8dc}#av:disabled{cursor:default;opacity:1}#av:disabled:after{display:none}
+#ac{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}#ac .b{min-height:44px;font-size:15px;padding:8px 18px}#fn{color:#a9b8dc;font-size:14.5px;margin-left:4px}#cv.mine:before{display:none}#keep .tp{padding:0}#keep .tp a{border-radius:0;background:none;overflow:visible;display:grid;grid-template-columns:64px 1fr auto;gap:13px;align-items:center;padding:9px 0;text-decoration:none;border-top:1px solid #1a2443}#keep .tp u{display:block;width:64px;height:44px;border-radius:9px;background:center/cover}#keep .tp em{font-style:normal;font-weight:800;font-size:19px;color:#ffc93c}.no{color:#a9b8dc}#av:disabled{cursor:default;opacity:1}#av:disabled:after{display:none}
 .log{margin-top:22px;padding:18px;border-radius:18px;background:#101a3a}.log p{color:#c4d0ee;font-size:15px}.log .b{margin-top:14px}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:8px 22px;border-radius:26px;background:#5dfaf6;color:#04121b;font-weight:800;font-size:16px;text-decoration:none;text-align:center;line-height:1.2}#keep .b{flex:none;white-space:nowrap}.b.alt{background:#1c274b;color:#eef3ff}.b:disabled{opacity:.5}
 .say{margin-top:12px!important;font-size:14.5px;color:#ffd878!important}.say.e{color:#ff9d92!important}
@@ -55,7 +55,7 @@ dialog h3{margin:22px 0 2px;font-size:17px}label.b{cursor:pointer;position:relat
 <div id="hero"><div class="w" id="top"><a class="q" href="../"><img src="../logo.png" alt=""><span>QUXO</span></a><select class="chip" id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="es">Español</option><option value="fr">Français</option></select><button class="chip" id="cv"></button></div></div>
 <main class="w">
 <div id="me"><button id="av"></button><div><h1 id="nm"></h1><p id="wa" hidden></p><button id="tt"></button><button id="nb" hidden></button></div></div>
-<button id="sh" class="b alt" hidden></button>
+<div id="ac"><button id="fo" class="b" hidden></button><button id="sh" class="b alt" hidden></button><a id="fd" class="b alt" href="../feed/" hidden></a><span id="fn"></span></div>
 <div id="fr" role="status" hidden></div>
 <div id="cols"><div><div class="lv" id="lv"></div><div class="st" id="st"></div><div class="log" id="log"></div><section id="keep"></section></div>
 <div><section><h2 id="hs"></h2><div class="bd" id="bd"></div></section><section id="gsec"><h2 id="hg"></h2><div id="gm"></div></section><section id="msec"><h2 id="hm"></h2><div id="more"></div></section></div></div>
@@ -67,6 +67,7 @@ dialog h3{margin:22px 0 2px;font-size:17px}label.b{cursor:pointer;position:relat
 <script src="../rank.js?v=11"></script>
 <script src="../ranking/lang.js?v=9"></script>
 <script src="data.js?v=3"></script>
-<script src="me.js?v=4"></script>
+<script src="../games/data.js?v=1"></script>
+<script src="me.js?v=5"></script>
 </body>
 </html>
