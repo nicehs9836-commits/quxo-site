@@ -43,7 +43,10 @@ function paint(){
  $('fr').hidden=!fresh.length;$('fr').textContent='🎉 '+t('fresh',fresh.length)
 }
 // badge wall and the list of games, for my own page and for another player's
+// weekly badges: the ones of this browser and, after login, of the wallet
+let WK=[];function weekly(){$('wh').textContent=QXWeek.title();const won=[...new Set([...(VIEW?[]:Q.week().won),...WK])].sort((a,b)=>b-a);$('ws').innerHTML=QXWeek.shelf(won,!VIEW);$('weekly').hidden=VIEW&&!won.length;$('wk').hidden=!!VIEW}
 function lists(head){
+ weekly()
  const pins=(P.pins||[]).map(by).filter(x=>x&&x.on),on=S.all.filter(x=>x.on&&!pins.includes(x)).sort((a,b)=>b.t-a.t),off=S.all.filter(x=>!x.on).sort((a,b)=>S.G[b.g].played-S.G[a.g].played||a.t-b.t||b.v/b.m-a.v/a.m||a.i-b.i)
  const had=pins.length+on.length,list=[...pins,...on].slice(0,VIEW||had>=8?8:6);$('hs').textContent=t(VIEW?'ach':'show');$('bd').innerHTML=(VIEW?list:[...list,...off]).slice(0,8).map(x=>`<button class="t${x.t} ${x.on?'':'off'} ${fresh.includes(x.id)?'new':''}" data-a="${x.id}">${hex(x)}${esc(x.N[L])}</button>`).join('')
  const open=new Set([...document.querySelectorAll('#gm details[open]')].map(d=>d.dataset.g));$('gsec').hidden=!S.played.length;$('hg').textContent=t(head)
@@ -137,8 +140,8 @@ async function connect(k){
 }
 const back=async()=>{if(VIEW||document.hidden||busy||poll<1||(Q.me()||{}).id)return;poll--;try{if(await Q.check()){poll=0;info='';await up(true);paint()}}catch{}}
 setInterval(back,3000);document.addEventListener('visibilitychange',back)
-$('of').onclick=()=>{dlg(`<h2>${esc(t('out'))}</h2><p>${esc(t('outn'))}</p><button class="b" id="yo">${esc(t('out'))}</button>`);$('yo').onclick=async()=>{$('dg').close();try{await Q.unlink();recs=acc=null}catch{err=UI.fail[L]}paint()}}
-async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}const m=Q.me();if(m&&m.id)try{acc=await Q.call('prof',{key:m.key})}catch{}news()}
+$('of').onclick=()=>{dlg(`<h2>${esc(t('out'))}</h2><p>${esc(t('outn'))}</p><button class="b" id="yo">${esc(t('out'))}</button>`);$('yo').onclick=async()=>{$('dg').close();try{await Q.unlink();recs=acc=null;WK=[]}catch{err=UI.fail[L]}paint()}}
+async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}const m=Q.me();if(m&&m.id){try{acc=await Q.call('prof',{key:m.key})}catch{}try{await Q.weekSave()}catch{}try{WK=(await Q.call('player?id='+m.id)).wk||[]}catch{}}else WK=[];news()}
 if(window.ME_DEMO){$('dm').hidden=false;const D=ME_DEMO,bar=()=>{$('dm').innerHTML=`${esc(t('dm'))} <button data-d="0" aria-pressed="${!D.empty}">${esc(t('d1'))}</button><button data-d="1" aria-pressed="${D.empty}">${esc(t('d2'))}</button>`;$('dm').querySelectorAll('button').forEach(b=>b.onclick=()=>{D.reset(b.dataset.d==='1');P=LS.get('quxo-profile')||{};recs=acc=null;info=err='';news();paint();bar();up(true).then(paint)})};bar();$('lang').addEventListener('change',bar)}
-if(VIEW){paint();(async()=>{try{const d=await Q.call('player?id='+VIEW);WHO=d;recs=d.recs}catch{WHO=0}paint();const m=Q.me();if(WHO&&m&&m.id&&m.id!==VIEW)try{FOL=(await Q.call('home',{key:m.key})).fol.some(x=>x.id===VIEW);paint()}catch{}})()}else{news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint();if(location.hash==='#nickname')nick()})()}
+if(!VIEW)QXWeek.mount($('wk'),{root:'../',then:()=>paint()});if(VIEW){paint();(async()=>{try{const d=await Q.call('player?id='+VIEW);WHO=d;recs=d.recs;WK=d.wk||[]}catch{WHO=0}paint();const m=Q.me();if(WHO&&m&&m.id&&m.id!==VIEW)try{FOL=(await Q.call('home',{key:m.key})).fol.some(x=>x.id===VIEW);paint()}catch{}})()}else{news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint();if(location.hash==='#nickname')nick()})()}
 }

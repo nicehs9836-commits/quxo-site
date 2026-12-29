@@ -56,7 +56,24 @@
     catch (e) { if (e.message === 'no player') keep({}); throw e; }
     finally { busy = 0; }
   }
-  window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC, pic: id => API + 'pic?id=' + encodeURIComponent(id) };
+  // ---- this week's challenge: a new one every Monday 00:00 UTC. [board, how much to add to the record this browser had when the week began, lowest start]
+  // the server keeps the same list (WEEKS)
+  const WEEK0 = 2973, WEEKS = [['skyline.worth', 2e6, 3e6], ['pop.stage', 10, 0], ['outlaws.wins', 3, 0], ['defense.kills', 300, 0], ['atlas.win', 2, 0], ['burnline.career', 6, 0], ['realms.stage', 5, 0]];
+  const weekNo = (t = Date.now()) => Math.floor((t / 864e5 - 4) / 7), weekOf = k => WEEKS[((k - WEEK0) % WEEKS.length + WEEKS.length) % WEEKS.length];
+  function week() {
+    const k = Math.max(WEEK0, weekNo()), [b, add, low] = weekOf(k), v = (read()[b] || [0])[0], old = get('quxo-week'), w = old && old.k === k ? { ...old } : { k, base: Math.max(low, v), won: old && old.won || [] };
+    if (v < w.base) w.base = Math.max(low, v); // the game was started over
+    if (!w.won.includes(k) && v - w.base >= add) { w.won = [k, ...w.won].slice(0, 200); w.fresh = 1; }
+    if (JSON.stringify(w) !== JSON.stringify(old)) set('quxo-week', w);
+    return { k, b, g: b.split('.')[0], add, base: w.base, got: Math.max(0, Math.min(add, v - w.base)), done: w.won.includes(k), won: w.won, end: ((k + 1) * 7 + 4) * 864e5 };
+  }
+  // after login the badge of this week (or of last week, if it was won offline) is saved to the wallet
+  async function weekSave() {
+    const p = key(), w = get('quxo-week'); if (!p || !p.id || !w) return null; const now = weekNo(), k = (w.won || []).find(x => x >= now - 1 && !(w.sent || []).includes(p.id + ':' + x)); if (!k) return null;
+    await sync(); const d = await call('week', { key: p.key, k }), n = get('quxo-week') || w; n.sent = [p.id + ':' + k, ...(n.sent || [])].slice(0, 9); set('quxo-week', n); return d;
+  }
+  try { week(); } catch {}
+  window.QXRank = { week, weekOf, weekSave, WEEK0, read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC, pic: id => API + 'pic?id=' + encodeURIComponent(id) };
   if (window.RANK_PAGE) return;
   // 🏠 and 🏆 on each game's start screen: [start screen, what they sit beside (a menu, or the right / left corner), 1 = the game has its own 🏆]
   const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'], atlas: ['#home', 'r'], royale: ['#menu', '#wl', 1], skyline: ['#title', 'r'] };
@@ -94,6 +111,13 @@
     e.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;pointer-events:none;padding:7px 16px;border-radius:20px;background:#0a1128ee;color:#ffd866;font:800 16px system-ui;box-shadow:inset 0 0 0 1px #ffc93c88';
     document.body.appendChild(e); setTimeout(() => e.remove(), 3500);
   };
+  const WT = { en: 'Weekly challenge complete!', ko: '이번 주 도전 성공!', ja: '今週のチャレンジ達成！', zh: '本周挑战完成！', es: '¡Reto de la semana superado!', fr: 'Défi de la semaine réussi !' };
+  let wsent = 0;
+  setInterval(() => { if (document.hidden) return; try { week(); } catch { return; }
+    const w = get('quxo-week'); if (w && w.fresh) { delete w.fresh; set('quxo-week', w);
+      const e = document.createElement('div'); e.textContent = '🏅 ' + (WT[(document.documentElement.lang || 'en').slice(0, 2)] || WT.en); e.setAttribute('role', 'status');
+      e.style.cssText = 'position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;pointer-events:none;padding:11px 20px;border-radius:24px;background:#ffc93c;color:#1a1200;font:800 17px system-ui;white-space:nowrap;box-shadow:0 6px 30px #000a'; document.body.appendChild(e); setTimeout(() => e.remove(), 6000); }
+    if (w && Date.now() - wsent > 6e4) { wsent = Date.now(); weekSave().catch(() => {}); } }, 5000);
   let wait = 0;
   const tick = () => { if (document.hidden || wait-- > 0) return; sync().then(d => d && note(d)).catch(() => { wait = 15; }); };
   setTimeout(tick, 6000); setInterval(tick, 20000);
