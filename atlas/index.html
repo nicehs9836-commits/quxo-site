@@ -29,7 +29,7 @@ label{display:flex;align-items:center;gap:12px}input[type=range]{flex:1;height:3
 @media(max-aspect-ratio:1/1){#hud{right:10px;width:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;top:calc(64px + env(safe-area-inset-top))}.pl{grid-template-columns:1fr;padding:6px 7px;border-left:0;border-top:4px solid var(--c);border-radius:10px;text-align:center}.pl i{display:none}.pl b{font-size:14.5px}.pl b small{display:none}.pl span{font-size:16.5px}.pl.on{transform:translateY(4px)}.pl em{left:0;right:0;top:calc(100% + 3px);font-size:16px}#top{left:10px;right:10px;justify-content:flex-end}#rd{margin-right:auto}#home{background-image:url(img/title_phone.webp)}#home h1{font-size:15vw;margin-top:4vh}.pic{height:180px}}
 @media(max-height:480px){#hud{width:176px;gap:4px}.pl{padding:4px 8px}.pl i{width:26px;height:26px;font-size:15px}.pl span{font-size:17px}.pl b{font-size:14px}.b{min-height:44px}.b.big{min-height:48px;font-size:20px}.pic{height:120px}#home{padding:12px 16px}#home h1{font-size:44px}#home h1 small{margin-top:4px;font-size:16px}#pan{width:min(430px,56vw)}}
 </style>
-</head>
+<style id="arcade-scene">#home{background:linear-gradient(#0e0806ec,transparent 36%,transparent 57%,#0e0806ed),url(../arcade-scenes/atlas.webp) center/cover}#home h1{filter:drop-shadow(0 4px 8px #100600)}</style></head>
 <body>
 <canvas id="c"></canvas>
 <div id="ui" hidden><div id="hud"></div><div id="top"><span id="rd"></span><button class="ib" id="bv" aria-label="view">🗺</button><button class="ib" id="bl" aria-label="lands">🏛</button><button class="ib" id="bs" aria-label="settings">☰</button></div><div id="pan"></div></div>
