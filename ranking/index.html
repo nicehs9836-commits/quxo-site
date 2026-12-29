@@ -77,8 +77,8 @@ dialog::backdrop{background:#000a}dialog h2{margin:0;color:#fff;font-size:22px}
 <dialog id="dg" aria-labelledby="dn"></dialog>
 <script>window.RANK_PAGE=1</script>
 <script src="../wallet-keep.js?v=1"></script>
-<script src="../rank.js?v=9"></script>
-<script src="lang.js?v=7"></script>
+<script src="../rank.js?v=10"></script>
+<script src="lang.js?v=8"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Q=window.QXRank
@@ -119,7 +119,7 @@ function paintMy(){
  const me=Q.me(),nm=me&&me.id&&me.name,loc=Q.read(),rs=mine||Object.keys(loc).map(b=>({b,s:loc[b][0]})),open=$('dt')&&$('dt').open
  const say=(info?`<p class="inf" role="status">${esc(info)}</p>`:'')+(err?`<p class="err" role="alert">${esc(err)}</p>`:''),ends=nm?`<button class="l" id="of">${esc(t('off'))}</button> <button class="l" id="dl">${esc(t('del'))}</button>`:''
  const go=`${from&&!info?`<p class="inf">${esc(t('from',from.slice(0,4).toUpperCase()))}</p>`:''}<div class="ws">${['p','s'].map(k=>`<button class="b w" data-w="${k}"${busy?' disabled':''}><img src="${window.CARD?'':'../wallets/'}${k==='p'?'phantom':'solflare'}.svg" alt="" width="24" height="24">${WN[k]}</button>`).join('')}</div>${say}<p>${esc(t('hint'))}</p><p>${esc(t('pub'))}</p>`
- $('my').innerHTML=(nm&&!from?`<h2>👛 <span class="nm">${esc(nm)}</span></h2>${say}`:`<h2>${esc(t('join'))}</h2>${go}`)+(rs.length?`<details id="dt"${open?' open':''}><summary>${esc(t('my'))} (${rs.length})</summary>${recs(rs)}</details>`:`<p>${esc(t('none'))}</p>`)+ends
+ $('my').innerHTML=(nm&&!from?`<h2>👛 <span class="nm">${esc(nm)}</span></h2>${say}<p><a class="b" href="../me/">${esc(MEL[L])}</a></p>`:`<h2>${esc(t('join'))}</h2>${go}`)+(rs.length?`<details id="dt"${open?' open':''}><summary>${esc(t('my'))} (${rs.length})</summary>${recs(rs)}</details>`:`<p>${esc(t('none'))}</p>`)+ends
  $('my').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>connect(b.dataset.w))
  const act=async(b,f)=>{try{await f();mine=null;info=err='';paintMy();board()}catch{b.textContent=t('fail')}}
  if($('of'))$('of').onclick=e=>act(e.target,Q.unlink)

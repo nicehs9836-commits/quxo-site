@@ -36,7 +36,7 @@ function paint(){
  $('log').innerHTML=(nm?'':`<p>${esc(from?t('from',from.slice(0,4).toUpperCase()):t('why'))}</p><button class="b" id="li">${esc(t('logw'))}</button>`)+say;if($('li'))$('li').onclick=login
  $('of').hidden=!nm;$('of').textContent=t('out');$('nt').textContent=t('note')
  const k=S.played[0]||'skyline',r=(recs||[]).filter(x=>x.b.startsWith(k+'.')&&x.r).sort((a,b)=>a.r-b.r)[0],B=game(k)[3].find(b=>S.R[k+'.'+b[0]])
- $('keep').innerHTML=`<h2>${esc(t(S.played.length?'keep':'start'))}</h2><a href="../${k}/"><div class="p" style="background-image:url(${cov(k)})"></div><div class="c"><div><h3>${esc(game(k)[1])}</h3><p>${B?esc(`${B[1][L]} ${show(B[2],S.R[k+'.'+B[0]][0])}`)+(r?' · '+esc(t('rank',r.r)):''):esc(S.played.length?'':t('startn'))}</p></div><span class="b">${esc(t(S.played.length?'go':'play'))}</span></div></a>`
+ $('keep').innerHTML=`<h2>${esc(t(S.played.length?'keep':'start'))}</h2><a href="../${k}/"><div class="p" style="background-image:url(${cov(k)})"></div><div class="c"><div><h3>${esc(game(k)[1])}</h3><p>${B?esc(`${B[1][L]}: ${show(B[2],S.R[k+'.'+B[0]][0])}`)+(r?' · '+esc(t('rank',r.r)):''):esc(S.played.length?'':t('startn'))}</p></div><span class="b">${esc(t(S.played.length?'go':'play'))}</span></div></a>`
  const pins=(P.pins||[]).map(by).filter(x=>x&&x.on),on=S.all.filter(x=>x.on&&!pins.includes(x)).sort((a,b)=>b.t-a.t),off=S.all.filter(x=>!x.on).sort((a,b)=>S.G[b.g].played-S.G[a.g].played||a.t-b.t||b.v/b.m-a.v/a.m||a.i-b.i)
  const had=pins.length+on.length,list=[...pins,...on].slice(0,had>=8?8:6);$('hs').textContent=t('show');$('bd').innerHTML=[...list,...off].slice(0,8).map(x=>`<button class="t${x.t} ${x.on?'':'off'} ${fresh.includes(x.id)?'new':''}" data-a="${x.id}">${hex(x)}${esc(x.N[L])}</button>`).join('')
  const open=new Set([...document.querySelectorAll('#gm details[open]')].map(d=>d.dataset.g));$('gsec').hidden=!S.played.length;$('hg').textContent=t('mine')
@@ -45,7 +45,7 @@ function paint(){
  $('fr').hidden=!fresh.length;$('fr').textContent='🎉 '+t('fresh',fresh.length)
 }
 // achievements that were not there the last time this page was open
-function news(){state();const on=S.all.filter(x=>x.on).map(x=>x.id),seen=P.seen||[];fresh=on.filter(x=>!seen.includes(x));if(fresh.length){P.seen=[...new Set([...seen,...on])];save()}}
+function news(){state();const on=S.all.filter(x=>x.on).map(x=>x.id),seen=P.seen||[];nw=on.filter(x=>!seen.includes(x));if(nw.length){fresh=[...new Set([...fresh,...nw])];P.seen=[...new Set([...seen,...on])];save()}}
 const dlg=h=>{$('dg').innerHTML=h+`<button class="b alt" data-x>${esc(UI.close[L])}</button>`;if(!$('dg').open)$('dg').showModal();$('dg').scrollTop=0}
 const pick=(sel,f)=>$('dg').querySelectorAll(sel).forEach(b=>b.onclick=()=>{f(b.dataset.v);save();$('dg').close();paint()})
 $('dg').onclick=e=>{if(e.target===$('dg')||e.target.closest('[data-x]'))$('dg').close()}
@@ -78,5 +78,5 @@ setInterval(back,3000);document.addEventListener('visibilitychange',back)
 $('of').onclick=()=>{dlg(`<h2>${esc(t('out'))}</h2><p>${esc(t('outn'))}</p><button class="b" id="yo">${esc(t('out'))}</button>`);$('yo').onclick=async()=>{$('dg').close();try{await Q.unlink();recs=null}catch{err=UI.fail[L]}paint()}}
 async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}news()}
 if(window.ME_DEMO){$('dm').hidden=false;const D=ME_DEMO,bar=()=>{$('dm').innerHTML=`${esc(t('dm'))} <button data-d="0" aria-pressed="${!D.empty}">${esc(t('d1'))}</button><button data-d="1" aria-pressed="${D.empty}">${esc(t('d2'))}</button>`;$('dm').querySelectorAll('button').forEach(b=>b.onclick=()=>{D.reset(b.dataset.d==='1');P=LS.get('quxo-profile')||{};recs=null;info=err='';news();paint();bar();up(true).then(paint)})};bar();$('lang').addEventListener('change',bar)}
-news();paint();(async()=>{try{await Q.check()}catch{}await up(true);paint()})()
+news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint()})()
 }
