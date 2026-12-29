@@ -1637,7 +1637,7 @@ async function start() {
     newGame(pickC, +document.querySelector('input[name=diff]:checked').value);
     cam.z = innerHeight < 560 ? 0.62 : 0.8; buildGround(); reveal();
     const ai = CULTURES[S.teams[2].cul]; await preload([0, 1, 4, 5].map(k => 'p' + pad(ai.spr + k)));
-    $('load').hidden = true; $('game').hidden = false; document.body.classList.add('playing'); resize(); focusOn(S.ents.find(e => e.type === 'tc' && e.team === 1)); ui(true); hudTop(); toast(('🔥 ' + [T(c.name) + '의 이야기가 시작돼요', 'The story of ' + T(c.name) + ' begins', T(c.name) + 'の物語が始まります', T(c.name) + '的故事开始了', 'Comienza la historia de ' + T(c.name), 'L’histoire de ' + T(c.name) + ' commence'][LI]), 3500);
+    hoverXY = null; $('load').hidden = true; $('game').hidden = false; document.body.classList.add('playing'); resize(); focusOn(S.ents.find(e => e.type === 'tc' && e.team === 1)); ui(true); hudTop(); toast(('🔥 ' + [T(c.name) + '의 이야기가 시작돼요', 'The story of ' + T(c.name) + ' begins', T(c.name) + 'の物語が始まります', T(c.name) + '的故事开始了', 'Comienza la historia de ' + T(c.name), 'L’histoire de ' + T(c.name) + ' commence'][LI]), 3500);
   };
   $('cont').onclick = async () => {
     goLandscape();
@@ -1645,7 +1645,7 @@ async function start() {
     const keys = [...base]; for (const t of [1, 2]) { const tm = S.teams[t]; for (let k = 0; k < 6; k++) keys.push('p' + pad(CULTURES[tm.cul].spr + k)); if (tm.nat != null) for (let k = 0; k < 7; k++) keys.push('b' + pad(NATIONS[tm.nat].b + k)); if (tm.nat3 != null) for (let k = 0; k < 7; k++) keys.push('i' + pad3(IRON[tm.nat3].i + k)); }
     await preload(keys, f => $('bar').style.width = Math.round(f * 100) + '%');
     buildGround(); reveal();
-    $('load').hidden = true; $('game').hidden = false; document.body.classList.add('playing'); resize(); ui(true); hudTop();
+    hoverXY = null; $('load').hidden = true; $('game').hidden = false; document.body.classList.add('playing'); resize(); ui(true); hudTop();
   };
   $('menuBtn').onclick = () => {
     paused = true;
