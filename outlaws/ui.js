@@ -1,6 +1,6 @@
 // NEON OUTLAWS · UI: language, input, HUD, minimap, sound, menus, boot
 'use strict';
-let LANG = 'ko'; try { LANG = (localStorage.getItem('quxo-lang') || navigator.language || 'ko').startsWith('ko') ? 'ko' : 'en'; } catch {}
+let LANG = 'en'; try { const l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('quxo-lang') || navigator.language || 'en'; LANG = ['ko', 'ja', 'es', 'fr'].find(x => l.toLowerCase().startsWith(x)) || (/^zh/i.test(l) ? 'zh-Hans' : 'en'); } catch {}
 const STR = {
   ko: { bailUsed: n => `🪪 보석 카드로 바로 풀려났어요 · 남은 카드 ${n}장`, bailHave: n => `가진 카드 ${n}장`, priceUp: p => `1월 1일부터 ${p} QUXO`, bustedTip: '💡 보석 카드가 있으면 벌금 없이 풀려나요 (NEON MART › QUXO)', start: '게임 시작', cont: '이어하기', newGame: '처음부터', howto: '조작법', beta: '테스트 중', tagline: '네온 도시를 질주하라. 미션을 깨고, 경찰을 따돌리고, 차를 모아라.',
     enterHint: '「타기」 버튼(PC: E)을 누르면 차에 타요', wreckedHint: '차가 망가졌어요. E / 「내리기」 버튼으로 내리세요',
@@ -58,7 +58,7 @@ const STR = {
     race2need1: 'Story races need 1st place', retry: 'Go back to Luna (⭐) to retry', legend: 'CITY LEGEND', legendSub: 'Story complete! The city is yours', newChapter: 'New chapter · head to the ⭐ on the map', opened: 'New district open',
     lvUp: n => `Level up! Bonus +$${n}`, needLv: n => `Unlocks at level ${n}`, notNow: 'Not right now', sell: 'Sell', sellQ: n => `Sell this car for $${n}?`, hiddenIn: d => `Somewhere in ${d}`,
     story: 'Story', daily: 'Daily challenges', ach: 'Achievements', stats: 'Stats', lv: 'Level', storyProg: (a, b) => `Story ${a}/${b}`, storyNext: 'Next mission', storyEnd: 'You finished the story!',
-    stMiss: 'Missions passed', stWins: 'Race wins', stTaxi: 'Taxi fares', stKm: 'Distance', stBust: 'Busted', stDrift: 'Best drift', reset: 'Resets daily at midnight (KST)',
+    stMiss: 'Missions passed', stWins: 'Race wins', stTaxi: 'Taxi fares', stKm: 'Distance', stBust: 'Busted', stDrift: 'Best drift', reset: 'Resets daily at 15:00 UTC',
     go: 'Start', later: 'Later', noCops: 'You can’t store police cars', alreadyOwned: 'Already yours', garageFull: 'Garage is full (12)', rareStored: '⭐ Rare car collected! Bonus +$500', stored: 'Stored in your garage',
     noCash: 'Not enough cash', bought: n => `Bought ${n}!`, storeFirst: 'Store this car first to make it yours', noDamage: 'Nothing to repair',
     owned: 'Yours', notOwned: 'Not yours', store: 'Store this car', repair: 'Repair', myCars: 'My garage', takeOut: 'Drive it', spd: 'Speed', acc: 'Accel',
@@ -67,7 +67,7 @@ const STR = {
     bag: 'Bag', tabInv: '🎒 Bag', tabShop: '🛒 Shop', tabStyle: '🎨 Style', itUse: 'Items', itUseBtn: 'Use', itWeapon: 'Weapons', itEquip: 'Equip', itEquipped: 'Equipped', itOwned: 'Owned', itConsum: 'Consumables', itMax: n => `Max ${n} of each`, itFistNote: 'Default · 3 hits for a K.O.',
     itBoxNote: '🎁 items only come from gift boxes found on the street.', itBoxOnly: 'Only from gift boxes (🎁)', itNeedCar: 'Use it while driving', itNoCops: 'You are not wanted right now', itBribed: '💵 The bribe worked! Wanted cleared',
     itFixed: 'Car repaired +40%', itFull: 'Boost full!', itStarDown: 'A wanted star will drop soon', itRare: 'Rare style item!',
-    shItems: '🧰 Supplies', shWeap: '🏏 Weapons', shStyle: '🎨 Style', shLeave: 'Leave shop', shDeal: 'TODAY’S DEAL', shDealNote: 'changes daily at midnight KST', shFull: 'Full', shWeapNote: 'Switch weapons from your bag (🎒).', shStyleNote: 'Purchases are equipped right away. 🎁 styles only come from gift boxes.',
+    shItems: '🧰 Supplies', shWeap: '🏏 Weapons', shStyle: '🎨 Style', shLeave: 'Leave shop', shDeal: 'TODAY’S DEAL', shDealNote: 'changes daily at 15:00 UTC', shFull: 'Full', shWeapNote: 'Switch weapons from your bag (🎒).', shStyleNote: 'Purchases are equipped right away. 🎁 styles only come from gift boxes.',
     itStyleNote: '🛒 items are sold at NEON MART, 🎁 items come from gift boxes.', itAtShop: 'Buy it at a NEON MART (🛒 on the map)', shopHint: '🛒 NEON MART · stop to go in',
     qxTitle: 'QUXO Shop', qxSub: 'Limited items you buy with QUXO', qxDemo: 'Test build: try it with a test wallet, no real coins are spent.', qxConnected: w => `Connected: ${w}`, qxDisconnect: 'Disconnect', qxRefresh: 'Refresh',
     qxConnectNote: 'Connect a wallet to buy with QUXO. The game itself is free without a wallet.', qxTestWallet: 'Connect test wallet', qxLoading: 'Loading…', qxOdds: 'Odds', qxOddsCos: s => `8 rare styles: ${s}. A duplicate turns into $3,000.`,
@@ -80,7 +80,7 @@ const STR = {
     talk: 'Luna ⭐', tutSub: 'Find the ⭐ (Luna) on the map to start the story',
     help: '<b>PC</b> · Move/drive WASD·arrows · Get in/out E · Punch (on foot) F or Space · Drift Space · Boost/run Shift · Pause Esc<br><b>Phone</b> · Drag the left circle where you want to go · Right buttons say what they do (on foot: Get in·Punch·Run / driving: Get out·Brake·Boost·Drift)<br>Punched people fall, get up and run. Cops who see it raise your wanted level, and some tough guys (💢) fight back.',
     note: 'The game is free. In-game cash ($) stays in the game and cannot be turned into QUXO. NEON MART’s 💎 tab sells limited items for QUXO.' } };
-function L(k, ...a) { const v = (STR[LANG] || STR.en)[k]; return typeof v === 'function' ? v(...a) : (v ?? k); }
+function L(k, ...a) { const n = lxi(); if (n >= 0) { if (LX_O[k]) return LX_O[k][n]; if (LX_S[k]) return LX_S[k][n].replace(/\{(\d)\}/g, (m, i) => typeof a[i] === 'number' ? a[i].toLocaleString('en-US') : a[i]); } const v = (STR[LANG] || STR.en)[k]; return typeof v === 'function' ? v(...a) : (v ?? k); }
 const $ = id => document.getElementById(id);
 
 // ---------- input ----------
@@ -124,7 +124,7 @@ function setMissionText(t) { $('mtext').textContent = t; $('mission').classList.
 function showOffer(m) {
   if (m.type === 'garage') return;
   let t, d;
-  if (m.type === 'story') { const cur = storyCur(); if (!cur) return; const tx = cur.m[LANG] || cur.m.en; t = '⭐ ' + (cur.ch.title[LANG] || cur.ch.title.en) + ' · ' + tx[0]; d = '“' + tx[1] + '” · $' + cur.m.pay.toLocaleString(); }
+  if (m.type === 'story') { const cur = storyCur(); if (!cur) return; const tx = T2(cur.m); t = '⭐ ' + T2(cur.ch.title) + ' · ' + tx[0]; d = '“' + tx[1] + '” · $' + cur.m.pay.toLocaleString(); }
   else [t, d] = L('offer')[m.type];
   $('oTitle').textContent = t; $('oDesc').textContent = d; $('offer').classList.add('on');
   $('oGo').onclick = () => startMission(m.type); $('oNo').onclick = () => { hideOffer(); offerCool = 6; };
@@ -209,10 +209,10 @@ function togglePause() {
 function renderInfo() {
   const K = LANG === 'ko', lv = save.lv || 1, cur = storyCur(), D = dailies();
   let h = `<div class="ilv"><b>${L('lv')} ${lv}</b><div class="bar wide"><i style="width:${Math.min(100, (save.xp || 0) / xpNeed(lv) * 100)}%;background:#ffd23b"></i></div><small>${save.xp || 0} / ${xpNeed(lv)} XP</small></div>`;
-  h += `<h4>⭐ ${L('story')} · ${L('storyProg', storyDoneCount(), STORY_TOTAL)}</h4><p class="gnote">${cur ? (cur.ch.title[LANG] || cur.ch.title.en) + ' · ' + L('storyNext') + ': ' + (cur.m[LANG] || cur.m.en)[0] : L('storyEnd')}</p>`;
-  h += `<p class="gnote">${DISTRICTS.map((d, i) => (unlocked[i] ? '🔓 ' : '🔒 ') + (d[LANG] || d.en)).join(' · ')}</p>`;
-  h += `<h4>📅 ${L('daily')}</h4>` + D.ids.map(id => { const c = DAILY_POOL.find(x => x.id === id), p = Math.min(c.n, Math.round(D.prog[id] || 0)), done = D.done.includes(id); return `<div class="dly ${done ? 'ok' : ''}"><span>${done ? '✅' : '⬜'} ${K ? c.ko : c.en}</span><small>${done ? 'DONE' : p.toLocaleString() + ' / ' + c.n.toLocaleString()} · $${c.cash}</small></div>`; }).join('') + `<p class="gnote">${L('reset')}</p>`;
-  h += `<h4>🏆 ${L('ach')} (${(save.ach || []).length}/${ACH.length})</h4><div class="achs">` + ACH.map(([id, ko, en]) => `<span class="${(save.ach || []).includes(id) ? 'got' : ''}">${K ? ko : en}</span>`).join('') + '</div>';
+  h += `<h4>⭐ ${L('story')} · ${L('storyProg', storyDoneCount(), STORY_TOTAL)}</h4><p class="gnote">${cur ? T2(cur.ch.title) + ' · ' + L('storyNext') + ': ' + T2(cur.m)[0] : L('storyEnd')}</p>`;
+  h += `<p class="gnote">${DISTRICTS.map((d, i) => (unlocked[i] ? '🔓 ' : '🔒 ') + T2(d)).join(' · ')}</p>`;
+  h += `<h4>📅 ${L('daily')}</h4>` + D.ids.map(id => { const c = DAILY_POOL.find(x => x.id === id), p = Math.min(c.n, Math.round(D.prog[id] || 0)), done = D.done.includes(id); return `<div class="dly ${done ? 'ok' : ''}"><span>${done ? '✅' : '⬜'} ${T2(c)}</span><small>${done ? 'DONE' : p.toLocaleString() + ' / ' + c.n.toLocaleString()} · $${c.cash}</small></div>`; }).join('') + `<p class="gnote">${L('reset')}</p>`;
+  h += `<h4>🏆 ${L('ach')} (${(save.ach || []).length}/${ACH.length})</h4><div class="achs">` + ACH.map(([id, ko, en]) => `<span class="${(save.ach || []).includes(id) ? 'got' : ''}">${P2([ko, en])}</span>`).join('') + '</div>';
   const st = save.stats;
   h += `<h4>📊 ${L('stats')}</h4><div class="sts"><span>${L('stMiss')} <b>${st.missions || 0}</b></span><span>${L('stWins')} <b>${st.wins || 0}</b></span><span>${L('stTaxi')} <b>${st.taxi || 0}</b></span><span>${L('stKm')} <b>${(st.km || 0).toFixed(1)} km</b></span><span>${L('stDrift')} <b>${(st.driftBest || 0).toLocaleString()}</b></span><span>${L('stBust')} <b>${st.busted || 0}</b></span></div>`;
   $('info').innerHTML = h;
@@ -239,7 +239,7 @@ function boot() {
   const has = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; } })();
   $('tStart').textContent = has ? L('cont') : L('start');
   $('tNew').hidden = !has;
-  $('tStart').onclick = () => begin(false); $('tNew').onclick = () => { if (confirm(LANG === 'ko' ? '진행 상황을 지우고 처음부터 할까요?' : 'Erase progress and start over?')) begin(true); };
+  $('tStart').onclick = () => begin(false); $('tNew').onclick = () => { if (confirm(P2(['진행 상황을 지우고 처음부터 할까요?', 'Erase progress and start over?']))) begin(true); };
   $('lang').value = LANG; $('lang').onchange = e => { LANG = e.target.value; try { localStorage.setItem('quxo-lang', LANG); } catch {} applyLang(); $('tStart').textContent = has ? L('cont') : L('start'); };
   $('bPause').onclick = togglePause; $('pResume').onclick = togglePause;
   $('pTitle').onclick = () => { persist(); location.reload(); };

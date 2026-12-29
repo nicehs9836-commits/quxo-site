@@ -480,7 +480,7 @@ function frame(now) {
     stepMission(dt);
     stepDrift(dt);
     if (player.car) { const km = player.car.speed * dt / 33120; save.stats.km = (save.stats.km || 0) + km; kmAcc += km; if (kmAcc >= .5) { ev('km', kmAcc); kmAcc = 0; } if (player.car.boost) { nosAcc += dt; if (nosAcc >= 1) { ev('nitro', 1); nosAcc -= 1; } } }
-    const dn = distOfXY(me().x, me().y); if (dn !== curDist) { curDist = dn; toast('📍 ' + (DISTRICTS[dn][LANG] || DISTRICTS[dn].en), 1600); }
+    const dn = distOfXY(me().x, me().y); if (dn !== curDist) { curDist = dn; toast('📍 ' + T2(DISTRICTS[dn]), 1600); }
     for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t -= dt; p.y -= 40 * dt; if (p.t <= 0) pops.splice(i, 1); }
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) parts.splice(i, 1); }
     for (const c of cars) { c.x = Math.max(20, Math.min(W * T - 20, c.x)); c.y = Math.max(20, Math.min(H * T - 20, c.y)); }

@@ -29,7 +29,7 @@ function invInit() {
 }
 invInit();
 const cosSwatch = col => col === 'rainbow' || col === 'holo' ? 'linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a4f)' : col === 'quxo' ? 'linear-gradient(90deg,#ffcd3c 50%,#3cf0ff 50%)' : !col ? 'transparent' : col.startsWith('rgba') ? col + '1)' : col;
-const T2 = (o) => LANG === 'ko' ? o.ko : o.en;
+const T2 = o => LANG === 'ko' ? o.ko : Array.isArray(o.en) ? o.en.map(X2) : X2(o.en);
 const cosVal = (slot) => (COS[slot].find(c => c[0] === save.cos[slot]) || COS[slot][0])[1];
 const weapon = () => WEAPONS[save.weapon] || WEAPONS.fist;
 
@@ -96,7 +96,7 @@ function openBox() {
   const locked = []; for (const slot in COS) for (const [id, , price] of COS[slot]) if (price === -1 && !save.cos.owned.includes(slot + ':' + id)) locked.push([slot, id]);
   if (r < .18 && locked.length) {
     const [slot, id] = pick(locked); save.cos.owned.push(slot + ':' + id);
-    bigMsg('🎁 ' + L('itRare'), `${T2({ ko: COS_SLOT[slot][0], en: COS_SLOT[slot][1] })} · ${COS_NAMES[id][LANG === 'ko' ? 0 : 1]}`, '#ffd23b', 2800);
+    bigMsg('🎁 ' + L('itRare'), `${P2(COS_SLOT[slot])} · ${P2(COS_NAMES[id])}`, '#ffd23b', 2800);
     return '🎁 ' + L('itRare');
   }
   if (r < .45) { const v = 300 + Math.floor(Math.random() * 500); save.cash += v; return '🎁 💰 +$' + v; }
@@ -194,14 +194,14 @@ function renderBag(tab) {
   let h = '';
   if (tab === 'inv') {
     h += `<h4>${L('itUse')}</h4><div class="glist">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it); return `<div class="gitem ${n ? '' : 'dim'}">${icoHtml(it)}${nm} <span class="cnt">×${n}</span><small>${ds}</small><span class="grow2"><button ${n ? '' : 'disabled'} onclick="if(useItem('${id}'))closeBag();else renderBag('inv')">${L('itUseBtn')}</button></span></div>`; }).join('') + '</div>';
-    h += `<h4>${L('itWeapon')}</h4><div class="glist">` + save.weapons.map(id => { const w = WEAPONS[id], on = save.weapon === id; return `<div class="gitem ${on ? 'sel' : ''}">${icoHtml(w)}${K ? w.ko : w.en}<small>${w.kd ? w.kd[K ? 0 : 1] : L('itFistNote')}</small><span class="grow2"><button ${on ? 'disabled' : ''} onclick="save.weapon='${id}';persist();btnMode='';renderBag('inv')">${on ? L('itEquipped') : L('itEquip')}</button></span></div>`; }).join('') + '</div>';
+    h += `<h4>${L('itWeapon')}</h4><div class="glist">` + save.weapons.map(id => { const w = WEAPONS[id], on = save.weapon === id; return `<div class="gitem ${on ? 'sel' : ''}">${icoHtml(w)}${T2(w)}<small>${w.kd ? P2(w.kd) : L('itFistNote')}</small><span class="grow2"><button ${on ? 'disabled' : ''} onclick="save.weapon='${id}';persist();btnMode='';renderBag('inv')">${on ? L('itEquipped') : L('itEquip')}</button></span></div>`; }).join('') + '</div>';
   } else {
     for (const slot of ['hood', 'glow', 'smoke']) {
-      h += `<h4>${COS_SLOT[slot][K ? 0 : 1]}</h4><div class="chips">` + COS[slot].map(([id, col, price]) => {
+      h += `<h4>${P2(COS_SLOT[slot])}</h4><div class="chips">` + COS[slot].map(([id, col, price]) => {
         const got = save.cos.owned.includes(slot + ':' + id), on = save.cos[slot] === id;
         const sw = cosSwatch(col);
         const tag = on ? '✓' : got ? '' : price === -1 ? '🎁' : price === -2 ? '💎' : '🛒';
-        return `<button class="chip ${on ? 'on' : ''} ${got ? '' : 'lock'}" onclick="cosPick('${slot}','${id}')"><i style="background:${sw}"></i>${COS_NAMES[id][K ? 0 : 1]}<small>${tag}</small></button>`;
+        return `<button class="chip ${on ? 'on' : ''} ${got ? '' : 'lock'}" onclick="cosPick('${slot}','${id}')"><i style="background:${sw}"></i>${P2(COS_NAMES[id])}<small>${tag}</small></button>`;
       }).join('') + '</div>';
     }
     h += `<p class="gnote">${L('itStyleNote')}</p>`;
@@ -209,7 +209,7 @@ function renderBag(tab) {
   $('bagBody').innerHTML = h;
 }
 function buyItem(id) { const pr = priceOf('item', id); if (save.cash < pr || (save.inv[id] || 0) >= ITEM_MAX) return; save.cash -= pr; save.inv[id] = (save.inv[id] || 0) + 1; sfx('cash'); persist(); renderShop('items'); }
-function buyWeapon(id) { const w = WEAPONS[id], pr = priceOf('weapon', id); if (save.cash < pr || (save.lv || 1) < w.lv || save.weapons.includes(id)) return; save.cash -= pr; save.weapons.push(id); save.weapon = id; btnMode = ''; sfx('cash'); persist(); toast(w.ico + ' ' + (LANG === 'ko' ? w.ko : w.en) + ' · ' + L('itEquipped')); renderShop('weapons'); }
+function buyWeapon(id) { const w = WEAPONS[id], pr = priceOf('weapon', id); if (save.cash < pr || (save.lv || 1) < w.lv || save.weapons.includes(id)) return; save.cash -= pr; save.weapons.push(id); save.weapon = id; btnMode = ''; sfx('cash'); persist(); toast(w.ico + ' ' + T2(w) + ' · ' + L('itEquipped')); renderShop('weapons'); }
 function cosPick(slot, id) {
   const row = COS[slot].find(c => c[0] === id), key = slot + ':' + id;
   if (!save.cos.owned.includes(key)) { toast(row[2] === -1 ? L('itBoxOnly') : row[2] === -2 ? L('qxOnly') : L('itAtShop')); return; }
@@ -228,7 +228,7 @@ let shopTab = 'items', shopWasPaused = false;
 function openShop() {
   if (!$('title').hidden || !$('garage').hidden || !$('pause').hidden || !$('bag').hidden) return;
   shopWasPaused = paused; paused = true; $('shop').hidden = false;
-  $('clerk').textContent = '“' + pick(CLERK[LANG === 'ko' ? 'ko' : 'en']) + '”'; renderShop(shopTab); sfx('door');
+  $('clerk').textContent = '“' + pick(T2(CLERK)) + '”'; renderShop(shopTab); sfx('door');
 }
 function closeShop() { $('shop').hidden = true; paused = shopWasPaused; last = performance.now(); }
 function renderShop(tab) {
@@ -236,21 +236,21 @@ function renderShop(tab) {
   if (tab === 'quxo') { document.querySelectorAll('#shop [data-stab]').forEach(b => b.classList.toggle('on', b.dataset.stab === tab)); $('shopCash').textContent = '$' + save.cash.toLocaleString(); return qOpenTab(); } const K = LANG === 'ko', lv = save.lv || 1, [dk, di] = todayDeal();
   document.querySelectorAll('#shop [data-stab]').forEach(b => b.classList.toggle('on', b.dataset.stab === tab));
   $('shopCash').textContent = '$' + save.cash.toLocaleString();
-  const dObj = dk === 'item' ? ITEMS[di] : WEAPONS[di], dName = dk === 'item' ? T2(dObj)[0] : (K ? dObj.ko : dObj.en);
+  const dObj = dk === 'item' ? ITEMS[di] : WEAPONS[di], dName = dk === 'item' ? T2(dObj)[0] : T2(dObj);
   let h = `<div class="deal"><img src="art/${dObj.img}.webp?v=1" alt=""><div><b>${L('shDeal')}</b><span>${dName}</span><small><s>$${dObj.price.toLocaleString()}</s> → $${priceOf(dk, di).toLocaleString()} · ${L('shDealNote')}</small></div></div>`;
   const card = (img, name, desc, badge, btn, dis, act, deal) => `<div class="scard ${deal ? 'hot' : ''}">${deal ? '<i class="tag">-30%</i>' : ''}<div class="sart"><img src="art/${img}.webp?v=1" alt=""></div><b>${name}</b>${badge ? `<span class="cnt">${badge}</span>` : ''}<small>${desc}</small><button ${dis ? 'disabled' : ''} onclick="${act}">${btn}</button></div>`;
   if (tab === 'items') {
-    h += `<div class="sgrid">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it), pr = priceOf('item', id), full = n >= ITEM_MAX; return card(it.img, nm, ds, (K ? '보유 ' : 'Have ') + n + '/' + ITEM_MAX, full ? L('shFull') : '$' + pr.toLocaleString(), full || save.cash < pr, `buyItem('${id}')`, dk === 'item' && di === id); }).join('') + '</div>';
+    h += `<div class="sgrid">` + Object.entries(ITEMS).map(([id, it]) => { const n = save.inv[id] || 0, [nm, ds] = T2(it), pr = priceOf('item', id), full = n >= ITEM_MAX; return card(it.img, nm, ds, P2(['보유 ', 'Have ']) + n + '/' + ITEM_MAX, full ? L('shFull') : '$' + pr.toLocaleString(), full || save.cash < pr, `buyItem('${id}')`, dk === 'item' && di === id); }).join('') + '</div>';
   } else if (tab === 'weapons') {
-    h += `<div class="sgrid">` + Object.entries(WEAPONS).filter(([id]) => id !== 'fist').map(([id, w]) => { const got = save.weapons.includes(id), lock = lv < w.lv, pr = priceOf('weapon', id); return card(w.img, K ? w.ko : w.en, w.kd[K ? 0 : 1], got ? L('itOwned') : '', got ? L('itOwned') : lock ? '🔒 Lv ' + w.lv : '$' + pr.toLocaleString(), got || lock || save.cash < pr, `buyWeapon('${id}')`, dk === 'weapon' && di === id); }).join('') + '</div>';
+    h += `<div class="sgrid">` + Object.entries(WEAPONS).filter(([id]) => id !== 'fist').map(([id, w]) => { const got = save.weapons.includes(id), lock = lv < w.lv, pr = priceOf('weapon', id); return card(w.img, T2(w), P2(w.kd), got ? L('itOwned') : '', got ? L('itOwned') : lock ? '🔒 Lv ' + w.lv : '$' + pr.toLocaleString(), got || lock || save.cash < pr, `buyWeapon('${id}')`, dk === 'weapon' && di === id); }).join('') + '</div>';
     h += `<p class="gnote">${L('shWeapNote')}</p>`;
   } else {
     for (const slot of ['hood', 'glow', 'smoke']) {
-      h += `<h4>${COS_SLOT[slot][K ? 0 : 1]}</h4><div class="chips">` + COS[slot].filter(r => r[2] !== 0).map(([id, col, price]) => {
+      h += `<h4>${P2(COS_SLOT[slot])}</h4><div class="chips">` + COS[slot].filter(r => r[2] !== 0).map(([id, col, price]) => {
         const got = save.cos.owned.includes(slot + ':' + id);
         const sw = cosSwatch(col);
         const tag = got ? '✓' : price === -1 ? '🎁' : price === -2 ? '💎' : '$' + price.toLocaleString();
-        return `<button class="chip ${got ? 'on' : ''} ${price === -1 && !got ? 'lock' : ''}" onclick="buyCos('${slot}','${id}')"><i style="background:${sw}"></i>${COS_NAMES[id][K ? 0 : 1]}<small>${tag}</small></button>`;
+        return `<button class="chip ${got ? 'on' : ''} ${price === -1 && !got ? 'lock' : ''}" onclick="buyCos('${slot}','${id}')"><i style="background:${sw}"></i>${P2(COS_NAMES[id])}<small>${tag}</small></button>`;
       }).join('') + '</div>';
     }
     h += `<p class="gnote">${L('shStyleNote')}</p>`;
@@ -263,5 +263,5 @@ function buyCos(slot, id) {
   if (row[2] === -1) { toast(L('itBoxOnly')); return; }
   if (row[2] === -2) { renderShop('quxo'); return; }
   if (save.cash < row[2]) { toast(L('noCash')); return; }
-  save.cash -= row[2]; save.cos.owned.push(key); save.cos[slot] = id; sfx('cash'); persist(); toast('🎨 ' + COS_NAMES[id][LANG === 'ko' ? 0 : 1] + ' · ' + L('itEquipped')); renderShop('style');
+  save.cash -= row[2]; save.cos.owned.push(key); save.cos[slot] = id; sfx('cash'); persist(); toast('🎨 ' + P2(COS_NAMES[id]) + ' · ' + L('itEquipped')); renderShop('style');
 }

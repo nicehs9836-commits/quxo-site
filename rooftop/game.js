@@ -3,7 +3,7 @@
 const W = 540, H = 960, FIELD = 730;
 const RX = 120, RY = 270, RS = 300, CX = RX + RS / 2, CY = RY + RS / 2;
 const GX = 130, GY = 280, CS = 56, GN = 5;
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), _ = window.RDT;
 const cv = $('cv'), ctx = cv.getContext('2d');
 const A = window.ART, ZM = A.zombie;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -172,7 +172,7 @@ function waveList(n) {
 function startWave() {
   S.wave++; saveRun();
   G.q = waveList(S.wave); G.waveTotal = G.q.length; G.waveKilled = 0; G.waveOn = true; G.spawnT = .5;
-  banner(`WAVE ${S.wave}`, S.wave % 10 === 0 ? '⚠ 거대 좀비 출현!' : `좀비 ${G.waveTotal}마리`);
+  banner(`WAVE ${S.wave}`, S.wave % 10 === 0 ? _('⚠ 거대 좀비 출현!') : _('좀비 {0}마리', G.waveTotal));
   if (S.wave % 10 === 0) sfx('alarm');
   updHud();
 }
@@ -243,7 +243,7 @@ function update(dt) {
   if (!G.waveOn) { G.nextT -= dt; if (G.nextT <= 0) startWave(); }
   else {
     if (G.q.length) { G.spawnT -= dt; if (G.spawnT <= 0) { const n = S.wave, horde = Math.random() < Math.min(.35, .08 + n * .015) ? Math.floor(rnd(3, 6 + n * .15)) : 1; for (let i = 0; i < horde && G.q.length; i++) spawn(G.q.shift()); G.spawnT = Math.max(.22, 1.35 - n * .045) * rnd(.6, 1.3) * (horde > 1 ? 2 : 1); } }
-    else if (!G.zs.length) { G.waveOn = false; G.nextT = 4; const bonus = 20 + S.wave * 6; S.gold += bonus; banner('웨이브 클리어!', `보너스 +${bonus} 💰`); sfx('buy'); }
+    else if (!G.zs.length) { G.waveOn = false; G.nextT = 4; const bonus = 20 + S.wave * 6; S.gold += bonus; banner(_('웨이브 클리어!'), _('보너스 +{0} 💰', bonus)); sfx('buy'); }
   }
   // fade blood decals
   G.dfade = (G.dfade || 0) + dt; if (G.dfade > .5) { G.dfade = 0; dctx.globalCompositeOperation = 'destination-out'; dctx.fillStyle = 'rgba(0,0,0,.06)'; dctx.fillRect(0, 0, W, H); dctx.globalCompositeOperation = 'source-over'; }
@@ -513,8 +513,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 function freeCell() { const free = []; for (let i = 0; i < GN * GN; i++) if (!S.cells[i]) free.push(i); if (!free.length) return -1; free.sort((a, b) => { const [ax, ay] = cellXY(a), [bx, by] = cellXY(b); return (Math.abs(bx - CX) + Math.abs(by - CY)) - (Math.abs(ax - CX) + Math.abs(ay - CY)); }); return free[0]; }
 function rollGrade() { let r = Math.random(); for (let g = 0; g < 4; g++) { if (r < ODDS[g]) return g; r -= ODDS[g]; } return 0; }
 function doDraw() {
-  const c = drawCost(); if (S.gold < c) { toast('금화가 부족해요'); return; }
-  const cell = freeCell(); if (cell < 0) { toast('빈칸이 없어요. 합성하거나 판매하세요'); return; }
+  const c = drawCost(); if (S.gold < c) { toast(_('금화가 부족해요')); return; }
+  const cell = freeCell(); if (cell < 0) { toast(_('빈칸이 없어요. 합성하거나 판매하세요')); return; }
   S.gold -= c; S.draws++;
   const g = rollGrade(), list = BY_G[g], t = list[Math.floor(Math.random() * list.length)];
   S.cells[cell] = { k: 'sol', t, cd: .3 }; showGacha(t, g === 3 ? 'legend' : 'buy');
@@ -524,21 +524,21 @@ function merge(a, b) {
   const u = S.cells[a], g = SOL[u.t].g + 1, list = BY_G[g], t = list[Math.floor(Math.random() * list.length)];
   S.cells[a] = null; S.cells[b] = { k: 'sol', t, cd: .3 };
   const [x, y] = cellXY(b); for (let i = 0; i < 18; i++) { const an = rnd(0, 7), v = rnd(60, 180); part(x, y, Math.cos(an) * v, Math.sin(an) * v, GRADE[g].c, rnd(.3, .7), rnd(2, 4)); }
-  showGacha(t, g === 3 ? 'legend' : 'merge', '합성 성공!'); closePop();
+  showGacha(t, g === 3 ? 'legend' : 'merge', _('합성 성공!')); closePop();
 }
 function showGacha(t, snd, head) {
   const d = SOL[t], g = GRADE[d.g]; sfx(snd);
-  const el = $('gacha'); el.firstElementChild.innerHTML = `${head ? `<div style="font-size:1.6cqh;color:#ffd24a">${head}</div>` : ''}<img src="art/c_${d.spr}.png"><span style="color:${g.c}">[${g.n}] ${d.n}</span>`;
+  const el = $('gacha'); el.firstElementChild.innerHTML = `${head ? `<div style="font-size:1.6cqh;color:#ffd24a">${head}</div>` : ''}<img src="art/c_${d.spr}.png"><span style="color:${g.c}">[${_(g.n)}] ${_(d.n)}</span>`;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(showGacha.t); showGacha.t = setTimeout(() => el.classList.remove('show'), d.g >= 2 ? 1300 : 800);
 }
 function placeTower(c) {
-  const d = TOW[placing]; if (S.gold < d.cost) { toast('금화가 부족해요'); placing = null; renderBuild(); return; }
+  const d = TOW[placing]; if (S.gold < d.cost) { toast(_('금화가 부족해요')); placing = null; renderBuild(); return; }
   S.gold -= d.cost; S.cells[c] = { k: 'tow', t: placing, lv: 1, spent: d.cost, cd: .3 }; sfx('place'); updHud();
   if (S.gold < d.cost) { placing = null; } renderBuild();
 }
 function airstrike() {
-  if (S.airT > 0) { toast(`공습 준비 중 (${Math.ceil(S.airT)}초)`); return; }
-  if (!G.zs.length) { toast('좀비가 없어요'); return; }
+  if (S.airT > 0) { toast(_('공습 준비 중 ({0}초)', Math.ceil(S.airT))); return; }
+  if (!G.zs.length) { toast(_('좀비가 없어요')); return; }
   // densest row/col
   let best = null, bc = -1;
   for (const vert of [0, 1]) for (let l = 40; l <= (vert ? W - 40 : FIELD - 20); l += 20) { let c = 0; for (const z of G.zs) if (Math.abs((vert ? z.x : z.y) - l) < 45 && (vert ? z.y : z.x) > -10 && (vert ? z.y < FIELD : z.x < W + 10)) c += z.t === 'boss' ? 6 : z.t === 'brute' ? 3 : 1; if (c > bc) { bc = c; best = { vert, l }; } }
@@ -547,9 +547,9 @@ function airstrike() {
 }
 function sellCell(i) {
   const u = S.cells[i]; if (!u) return; const v = u.k === 'sol' ? SELL_SOL[SOL[u.t].g] : Math.round(u.spent * .6);
-  S.gold += v; S.cells[i] = null; sfx('coin'); closePop(); updHud(); toast(`+${v} 💰 판매`);
+  S.gold += v; S.cells[i] = null; sfx('coin'); closePop(); updHud(); toast(_('+{0} 💰 판매', v));
 }
-function upTower(i) { const u = S.cells[i]; if (!u || u.lv >= 5) return; const c = upCost(u.t, u.lv + 1); if (S.gold < c) { toast('금화가 부족해요'); return; } S.gold -= c; u.spent += c; u.lv++; sfx('buy'); const [x, y] = cellXY(i); for (let k = 0; k < 12; k++) { const a = rnd(0, 7); part(x, y, Math.cos(a) * 120, Math.sin(a) * 120, '#ffd24a', .5, 3); } openPop(i); updHud(); }
+function upTower(i) { const u = S.cells[i]; if (!u || u.lv >= 5) return; const c = upCost(u.t, u.lv + 1); if (S.gold < c) { toast(_('금화가 부족해요')); return; } S.gold -= c; u.spent += c; u.lv++; sfx('buy'); const [x, y] = cellXY(i); for (let k = 0; k < 12; k++) { const a = rnd(0, 7); part(x, y, Math.cos(a) * 120, Math.sin(a) * 120, '#ffd24a', .5, 3); } openPop(i); updHud(); }
 function autoMerge(i) { const u = S.cells[i]; for (let j = 0; j < GN * GN; j++) { const o = S.cells[j]; if (j !== i && o && o.k === 'sol' && o.t === u.t) { merge(j, i); return; } } }
 
 /* ================= popups / UI ================= */
@@ -559,20 +559,20 @@ function openPop(i) {
   if (u.k === 'sol') {
     const d = SOL[u.t], g = GRADE[d.g];
     const mate = S.cells.some((o, j) => j !== i && o && o.k === 'sol' && o.t === u.t) && d.g < 3;
-    h = `<b class="n" style="color:${g.c}">[${g.n}] ${d.n}</b><div class="st">피해 ${Math.round(d.dmg * trainMul())}${d.pel ? '×' + d.pel : ''} · 사거리 ${d.r > 900 ? '무제한' : d.r}${d.splash ? ' · 범위 공격' : ''}${d.pierce ? ' · 관통' : ''}<br>${d.g < 3 ? '같은 병사를 끌어다 겹치면 상위 등급으로 합성돼요' : '최고 등급이에요'}</div>
-    <div class="row">${d.g < 3 ? `<button data-p="merge" ${mate ? '' : 'disabled'}>✨ 합성</button>` : ''}<button class="g" data-p="sell">판매 +${SELL_SOL[d.g]}</button></div>`;
+    h = `<b class="n" style="color:${g.c}">[${_(g.n)}] ${_(d.n)}</b><div class="st">${_('피해 {0}', Math.round(d.dmg * trainMul()) + (d.pel ? '×' + d.pel : ''))} · ${_('사거리 {0}', d.r > 900 ? _('무제한') : d.r)}${d.splash ? ' · ' + _('범위 공격') : ''}${d.pierce ? ' · ' + _('관통') : ''}<br>${_(d.g < 3 ? '같은 병사를 끌어다 겹치면 상위 등급으로 합성돼요' : '최고 등급이에요')}</div>
+    <div class="row">${d.g < 3 ? `<button data-p="merge" ${mate ? '' : 'disabled'}>${_('✨ 합성')}</button>` : ''}<button class="g" data-p="sell">${_('판매 +{0}', SELL_SOL[d.g])}</button></div>`;
   } else {
     const d = TOW[u.t], L = tLv(u.t, u.lv), N = u.lv < 5 ? tLv(u.t, u.lv + 1) : null, c = u.lv < 5 ? upCost(u.t, u.lv + 1) : 0;
-    const stat = L => u.t === 'frost' ? `감속 ${Math.round(L.slow * 100)}% · 사거리 ${Math.round(L.r)}` : u.t === 'tesla' ? `피해 ${Math.round(L.dmg)} · 연쇄 ${L.chain} · 사거리 ${Math.round(L.r)}` : u.t === 'flame' ? `초당 피해 ${Math.round(L.dmg)} · 사거리 ${Math.round(L.r)}` : `피해 ${Math.round(L.dmg)} · 사거리 ${Math.round(L.r)}`;
-    h = `<b class="n">${d.n} <span style="color:#ffd24a">Lv ${u.lv}/5</span></b><div class="st">${stat(L)}${N ? `<br><span style="color:#8ce06a">다음 ▶ ${stat(N)}</span>` : ''}</div>
-    <div class="row"><button data-p="up" ${!N || S.gold < c ? 'disabled' : ''}>${N ? `⬆ 💰${c}` : '최대 레벨'}</button><button class="g" data-p="sell">판매 +${Math.round(u.spent * .6)}</button></div>`;
+    const rg = L => ' · ' + _('사거리 {0}', Math.round(L.r)), stat = L => u.t === 'frost' ? _('감속 {0}%', Math.round(L.slow * 100)) + rg(L) : u.t === 'tesla' ? _('피해 {0}', Math.round(L.dmg)) + ' · ' + _('연쇄 {0}', L.chain) + rg(L) : u.t === 'flame' ? _('초당 피해 {0}', Math.round(L.dmg)) + rg(L) : _('피해 {0}', Math.round(L.dmg)) + rg(L);
+    h = `<b class="n">${_(d.n)} <span style="color:#ffd24a">Lv ${u.lv}/5</span></b><div class="st">${stat(L)}${N ? `<br><span style="color:#8ce06a">${_('다음 ▶ {0}', stat(N))}</span>` : ''}</div>
+    <div class="row"><button data-p="up" ${!N || S.gold < c ? 'disabled' : ''}>${N ? `⬆ 💰${c}` : _('최대 레벨')}</button><button class="g" data-p="sell">${_('판매 +{0}', Math.round(u.spent * .6))}</button></div>`;
   }
   el.innerHTML = h; el.dataset.i = i;
   const [x, y] = cellXY(i); el.style.left = `${clamp((x / W) * 100 - 27, 2, 44)}%`; el.style.top = `${(y / H) * 100 + (y > CY ? -21 : 4)}%`;
   el.classList.add('show');
 }
 function closePop() { $('pop').classList.remove('show'); sel = -1; }
-$('pop').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; const i = +$('pop').dataset.i; if (b.dataset.p === 'sell') { if (b.dataset.sure) sellCell(i); else { b.dataset.sure = 1; b.textContent = '정말 판매?'; } } else if (b.dataset.p === 'up') upTower(i); else if (b.dataset.p === 'merge') autoMerge(i); });
+$('pop').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; const i = +$('pop').dataset.i; if (b.dataset.p === 'sell') { if (b.dataset.sure) sellCell(i); else { b.dataset.sure = 1; b.textContent = _('정말 판매?'); } } else if (b.dataset.p === 'up') upTower(i); else if (b.dataset.p === 'merge') autoMerge(i); });
 function hideTrays() { $('tBuild').classList.remove('show'); $('tUp').classList.remove('show'); }
 const iconCache = {};
 function towerIcon(t) {
@@ -581,15 +581,15 @@ function towerIcon(t) {
   const saveG = G; drawTower(x, { t, lv: 1, ang: -Math.PI / 2 }, 32, 32, false, true); iconCache[t] = c.toDataURL(); return iconCache[t];
 }
 function renderBuild() {
-  const g = $('tg'); g.innerHTML = TORDER.map(t => { const d = TOW[t]; return `<div class="tc${placing === t ? ' on' : ''}${S.gold < d.cost ? ' no' : ''}" data-t="${t}"><img src="${towerIcon(t)}">${d.n}<br><span class="c">💰${d.cost}</span><span class="d">${d.d}</span></div>`; }).join('');
+  const g = $('tg'); g.innerHTML = TORDER.map(t => { const d = TOW[t]; return `<div class="tc${placing === t ? ' on' : ''}${S.gold < d.cost ? ' no' : ''}" data-t="${t}"><img src="${towerIcon(t)}">${_(d.n)}<br><span class="c">💰${d.cost}</span><span class="d">${_(d.d)}</span></div>`; }).join('');
 }
-$('tg').addEventListener('click', e => { const c = e.target.closest('[data-t]'); if (!c) return; const t = c.dataset.t; if (S.gold < TOW[t].cost) { toast('금화가 부족해요'); return; } placing = placing === t ? null : t; closePop(); renderBuild(); if (placing) toast('초록색 빈칸을 누르세요'); });
+$('tg').addEventListener('click', e => { const c = e.target.closest('[data-t]'); if (!c) return; const t = c.dataset.t; if (S.gold < TOW[t].cost) { toast(_('금화가 부족해요')); return; } placing = placing === t ? null : t; closePop(); renderBuild(); if (placing) toast(_('초록색 빈칸을 누르세요')); });
 function renderUp() {
   const tc = trainCost(), wc = wallCost(), miss = Math.ceil(wallMax() - S.wall), rc = Math.ceil(miss * .4 / 5) * 5;
   $('ug').innerHTML = `
-  <div class="ur"><span style="font-size:3cqh">🎖</span><div class="t"><b>병사 훈련 Lv ${S.train}</b>모든 병사 피해 +12% (현재 +${S.train * 12}%)</div><button data-u="train" ${S.gold < tc || S.train >= 30 ? 'disabled' : ''}>💰${tc}</button></div>
-  <div class="ur"><span style="font-size:3cqh">🛡</span><div class="t"><b>외벽 보강 Lv ${S.wallLv}</b>최대 내구도 +20% · 자동 회복 증가</div><button data-u="wall" ${S.gold < wc || S.wallLv >= 15 ? 'disabled' : ''}>💰${wc}</button></div>
-  <div class="ur"><span style="font-size:3cqh">🧱</span><div class="t"><b>외벽 수리</b>${Math.ceil(S.wall)} / ${wallMax()}</div><button data-u="fix" ${miss <= 0 || S.gold < 5 ? 'disabled' : ''}>${miss <= 0 ? '완벽함' : '💰' + rc}</button></div>`;
+  <div class="ur"><span style="font-size:3cqh">🎖</span><div class="t"><b>${_('병사 훈련 Lv {0}', S.train)}</b>${_('모든 병사 피해 +12% (현재 +{0}%)', S.train * 12)}</div><button data-u="train" ${S.gold < tc || S.train >= 30 ? 'disabled' : ''}>💰${tc}</button></div>
+  <div class="ur"><span style="font-size:3cqh">🛡</span><div class="t"><b>${_('외벽 보강 Lv {0}', S.wallLv)}</b>${_('최대 내구도 +20% · 자동 회복 증가')}</div><button data-u="wall" ${S.gold < wc || S.wallLv >= 15 ? 'disabled' : ''}>💰${wc}</button></div>
+  <div class="ur"><span style="font-size:3cqh">🧱</span><div class="t"><b>${_('외벽 수리')}</b>${Math.ceil(S.wall)} / ${wallMax()}</div><button data-u="fix" ${miss <= 0 || S.gold < 5 ? 'disabled' : ''}>${miss <= 0 ? _('완벽함') : '💰' + rc}</button></div>`;
 }
 $('ug').addEventListener('click', e => {
   const b = e.target.closest('[data-u]'); if (!b || b.disabled) return; const k = b.dataset.u;
@@ -613,8 +613,8 @@ function updHud() {
 let lastGold = -1;
 function hudTick() {
   const m = wallMax(), u = clamp(S.wall / m, 0, 1);
-  $('wbar').querySelector('i').style.width = u * 100 + '%'; $('wbar').classList.toggle('low', u < .3); $('wT').textContent = `🧱 옥상 외벽 ${Math.ceil(S.wall)} / ${m}`;
-  $('wave').textContent = G.waveOn ? `웨이브 ${S.wave} · 남은 좀비 ${G.q.length + G.zs.length}` : `다음 웨이브 ${Math.ceil(G.nextT)}초`;
+  $('wbar').querySelector('i').style.width = u * 100 + '%'; $('wbar').classList.toggle('low', u < .3); $('wT').textContent = _('🧱 옥상 외벽 {0} / {1}', Math.ceil(S.wall), m);
+  $('wave').textContent = G.waveOn ? _('웨이브 {0} · 남은 좀비 {1}', S.wave, G.q.length + G.zs.length) : _('다음 웨이브 {0}초', Math.ceil(G.nextT));
   if (S.gold !== lastGold) { lastGold = S.gold; updHud(); if ($('tBuild').classList.contains('show')) renderBuild(); if ($('tUp').classList.contains('show')) renderUp(); }
   const cd = $('bAir').querySelector('.cdv'); if (S.airT > 0) { cd.style.display = 'flex'; cd.textContent = Math.ceil(S.airT); } else cd.style.display = 'none';
   const bz = G.boss; $('bossbar').style.display = bz ? 'block' : 'none'; if (bz) $('bossbar').querySelector('i').style.width = bz.hp / bz.max * 100 + '%';
@@ -627,18 +627,18 @@ function showHud(on) { for (const id of ['top', 'wbar', 'panel']) $(id).style.di
 function hideOv() { for (const id of ['title', 'how', 'cred', 'pause', 'over']) $(id).classList.remove('show'); }
 function toTitle() {
   mode = 'title'; G = null; S = null; hideOv(); $('title').classList.add('show'); showHud(false); TZ = []; if (dctx) dctx.clearRect(0, 0, W, H);
-  const sv = LS.get('rd_save', null); $('bCont').style.display = sv && sv.wave > 0 ? '' : 'none'; if (sv) $('bCont').textContent = `이어하기 (웨이브 ${sv.wave + 1}부터)`;
-  const best = LS.get('rd_best', 0); $('best').textContent = best ? `최고 기록: 웨이브 ${best}` : '좀비 떼로부터 옥상을 끝까지 지켜내세요';
+  const sv = LS.get('rd_save', null); $('bCont').style.display = sv && sv.wave > 0 ? '' : 'none'; if (sv) $('bCont').textContent = _('이어하기 (웨이브 {0}부터)', sv.wave + 1);
+  const best = LS.get('rd_best', 0); $('best').textContent = best ? _('최고 기록: 웨이브 {0}', best) : _('좀비 떼로부터 옥상을 끝까지 지켜내세요');
 }
 function begin(st) {
   S = st; G = freshG(); mode = 'play'; paused = false; hideOv(); showHud(true); dctx.clearRect(0, 0, W, H);
   for (const u of S.cells) if (u) { u.cd = .5; u.ang = undefined; }
   S.wall = Math.min(S.wall, wallMax()); updHud(); lastGold = -1;
-  if (S.wave === 0) setTimeout(() => toast('🎲 병사 뽑기로 첫 병사를 배치해 보세요!'), 600);
+  if (S.wave === 0) setTimeout(() => toast(_('🎲 병사 뽑기로 첫 병사를 배치해 보세요!')), 600);
 }
 function gameOver() {
   mode = 'over'; sfx('alarm'); const best = Math.max(LS.get('rd_best', 0), S.wave - 1); LS.set('rd_best', best);
-  $('oSum').innerHTML = `웨이브 ${S.wave}에서 외벽이 무너졌어요.<br>총 처치 ${S.kills}마리 · 최고 기록 웨이브 ${best}`;
+  $('oSum').innerHTML = _('웨이브 {0}에서 외벽이 무너졌어요.<br>총 처치 {1}마리 · 최고 기록 웨이브 {2}', S.wave, S.kills, best);
   $('bRetry').style.display = LS.get('rd_save', null) ? '' : 'none';
   hideOv(); showHud(false); $('over').classList.add('show');
 }

@@ -21,7 +21,7 @@ const QITEMS = [
   { id: 'n_box', img: 'q_box', box: 1, ko: ['QUXO 선물상자', '열면 아래 확률표대로 하나가 나와요'], en: ['QUXO gift box', 'Gives one reward from the odds table below'] },
 ];
 const QBOX_NAMES = { cos: ['상자 전용 희귀 꾸미기 1개 (8종 중 같은 확률)', 'One box-only rare style (8 kinds, equal chance)'], bribe: ['뇌물 봉투 2개', '2 bribe envelopes'], smoke: ['연막탄 3개', '3 smoke bombs'], cash: ['게임 머니 $2,000', '$2,000 game cash'], kit: ['수리 키트 2개 + 부스터 탱크 2개', '2 repair kits + 2 boost tanks'] };
-const qT = o => o[LANG === 'ko' ? 'ko' : 'en'];
+const qT = o => T2(o);
 const qfmt = n => Number(n).toLocaleString();
 const qShort = w => w.slice(0, 4) + '…' + w.slice(-4);
 const qEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -82,18 +82,18 @@ function qPass(on) {
 function qGrant(c) { // one bundle, handed out by the server exactly once
   const K = LANG === 'ko', add = (id, n) => { save.inv[id] = Math.min(20, (save.inv[id] || 0) + n); };
   if (c.item === 'n_cash') { save.cash += 5000; return '💰 +$5,000'; }
-  if (c.item === 'n_bail') { save.bail = (save.bail || 0) + 3; return '🪪 ' + (K ? '보석 카드 +3' : 'Bail cards +3'); }
-  if (c.item === 'n_xmas') { save.cash += 10000; return '🎄 ' + (K ? '연말 패키지 · $10,000' : 'Year-end bundle · $10,000'); }
-  if (c.item === 'n_start') { save.cash += 3000; add('repair', 3); add('nitro', 3); add('smoke', 2); return '🎒 ' + (K ? '스타터 팩' : 'Starter pack'); }
+  if (c.item === 'n_bail') { save.bail = (save.bail || 0) + 3; return '🪪 ' + P2(['보석 카드 +3', 'Bail cards +3']); }
+  if (c.item === 'n_xmas') { save.cash += 10000; return '🎄 ' + P2(['연말 패키지 · $10,000', 'Year-end bundle · $10,000']); }
+  if (c.item === 'n_start') { save.cash += 3000; add('repair', 3); add('nitro', 3); add('smoke', 2); return '🎒 ' + P2(['스타터 팩', 'Starter pack']); }
   if (c.item === 'n_pack') { save.cash += 3000; add('repair', 3); add('nitro', 3); add('smoke', 2); return '🎒 ' + qT(QITEMS[6])[0]; }
   const r = c.result || 'kit';
-  if (r === 'bribe') { add('bribe', 2); return '🎁 ' + QBOX_NAMES.bribe[K ? 0 : 1]; }
-  if (r === 'smoke') { add('smoke', 3); return '🎁 ' + QBOX_NAMES.smoke[K ? 0 : 1]; }
-  if (r === 'cash') { save.cash += 2000; return '🎁 ' + QBOX_NAMES.cash[K ? 0 : 1]; }
-  if (r === 'kit') { add('repair', 2); add('nitro', 2); return '🎁 ' + QBOX_NAMES.kit[K ? 0 : 1]; }
-  if (r.startsWith('cos:')) { const [slot, id] = r.slice(4).split(':'); const nm = COS_NAMES[id] ? COS_NAMES[id][K ? 0 : 1] : id;
+  if (r === 'bribe') { add('bribe', 2); return '🎁 ' + P2(QBOX_NAMES.bribe); }
+  if (r === 'smoke') { add('smoke', 3); return '🎁 ' + P2(QBOX_NAMES.smoke); }
+  if (r === 'cash') { save.cash += 2000; return '🎁 ' + P2(QBOX_NAMES.cash); }
+  if (r === 'kit') { add('repair', 2); add('nitro', 2); return '🎁 ' + P2(QBOX_NAMES.kit); }
+  if (r.startsWith('cos:')) { const [slot, id] = r.slice(4).split(':'); const nm = COS_NAMES[id] ? P2(COS_NAMES[id]) : id;
     if (save.cos.owned.includes(slot + ':' + id) && !c.fresh) { save.cash += 3000; return '🎁 ' + nm + ' (' + L('qxDup') + ')'; }
-    if (!save.cos.owned.includes(slot + ':' + id)) save.cos.owned.push(slot + ':' + id); return '🎁 ✨ ' + COS_SLOT[slot][K ? 0 : 1] + ' · ' + nm; }
+    if (!save.cos.owned.includes(slot + ':' + id)) save.cos.owned.push(slot + ':' + id); return '🎁 ✨ ' + P2(COS_SLOT[slot]) + ' · ' + nm; }
   return '';
 }
 async function qSync(claim = true) {
@@ -179,7 +179,7 @@ function qRender() {
 }
 function qOdds() {
   const K = LANG === 'ko';
-  return `<div class="odds"><b>${L('qxOdds')}</b>` + Object.entries(QX.odds).map(([k, v]) => `<span>${QBOX_NAMES[k] ? QBOX_NAMES[k][K ? 0 : 1] : k} <i>${v}%</i></span>`).join('') + `<em>${L('qxOddsCos', QX.oddsCos.map(c => { const [s, id] = c.split(':'); return (COS_NAMES[id] || [id, id])[K ? 0 : 1] + ' ' + (COS_SLOT[s] || [s, s])[K ? 0 : 1]; }).join(', '))}</em></div>`;
+  return `<div class="odds"><b>${L('qxOdds')}</b>` + Object.entries(QX.odds).map(([k, v]) => `<span>${QBOX_NAMES[k] ? P2(QBOX_NAMES[k]) : k} <i>${v}%</i></span>`).join('') + `<em>${L('qxOddsCos', QX.oddsCos.map(c => { const [s, id] = c.split(':'); return P2((COS_NAMES[id] || [id, id])) + ' ' + P2((COS_SLOT[s] || [s, s])); }).join(', '))}</em></div>`;
 }
 function qWant(id) { if (!QX.tok) { QX.msg = L('qxConnectFirst'); return qRender(); } if (QX.busy) return; QX.want = { x: QITEMS.find(x => x.id === id) }; qRender(); }
 function qOpenTab() { qConfig(); if (QX.tok) qSync().then(qRender); qRender(); }

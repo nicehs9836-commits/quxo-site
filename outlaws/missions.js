@@ -350,7 +350,7 @@ function renderGarage(tab) {
     if (!c || !c.entry) h += `<p class="gnote">${L('storeFirst')}</p>`;
     else h += `<p class="gnote">${L('paintCost')}</p><div class="gpaint">` + PAINTS.map(p => `<button style="background:${p}" onclick="paint('${p}')" aria-label="${p}"></button>`).join('') + '</div>';
   } else if (tab === 'col') {
-    h += `<p class="gnote">${L('colNote')} (${save.rares.length}/${RARE.length})</p><div class="glist">` + RARE.map((r, k) => { const got = save.rares.includes(r.id); return `<div class="gitem ${got ? '' : 'dim'}"><i style="background:${got ? r.color : '#333'}"></i>${got ? r.name : '???'}<small>${got ? MODELS[r.kind].name : L('hiddenIn', DISTRICTS[k % 4][LANG] || DISTRICTS[k % 4].en)}</small></div>`; }).join('') + '</div>';
+    h += `<p class="gnote">${L('colNote')} (${save.rares.length}/${RARE.length})</p><div class="glist">` + RARE.map((r, k) => { const got = save.rares.includes(r.id); return `<div class="gitem ${got ? '' : 'dim'}"><i style="background:${got ? r.color : '#333'}"></i>${got ? r.name : '???'}<small>${got ? MODELS[r.kind].name : L('hiddenIn', T2(DISTRICTS[k % 4]))}</small></div>`; }).join('') + '</div>';
   }
   el.innerHTML = h;
 }

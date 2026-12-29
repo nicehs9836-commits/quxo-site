@@ -69,7 +69,7 @@ function storyAdvance() {
     if (ch.unlock > 0) { unlockDistrict(ch.unlock); }
     s.ch++; s.m = 0; STORY_SPOT = null;
     if (!STORY[s.ch]) { setTimeout(() => bigMsg(L('legend'), L('legendSub'), '#ffd23b', 4200), 2600); ev('storyDone', 1); }
-    else setTimeout(() => bigMsg(STORY[s.ch].title[LANG] || STORY[s.ch].title.en, L('newChapter'), '#ff3fa4', 3600), 2600);
+    else setTimeout(() => bigMsg(T2(STORY[s.ch].title), L('newChapter'), '#ff3fa4', 3600), 2600);
   }
   persist();
 }
@@ -77,7 +77,7 @@ function unlockDistrict(d) {
   if (unlocked[d]) return;
   unlocked[d] = true; save.unlocked = unlocked.slice();
   applyFences(); buildMinimap(); placeDistrictMarkers(d);
-  setTimeout(() => bigMsg(L('opened'), DISTRICTS[d][LANG] || DISTRICTS[d].en, DISTRICTS[d].col, 3400), 1200);
+  setTimeout(() => bigMsg(L('opened'), T2(DISTRICTS[d]), DISTRICTS[d].col, 3400), 1200);
 }
 if (Array.isArray(save.unlocked)) { save.unlocked.forEach((v, i) => unlocked[i] = !!v || i === 0); applyFences(); }
 
@@ -120,7 +120,7 @@ function checkAch() {
   if (!save.ach) save.ach = [];
   for (const [id, ko, en, test] of ACH) if (!save.ach.includes(id) && test(save)) {
     save.ach.push(id); save.cash += 250; addXP(100);
-    toast('🏆 ' + (LANG === 'ko' ? ko : en) + ' · +$250', 3000); sfx('cash');
+    toast('🏆 ' + P2([ko, en]) + ' · +$250', 3000); sfx('cash');
   }
 }
 // ---------- events ----------
@@ -130,7 +130,7 @@ function ev(type, n = 1) {
     const c = DAILY_POOL.find(x => x.id === id);
     if (c.ev !== type || D.done.includes(id)) continue;
     D.prog[id] = (D.prog[id] || 0) + n;
-    if (D.prog[id] >= c.n) { D.done.push(id); save.cash += c.cash; addXP(c.xp); save.stats.dailies = (save.stats.dailies || 0) + 1; toast('✅ ' + (LANG === 'ko' ? c.ko : c.en) + ' · +$' + c.cash, 3200); sfx('cash'); }
+    if (D.prog[id] >= c.n) { D.done.push(id); save.cash += c.cash; addXP(c.xp); save.stats.dailies = (save.stats.dailies || 0) + 1; toast('✅ ' + T2(c) + ' · +$' + c.cash, 3200); sfx('cash'); }
   }
   checkAch();
 }
