@@ -10,6 +10,12 @@ const img=(g,i)=>`b/${g}${i}.webp`,cov=c=>`c/${c}.webp?v=2`
 const VIEW=/^\d{1,9}$/.test(new URLSearchParams(location.search).get('id')||'')?+new URLSearchParams(location.search).get('id'):0;let WHO=null,FOL=false // ?id=12: another player's public profile
 let P=VIEW?{}:LS.get('quxo-profile')||{},recs=null,acc=null,S,fresh=[],info='',err='',busy=0,poll=0
 const save=()=>VIEW||LS.set('quxo-profile',P)
+// the look (title, cover, picture badge, showcase) is kept in the wallet account after login, so every device and other players see it
+const LK=()=>({t:P.title||'',c:P.cover||'',i:P.pic||'',p:(P.pins||[]).slice(0,8)}),lk=o=>JSON.stringify([o.t,o.c,o.i,o.p]);let lkT=0
+const put=()=>{save();const m=Q.me();if(VIEW||!m||!m.id)return;P.dirty=1;save();clearTimeout(lkT);lkT=setTimeout(look,900)}
+const wear=o=>{P.title=o.t;P.cover=o.c;P.pic=o.i;P.pins=o.p}
+async function look(){const m=Q.me();if(!m||!m.id)return;try{const s=lk(LK()),r=await Q.call('look',{key:m.key,...LK()});if(acc)acc.look=r;if(lk(LK())===s){delete P.dirty;save()}}catch{}}
+function same(){if(!acc)return;const o=acc.look,mine=LK();if(P.dirty||!o&&(mine.t||mine.c||mine.i||mine.p.length))return look();if(o&&lk(o)!==lk(mine)){wear(o);save()}}
 // everything on the page follows from the records of this browser and, after login, of the wallet
 function state(){
  const R=VIEW?{}:{...Q.read()};for(const r of recs||[])if(!R[r.b]||(Q.ASC(r.b)?r.s<R[r.b][0]:r.s>R[r.b][0]))R[r.b]=[r.s,r.u||0]
@@ -54,8 +60,8 @@ function lists(head){
 }
 function pub(){
  document.documentElement.lang=LX[L];$('lang').value=LX[L];const w=WHO,nk=w&&(w.nk||w.name);document.title=nk?nk+' · QUXO':'QUXO'
- for(const i of['tt','nb','log','msec','of','fr'])$(i).hidden=true;$('cv').textContent=t('title');$('cv').className='chip mine';$('av').disabled=true
- $('hero').style.backgroundImage=`url(${cov(S.played[0]||'skyline')})`;$('av').style.backgroundImage=`url(${w&&w.pic?Q.pic(w.pic):'../logo.png'})`
+ const ti=by(P.title||''),tn=ti&&ti.on?ti.N[L]:'',pb=by(P.pic||'');for(const i of['nb','log','msec','of','fr'])$(i).hidden=true;$('cv').textContent=t('title');$('cv').className='chip mine';$('av').disabled=true;$('tt').hidden=!tn;$('tt').textContent=tn;$('tt').disabled=true
+ $('hero').style.backgroundImage=`url(${cov(P.cover||S.played[0]||'skyline')})`;$('av').style.backgroundImage=`url(${pb&&pb.on?img(pb.g,pb.i):w&&w.pic?Q.pic(w.pic):'../logo.png'})`
  $('nm').textContent=w===0?t('gone'):nk||'…';$('wa').hidden=!w;$('wa').textContent=w?[w.nk&&w.name,UI.since[L].replace('{0}',new Date(w.at).toLocaleDateString(LX[L],{year:'numeric',month:'short'}))].filter(Boolean).join(' · '):''
  $('sh').hidden=!w;$('sh').textContent=t('share2');{const m=Q.me(),self=m&&m.id===VIEW;$('fo').hidden=!w||self;$('fo').className='b'+(FOL?' alt':'');$('fo').textContent=GX[FOL?'foll':'follow'][L];$('fn').textContent=w&&w.fl?GX.fers[L].replace('{0}',num(w.fl)):''}$('cols').hidden=!w;$('nt').textContent=w?t('pubn'):'';if(!w)return
  $('lv').innerHTML=`<div><strong>${esc(t('lv',S.lv))}</strong></div><div class="bar"><i style="width:${S.p*100}%"></i></div>`
@@ -66,7 +72,7 @@ function pub(){
 // achievements that were not there the last time this page was open
 function news(){state();const on=S.all.filter(x=>x.on).map(x=>x.id),seen=P.seen||[];nw=on.filter(x=>!seen.includes(x));if(nw.length){fresh=[...new Set([...fresh,...nw])];P.seen=[...new Set([...seen,...on])];save()}}
 const dlg=h=>{$('dg').innerHTML=h+`<button class="b alt" data-x>${esc(UI.close[L])}</button>`;if(!$('dg').open)$('dg').showModal();$('dg').scrollTop=0}
-const pick=(sel,f)=>$('dg').querySelectorAll(sel).forEach(b=>b.onclick=()=>{f(b.dataset.v);save();$('dg').close();paint()})
+const pick=(sel,f)=>$('dg').querySelectorAll(sel).forEach(b=>b.onclick=()=>{f(b.dataset.v);put();$('dg').close();paint()})
 $('dg').onclick=e=>{if(e.target===$('dg')||e.target.closest('[data-x]'))$('dg').close()}
 $('cv').onclick=()=>{if(VIEW)return location.href='./'+(new URLSearchParams(location.search).get('lang')?'?lang='+LX[L]:'');const c=['ny','mia','veg'].filter(()=>S.G.skyline.played),l=[...new Set(['skyline',...c,...S.played])],cur=P.cover||S.played[0]||'skyline';dlg(`<h2>${esc(t('cover'))}</h2><div class="pk c">${l.map(x=>`<button data-v="${x}" aria-pressed="${x===cur}" aria-label="${esc(game(x)?game(x)[1]:'SKYLINE '+x)}" style="background-image:url(${cov(x)})"></button>`).join('')}</div>`);pick('.pk button',v=>P.cover=v)}
 // ---- picture: badges, or the player's own photo (seen by others after approval) ----
@@ -75,7 +81,7 @@ $('av').onclick=()=>{const l=S.all.filter(x=>x.on),me=(Q.me()||{}).id,my=acc&&(a
  <h3>${esc(t('badges'))}</h3><p>${esc(t('picn'))}</p><div class="pk">${my?`<button data-v="up" aria-pressed="${P.pic==='up'}" aria-label="${esc(t('up'))}" style="background-image:url(${esc(Q.pic(my))})"></button>`:''}<button data-v="" aria-pressed="${!P.pic}" aria-label="QUXO" style="background-image:url(../logo.png)"></button>${l.map(x=>`<button data-v="${x.id}" aria-pressed="${P.pic===x.id}" aria-label="${esc(x.N[L])}" style="background-image:url(${img(x.g,x.i)})"></button>`).join('')}</div>${my?`<button class="b alt" id="pd">${esc(t('pdel'))}</button>`:''}`)
  pick('.pk button',v=>P.pic=v);if(!me&&$('ul'))$('ul').onclick=login
  if($('fi'))$('fi').onchange=e=>{const f=e.target.files[0];if(f)crop(f)}
- if($('pd'))$('pd').onclick=async()=>{try{acc=await Q.call('picdel',{key:Q.me().key});if(P.pic==='up'){P.pic='';save()}$('dg').close();paint()}catch(x){$('pe').textContent=say(x)}}}
+ if($('pd'))$('pd').onclick=async()=>{try{acc=await Q.call('picdel',{key:Q.me().key});if(P.pic==='up'){P.pic='';put()}$('dg').close();paint()}catch(x){$('pe').textContent=say(x)}}}
 const say=x=>TX['e_'+x.message]?t('e_'+x.message,(Q.me()||{}).name):UI.fail[L]
 function crop(f){
  const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);$('pe').textContent=t('e_pic')}
@@ -85,7 +91,7 @@ function crop(f){
   $('zr').oninput=e=>{const n=+e.target.value;x*=n/z;y*=n/z;z=n;draw()}
   c.onpointerdown=e=>{d=[e.clientX-x*c.clientWidth/W,e.clientY-y*c.clientWidth/W];try{c.setPointerCapture(e.pointerId)}catch{}};c.onpointermove=e=>{if(d){x=(e.clientX-d[0])*W/c.clientWidth;y=(e.clientY-d[1])*W/c.clientWidth;draw()}};c.onpointerup=c.onpointercancel=()=>d=null
   $('us').onclick=async()=>{const B=$('us');B.disabled=true;let q=.88,s;do{s=c.toDataURL('image/jpeg',q).split(',')[1];q-=.1}while(s.length>58000&&q>.3)
-   try{acc=await Q.call('pic',{key:Q.me().key,data:s});P.pic='up';save();URL.revokeObjectURL(u);$('dg').close();paint()}catch(x){$('pe').textContent=say(x);B.disabled=false}}}
+   try{acc=await Q.call('pic',{key:Q.me().key,data:s});P.pic='up';put();URL.revokeObjectURL(u);$('dg').close();paint()}catch(x){$('pe').textContent=say(x);B.disabled=false}}}
  im.src=u
 }
 // ---- nickname: first one free, then 1,000 · 2,000 · 3,000 QUXO… paid from the wallet that is logged in ----
@@ -117,7 +123,7 @@ async function pay(max,E){
 $('tt').onclick=()=>{const l=S.all.filter(x=>x.on).sort((a,b)=>b.t-a.t);dlg(`<h2>${esc(t('ttl'))}</h2><p>${esc(t('ttln'))}</p><div class="li"><button data-v="" aria-pressed="${!P.title}">${esc(t('none'))}</button>${l.map(x=>`<button data-v="${x.id}" aria-pressed="${P.title===x.id}">${esc(x.N[L])}</button>`).join('')}</div>`);pick('.li button',v=>P.title=v)}
 document.querySelector('main').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)return QXCard.open(c.dataset.c);const b=e.target.closest('[data-a]');if(!b)return;const x=by(b.dataset.a),pinned=(P.pins||[]).includes(x.id)
  dlg(`<div class="one t${x.t} ${x.on?'':'off'}">${hex(x)}<h2>${esc(x.N[L])}</h2><p>${esc(game(x.g)[1])}</p><p>${esc(desc(x))}</p><p${VIEW&&!x.on?' hidden':''}><b style="color:${x.on?'#ffc93c':'#eef3ff'}">${esc(x.on?`${t('got')} · ${prog(x)}`:prog(x))}</b></p></div>${VIEW?'':x.on?`<button class="b" id="pn">${esc(t(pinned?'unpin':'pin'))}</button>`:`<a class="b" href="../${x.g}/">${esc(t('play'))}</a>`}`)
- if($('pn'))$('pn').onclick=()=>{P.pins=(P.pins||[]).filter(i=>i!==x.id);if(!pinned)P.pins=[x.id,...P.pins].slice(0,8);save();$('dg').close();paint()}})
+ if($('pn'))$('pn').onclick=()=>{P.pins=(P.pins||[]).filter(i=>i!==x.id);if(!pinned)P.pins=[x.id,...P.pins].slice(0,8);put();$('dg').close();paint()}})
 $('fo').onclick=async()=>{const m=Q.me();if(!m||!m.id)return location.href='./#login';$('fo').disabled=true;try{const r=await Q.call('follow',{key:m.key,id:VIEW,on:!FOL});FOL=r.on;WHO.fl=r.fl;paint()}catch{$('fo').textContent=UI.fail[L]}$('fo').disabled=false}
 $('sh').onclick=async()=>{const u=location.origin+location.pathname+'?id='+(VIEW||Q.me().id),d={title:$('nm').textContent+' · QUXO Arcade',url:u};try{if(phone&&navigator.share)return await navigator.share(d);await navigator.clipboard.writeText(u);$('sh').textContent=t('copied');setTimeout(()=>$('sh').textContent=t(VIEW?'share2':'share'),2000)}catch(e){if(e.name!=='AbortError')prompt('',u)}}
 $('lang').onchange=e=>{L=LX.indexOf(e.target.value);try{localStorage.setItem('quxo-lang',LX[L])}catch{}paint()}
@@ -141,7 +147,7 @@ async function connect(k){
 const back=async()=>{if(VIEW||document.hidden||busy||poll<1||(Q.me()||{}).id)return;poll--;try{if(await Q.check()){poll=0;info='';await up(true);paint()}}catch{}}
 setInterval(back,3000);document.addEventListener('visibilitychange',back)
 $('of').onclick=()=>{dlg(`<h2>${esc(t('out'))}</h2><p>${esc(t('outn'))}</p><button class="b" id="yo">${esc(t('out'))}</button>`);$('yo').onclick=async()=>{$('dg').close();try{await Q.unlink();recs=acc=null;WK=[]}catch{err=UI.fail[L]}paint()}}
-async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}const m=Q.me();if(m&&m.id){try{acc=await Q.call('prof',{key:m.key})}catch{}try{await Q.weekSave()}catch{}try{WK=(await Q.call('player?id='+m.id)).wk||[]}catch{}}else WK=[];news()}
+async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}const m=Q.me();if(m&&m.id){try{acc=await Q.call('prof',{key:m.key});same()}catch{}try{await Q.weekSave()}catch{}try{WK=(await Q.call('player?id='+m.id)).wk||[]}catch{}}else WK=[];news()}
 if(window.ME_DEMO){$('dm').hidden=false;const D=ME_DEMO,bar=()=>{$('dm').innerHTML=`${esc(t('dm'))} <button data-d="0" aria-pressed="${!D.empty}">${esc(t('d1'))}</button><button data-d="1" aria-pressed="${D.empty}">${esc(t('d2'))}</button>`;$('dm').querySelectorAll('button').forEach(b=>b.onclick=()=>{D.reset(b.dataset.d==='1');P=LS.get('quxo-profile')||{};recs=acc=null;info=err='';news();paint();bar();up(true).then(paint)})};bar();$('lang').addEventListener('change',bar)}
-if(!VIEW)QXWeek.mount($('wk'),{root:'../',then:()=>paint()});if(VIEW){paint();(async()=>{try{const d=await Q.call('player?id='+VIEW);WHO=d;recs=d.recs;WK=d.wk||[]}catch{WHO=0}paint();const m=Q.me();if(WHO&&m&&m.id&&m.id!==VIEW)try{FOL=(await Q.call('home',{key:m.key})).fol.some(x=>x.id===VIEW);paint()}catch{}})()}else{news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint();if(location.hash==='#nickname')nick()})()}
+if(!VIEW)QXWeek.mount($('wk'),{root:'../',then:()=>paint()});if(VIEW){paint();(async()=>{try{const d=await Q.call('player?id='+VIEW);WHO=d;recs=d.recs;WK=d.wk||[];if(d.look)wear(d.look)}catch{WHO=0}paint();const m=Q.me();if(WHO&&m&&m.id&&m.id!==VIEW)try{FOL=(await Q.call('home',{key:m.key})).fol.some(x=>x.id===VIEW);paint()}catch{}})()}else{news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint();if(location.hash==='#nickname')nick()})()}
 }
