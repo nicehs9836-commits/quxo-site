@@ -77,14 +77,15 @@ dialog::backdrop{background:#000a}dialog h2{margin:0;color:#fff;font-size:22px}
 <dialog id="dg" aria-labelledby="dn"></dialog>
 <script>window.RANK_PAGE=1</script>
 <script src="../wallet-keep.js?v=1"></script>
-<script src="../rank.js?v=7"></script>
-<script src="lang.js?v=6"></script>
+<script src="../rank.js?v=9"></script>
+<script src="lang.js?v=7"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),Q=window.QXRank
 let L=0;try{L=Math.max(0,LX.indexOf(new URLSearchParams(location.search).get('lang')||localStorage.getItem('quxo-lang')||window.DEFLANG||'en'))}catch{}
 const t=(k,...a)=>UI[k][L].replace(/\{(\d)\}/g,(m,i)=>a[i]),num=n=>Number(n).toLocaleString('en-US')
-const show=(u,s)=>u==='t'?Math.floor(s/60000)+':'+(s%60000/1000).toFixed(2).padStart(5,'0'):u==='a'?V.a[L][s]||s:u==='pc'?(s/100).toFixed(2)+'%':V[u][L].replace('{0}',num(s))
+const MS=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','Qad','Qid','Sxd','Spd','Ocd','Nod','Vg'],money=s=>{s=s/1e6+1e-9;const e=Math.min(MS.length-1,Math.floor(s/3)),v=10**(s-e*3);return'$'+(e&&v<10?v.toFixed(2):e&&v<100?v.toFixed(1):Math.floor(v))+MS[e]}
+const show=(u,s)=>u==='mo'?money(s):u==='t'?Math.floor(s/60000)+':'+(s%60000/1000).toFixed(2).padStart(5,'0'):u==='a'?V.a[L][s]||s:u==='pc'?(s/100).toFixed(2)+'%':V[u][L].replace('{0}',num(s))
 const day=x=>new Date(x).toLocaleDateString(LX[L],{year:'numeric',month:'short',day:'numeric'})
 const find=id=>{const[g,b]=id.split('.');const G=GAMES.find(x=>x[0]===g),B=G&&G[3].find(x=>x[0]===b);return B&&[G,B]}
 const order=GAMES.flatMap(g=>g[3].map(b=>g[0]+'.'+b[0]))

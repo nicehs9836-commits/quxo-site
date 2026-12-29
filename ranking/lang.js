@@ -44,6 +44,7 @@ const NG=[['Nightmare Night · Story','악몽의 밤 · 이야기','悪夢の夜
 const j=(a,b)=>a.map((x,i)=>x+b[i]);
 // game: [folder, title, card, boards: [id, label, unit, sub unit]]
 const GAMES=[
+['skyline','SKYLINE','skyline-card.webp',[['worth',['Best net worth','최고 순자산','最高純資産','最高净资产','Mejor patrimonio','Meilleure fortune'],'mo']]],
 ['atlas','GRAND ATLAS','atlas-card.webp',[['win',['Games won','이긴 횟수','勝利数','获胜次数','Partidas ganadas','Parties gagnées'],'win'],['worth',['Best final worth','최고 자산','最高資産','最高资产','Mejor total final','Meilleur total final'],'pt']]],
 ['royale','NEON ROYALE','royale-card.webp',[['rate',['Win rate (100+ rounds)','승률 (100판 이상)','勝率（100回以上）','胜率（100 局以上）','Tasa de victorias (100+ partidas)','Taux de victoire (100+ parties)'],'pc','rd'],['used',['Chips played','사용 포인트','使用チップ','使用筹码','Fichas jugadas','Jetons joués'],'ch','rd'],['profit',['Best net profit','최고 순이익','最高純利益','最高净赢','Mejor ganancia neta','Meilleur gain net'],'ch'],['win',['Biggest win','한 판 최고 이익','1回の最高利益','单局最高赢取','Mayor victoria','Plus gros gain'],'ch'],['bj',['Blackjack streak','블랙잭 연승','ブラックジャック連勝','21 点连胜','Racha de blackjack','Série au blackjack'],'wr']]],
 ['burnline','BURNLINE','burnline-card.webp',[...['city','coast','snow','ring'].flatMap(t=>[['lap_'+t+'_0',TR[t],'t'],['lap_'+t+'_1',j(TR[t],REV),'t']]),['career',['Career stars','커리어 별','キャリアの星','生涯星数','Estrellas de carrera','Étoiles de carrière'],'st']]],
