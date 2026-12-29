@@ -18,7 +18,7 @@
  function air(dt,t){if(kind!==cur){kind=cur;M=Array.from({length:Math.round((cur===2?80:42)*(W<600?.55:1))},()=>born(cur,1))}
   x.clearRect(0,0,W,H);if(kind===2){x.lineWidth=1;for(const m of M){m.y+=m.v*dt;m.x-=m.v*.12*dt;if(m.y>H)Object.assign(m,born(2));x.strokeStyle=`rgba(200,220,255,${m.a})`;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x+m.l*.12,m.y-m.l);x.stroke()}return}
   for(const m of M){m.x+=m.vx*dt;m.y+=m.v*dt;if(m.y<-8)Object.assign(m,born(kind),{y:H+4});const a=m.a*(.35+.65*Math.abs(Math.sin(t/900+m.p)));x.fillStyle=kind===3?`rgba(255,196,110,${a})`:`rgba(255,226,170,${a*.75})`;x.beginPath();x.arc(m.x,m.y,m.r,0,7);x.fill()}}
- const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(seen&&!document.hidden&&run){left-=dt*1000;if(left<=0)go((cur+1)%N.length);air(dt,t)}requestAnimationFrame(loop)}
+ const loop=t=>{const ms=Math.min(1000,t-last),dt=Math.min(.05,ms/1000);last=t;if(seen&&!document.hidden&&run){left-=ms;if(left<=0)go((cur+1)%N.length);air(dt,t)}requestAnimationFrame(loop)}
  new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(box);addEventListener('resize',size);size();dots()
  if(!calm){I[0].classList.remove('still');I[0].style.opacity='';I[0].classList.add('was');requestAnimationFrame(t=>{last=t;loop(t)})}
  addEventListener('load',()=>setTimeout(()=>ready(1),600))
