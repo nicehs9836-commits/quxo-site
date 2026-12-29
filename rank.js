@@ -35,7 +35,7 @@
     if (!r.ok) throw Error(d.error || 'fail'); return d;
   }
   const hash = async () => { let p = key(); if (!p) set(PK, p = key(true)); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rank|' + p.key)))].map(x => x.toString(16).padStart(2, '0')).join(''); };
-  const keep = d => { const p = key(true); if ((p.id || 0) !== (d.id || 0)) set(SK, null); set(PK, d.id ? { key: p.key, id: d.id, name: d.name } : { key: p.key }); return d.id ? d : null; };
+  const keep = d => { const p = key(true); if ((p.id || 0) !== (d.id || 0)) set(SK, null); set(PK, d.id ? { key: p.key, id: d.id, name: d.name, ...(d.nk ? { nk: d.nk } : {}) } : { key: p.key }); return d.id ? d : null; };
   // one signature (no transaction) links this browser, and the browser that opened the wallet app, to the wallet
   async function link(wallet, sign, from) {
     const hashes = [...new Set([await hash(), ...(/^[0-9a-f]{64}$/.test(from || '') ? [from] : [])])], { now: ts } = await call('now');
@@ -56,7 +56,7 @@
     catch (e) { if (e.message === 'no player') keep({}); throw e; }
     finally { busy = 0; }
   }
-  window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC };
+  window.QXRank = { read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC, pic: id => API + 'pic?id=' + encodeURIComponent(id) };
   if (window.RANK_PAGE) return;
   // 🏠 and 🏆 on each game's start screen: [start screen, what they sit beside (a menu, or the right / left corner), 1 = the game has its own 🏆]
   const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'], atlas: ['#home', 'r'], royale: ['#menu', '#wl', 1], skyline: ['#title', 'r'] };

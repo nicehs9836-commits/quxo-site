@@ -7,7 +7,7 @@ const MS=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','
 const show=(u,s)=>u==='mo'?money(s):u==='t'?Math.floor(s/60000)+':'+(s%60000/1000).toFixed(2).padStart(5,'0'):u==='a'?V.a[L][s]||s:u==='pc'?(s/100).toFixed(2)+'%':V[u][L].replace('{0}',num(s))
 const game=g=>GAMES.find(x=>x[0]===g),board=(g,b)=>game(g)[3].find(x=>x[0]===b),IDS=GAMES.map(g=>g[0]).filter(g=>ACH[g])
 const img=(g,i)=>`b/${g}${i}.webp`,cov=c=>`c/${c}.webp`
-let P=LS.get('quxo-profile')||{},recs=null,S,fresh=[],info='',err='',busy=0,poll=0
+let P=LS.get('quxo-profile')||{},recs=null,acc=null,S,fresh=[],info='',err='',busy=0,poll=0
 const save=()=>LS.set('quxo-profile',P)
 // everything on the page follows from the records of this browser and, after login, of the wallet
 function state(){
@@ -28,8 +28,8 @@ const hex=x=>`<span class="h" style="--i:url(${img(x.g,x.i)})"></span>`
 function paint(){
  state();const me=Q.me(),nm=me&&me.id&&me.name;document.documentElement.lang=LX[L];$('lang').value=LX[L];document.title='QUXO · '+t('title')
  const cover=P.cover||(S.played[0]||'skyline');$('hero').style.backgroundImage=`url(${cov(cover)})`;$('cv').textContent=t('cover')
- const a=by(P.pic||'');$('av').style.backgroundImage=`url(${a&&a.on?img(a.g,a.i):'../logo.png'})`;$('av').setAttribute('aria-label',t('pic'))
- $('nm').textContent=nm||t('guest');const ti=by(P.title||'');$('tt').textContent=ti&&ti.on?ti.N[L]:t('ttl')
+ const a=by(P.pic||'');const my=nm&&acc&&(acc.wait||acc.pic);$('av').style.backgroundImage=`url(${P.pic==='up'&&my?Q.pic(my):a&&a.on?img(a.g,a.i):'../logo.png'})`;$('av').setAttribute('aria-label',t('pic'))
+ const nk=nm&&(acc?acc.nk:me.nk);$('nm').textContent=nk||nm||t('guest');$('wa').hidden=!nk;$('wa').textContent=nm||'';$('nb').hidden=!nm;$('nb').textContent=t(nk?'nuse':'mk');const ti=by(P.title||'');$('tt').textContent=ti&&ti.on?ti.N[L]:t('ttl')
  $('lv').innerHTML=`<div><strong>${esc(t('lv',S.lv))}</strong><span>${esc(t('next',num(S.left)))}</span></div><div class="bar"><i style="width:${S.p*100}%"></i></div>`
  $('st').innerHTML=[[S.played.length,'played'],[S.n+'<small> / 60</small>','ach'],[S.rk?'#'+S.rk.r:'–','best']].map(([v,k])=>`<div><b>${v}</b><small>${esc(t(k))}</small></div>`).join('')
  $('log').hidden=!!nm&&!info&&!err;const say=(info?`<p class="say" role="status">${esc(info)}</p>`:'')+(err?`<p class="say e" role="alert">${esc(err)}</p>`:'')
@@ -50,7 +50,51 @@ const dlg=h=>{$('dg').innerHTML=h+`<button class="b alt" data-x>${esc(UI.close[L
 const pick=(sel,f)=>$('dg').querySelectorAll(sel).forEach(b=>b.onclick=()=>{f(b.dataset.v);save();$('dg').close();paint()})
 $('dg').onclick=e=>{if(e.target===$('dg')||e.target.closest('[data-x]'))$('dg').close()}
 $('cv').onclick=()=>{const c=['ny','mia','veg'].filter(()=>S.G.skyline.played),l=[...new Set(['skyline',...c,...S.played])],cur=P.cover||S.played[0]||'skyline';dlg(`<h2>${esc(t('cover'))}</h2><div class="pk c">${l.map(x=>`<button data-v="${x}" aria-pressed="${x===cur}" aria-label="${esc(game(x)?game(x)[1]:'SKYLINE '+x)}" style="background-image:url(${cov(x)})"></button>`).join('')}</div>`);pick('.pk button',v=>P.cover=v)}
-$('av').onclick=()=>{const l=S.all.filter(x=>x.on);dlg(`<h2>${esc(t('pic'))}</h2><p>${esc(t('picn'))}</p><div class="pk"><button data-v="" aria-pressed="${!P.pic}" aria-label="QUXO" style="background-image:url(../logo.png)"></button>${l.map(x=>`<button data-v="${x.id}" aria-pressed="${P.pic===x.id}" aria-label="${esc(x.N[L])}" style="background-image:url(${img(x.g,x.i)})"></button>`).join('')}</div>`);pick('.pk button',v=>P.pic=v)}
+// ---- picture: badges, or the player's own photo (seen by others after approval) ----
+$('av').onclick=()=>{const l=S.all.filter(x=>x.on),me=(Q.me()||{}).id,my=acc&&(acc.wait||acc.pic)
+ dlg(`<h2>${esc(t('pic'))}</h2>${acc&&acc.ban?`<p>${esc(t('e_ban'))}</p>`:`<p>${esc(t('uprule'))}</p>${me?`<label class="b" id="ul">${esc(t('up'))}<input type="file" id="fi" accept="image/jpeg,image/png,image/webp"></label>`:`<button class="b" id="ul">${esc(t('logw'))}</button>`}`}${acc&&acc.wait?`<p class="say">${esc(t('wait'))}</p>`:acc&&acc.no?`<p class="say e">${esc(t('refu'))}</p>`:''}<p class="say e" id="pe" role="alert"></p>
+ <h3>${esc(t('badges'))}</h3><p>${esc(t('picn'))}</p><div class="pk">${my?`<button data-v="up" aria-pressed="${P.pic==='up'}" aria-label="${esc(t('up'))}" style="background-image:url(${esc(Q.pic(my))})"></button>`:''}<button data-v="" aria-pressed="${!P.pic}" aria-label="QUXO" style="background-image:url(../logo.png)"></button>${l.map(x=>`<button data-v="${x.id}" aria-pressed="${P.pic===x.id}" aria-label="${esc(x.N[L])}" style="background-image:url(${img(x.g,x.i)})"></button>`).join('')}</div>${my?`<button class="b alt" id="pd">${esc(t('pdel'))}</button>`:''}`)
+ pick('.pk button',v=>P.pic=v);if(!me&&$('ul'))$('ul').onclick=login
+ if($('fi'))$('fi').onchange=e=>{const f=e.target.files[0];if(f)crop(f)}
+ if($('pd'))$('pd').onclick=async()=>{try{acc=await Q.call('picdel',{key:Q.me().key});if(P.pic==='up'){P.pic='';save()}$('dg').close();paint()}catch(x){$('pe').textContent=say(x)}}}
+const say=x=>TX['e_'+x.message]?t('e_'+x.message,(Q.me()||{}).name):UI.fail[L]
+function crop(f){
+ const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);$('pe').textContent=t('e_pic')}
+ im.onload=()=>{const W=256,w=im.naturalWidth,h=im.naturalHeight,b=W/Math.min(w,h);let z=1,x=0,y=0,d=null;if(!w||!h)return im.onerror()
+  dlg(`<h2>${esc(t('crop'))}</h2><canvas id="cr" width="${W}" height="${W}"></canvas><label class="zo">${esc(t('zoom'))}<input type="range" id="zr" min="1" max="4" step="0.01" value="1"></label><p class="say e" id="pe" role="alert"></p><button class="b" id="us">${esc(t('save'))}</button>`)
+  const c=$('cr'),g=c.getContext('2d'),draw=()=>{const s=b*z,mx=(w*s-W)/2,my=(h*s-W)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));g.fillStyle='#000';g.fillRect(0,0,W,W);g.imageSmoothingQuality='high';g.drawImage(im,(W-w*s)/2+x,(W-h*s)/2+y,w*s,h*s)};draw()
+  $('zr').oninput=e=>{const n=+e.target.value;x*=n/z;y*=n/z;z=n;draw()}
+  c.onpointerdown=e=>{d=[e.clientX-x*c.clientWidth/W,e.clientY-y*c.clientWidth/W];try{c.setPointerCapture(e.pointerId)}catch{}};c.onpointermove=e=>{if(d){x=(e.clientX-d[0])*W/c.clientWidth;y=(e.clientY-d[1])*W/c.clientWidth;draw()}};c.onpointerup=c.onpointercancel=()=>d=null
+  $('us').onclick=async()=>{const B=$('us');B.disabled=true;let q=.88,s;do{s=c.toDataURL('image/jpeg',q).split(',')[1];q-=.1}while(s.length>58000&&q>.3)
+   try{acc=await Q.call('pic',{key:Q.me().key,data:s});P.pic='up';save();URL.revokeObjectURL(u);$('dg').close();paint()}catch(x){$('pe').textContent=say(x);B.disabled=false}}}
+ im.src=u
+}
+// ---- nickname: first one free, then 1,000 · 2,000 · 3,000 QUXO… paid from the wallet that is logged in ----
+$('nb').onclick=()=>nick()
+async function nick(){
+ const me=Q.me();if(!me||!me.id)return login()
+ try{acc=await Q.call('prof',{key:me.key})}catch{}if(!acc){err=UI.fail[L];return paint()}
+ if(acc.ban)return dlg(`<h2>${esc(t('nick'))}</h2><p>${esc(t('e_ban'))}</p>`)
+ const cost=acc.free||acc.ticket?0:acc.price
+ dlg(`<h2>${esc(t('nick'))}</h2><p>${esc(t('nickn'))}</p><input id="ni" type="text" maxlength="24" autocomplete="off" spellcheck="false" aria-label="${esc(t('nick'))}" value="${esc(acc.nk||'')}"><p class="say" id="ne" role="alert"></p><p>${esc(acc.free?t('nfree'):acc.ticket?t('ntick'):t('npaid',num(cost),num(cost+1000)))}</p><button class="b" id="ns">${esc(acc.free?t('nset'):acc.ticket?t('nuse'):t('npay',num(cost)))}</button><div id="ap"></div>`)
+ const E=(m,bad)=>{const e=$('ne');if(e){e.textContent=m;e.className='say'+(bad?' e':'')}},B=$('ns');$('ni').onkeydown=e=>{if(e.key==='Enter')B.click()}
+ B.onclick=async()=>{if(busy)return;busy=1;B.disabled=true;const name=$('ni').value,key=me.key;E('')
+  try{await Q.call('nick',{key,name,check:true});if(cost)await pay(cost,E);acc=await Q.call('nick',{key,name});await Q.check().catch(()=>{});$('dg').close();paint()}
+  catch(x){if(x.message==='nowal'){E('');if(phone){$('ap').innerHTML=`<p class="say">${esc(t('p_app'))}</p>`+['p','s'].map(k=>`<a class="b alt" href="${(k==='p'?'https://phantom.com/ul/browse/':'https://solflare.com/ul/v1/browse/')+encodeURIComponent(location.origin+location.pathname+'?lang='+LX[L]+'#nickname')+'?ref='+encodeURIComponent(location.origin)}">${esc(t('p_open',WN[k]))}</a>`).join('')}else E(UI.nowal[L].replace('{0}','Phantom / Solflare'),1)}else E(say(x),1)}
+  busy=0;B.disabled=false}
+}
+const SAPI=window.ME_SHOP||'https://app.quxo.me/api/shop/'
+async function shop(p,b){const r=await fetch(SAPI+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw Error(d.error||'fail');return d}
+async function pay(max,E){
+ const me=Q.me(),ws=wallets();let p=ws[(()=>{try{return localStorage.getItem('quxo-wallet')}catch{}})()]||ws.p||ws.s;if(!p)throw Error('nowal')
+ let w;try{const c=await p.connect();w=String(c&&c.publicKey||p.publicKey||'')}catch{throw Error('cancel')}
+ if(w.slice(0,5)+'…'+w.slice(-5)!==me.name)throw Error('other')
+ const[lib,o]=await Promise.all([import(window.ME_PAY||'../pay.js'),shop('order',{wallet:w,item:'a_nick',pay:'quxo'})]);if(o.price!==max)throw Error('order')
+ E(t('p_sign'));const tx=lib.parse(o.tx);let s;try{s=await p.signTransaction(tx)||tx}catch{throw Error('cancel')}
+ E(t('p_conf'));try{await shop('submit',{id:o.id,tx:lib.encode(s)})}catch(e){if(['rejected','tx','order','closed','pending'].includes(e.message))throw e}
+ for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,window.ME_SHOP?60:2000));const r=await shop('status',{id:o.id}).catch(()=>({}));if(r.status==='paid')return;if(r.status==='failed')throw Error('fail')}
+ throw Error('late')
+}
 $('tt').onclick=()=>{const l=S.all.filter(x=>x.on).sort((a,b)=>b.t-a.t);dlg(`<h2>${esc(t('ttl'))}</h2><p>${esc(t('ttln'))}</p><div class="li"><button data-v="" aria-pressed="${!P.title}">${esc(t('none'))}</button>${l.map(x=>`<button data-v="${x.id}" aria-pressed="${P.title===x.id}">${esc(x.N[L])}</button>`).join('')}</div>`);pick('.li button',v=>P.title=v)}
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const x=by(b.dataset.a),pinned=(P.pins||[]).includes(x.id)
  dlg(`<div class="one t${x.t} ${x.on?'':'off'}">${hex(x)}<h2>${esc(x.N[L])}</h2><p>${esc(game(x.g)[1])}</p><p>${esc(desc(x))}</p><p><b style="color:${x.on?'#ffc93c':'#eef3ff'}">${esc(x.on?`${t('got')} · ${prog(x)}`:prog(x))}</b></p></div>${x.on?`<button class="b" id="pn">${esc(t(pinned?'unpin':'pin'))}</button>`:`<a class="b" href="../${x.g}/">${esc(t('play'))}</a>`}`)
@@ -75,8 +119,8 @@ async function connect(k){
 }
 const back=async()=>{if(document.hidden||busy||poll<1||(Q.me()||{}).id)return;poll--;try{if(await Q.check()){poll=0;info='';await up(true);paint()}}catch{}}
 setInterval(back,3000);document.addEventListener('visibilitychange',back)
-$('of').onclick=()=>{dlg(`<h2>${esc(t('out'))}</h2><p>${esc(t('outn'))}</p><button class="b" id="yo">${esc(t('out'))}</button>`);$('yo').onclick=async()=>{$('dg').close();try{await Q.unlink();recs=null}catch{err=UI.fail[L]}paint()}}
-async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}news()}
-if(window.ME_DEMO){$('dm').hidden=false;const D=ME_DEMO,bar=()=>{$('dm').innerHTML=`${esc(t('dm'))} <button data-d="0" aria-pressed="${!D.empty}">${esc(t('d1'))}</button><button data-d="1" aria-pressed="${D.empty}">${esc(t('d2'))}</button>`;$('dm').querySelectorAll('button').forEach(b=>b.onclick=()=>{D.reset(b.dataset.d==='1');P=LS.get('quxo-profile')||{};recs=null;info=err='';news();paint();bar();up(true).then(paint)})};bar();$('lang').addEventListener('change',bar)}
-news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint()})()
+$('of').onclick=()=>{dlg(`<h2>${esc(t('out'))}</h2><p>${esc(t('outn'))}</p><button class="b" id="yo">${esc(t('out'))}</button>`);$('yo').onclick=async()=>{$('dg').close();try{await Q.unlink();recs=acc=null}catch{err=UI.fail[L]}paint()}}
+async function up(all){try{const d=await Q.sync(all);if(d)recs=d.recs}catch{}const m=Q.me();if(m&&m.id)try{acc=await Q.call('prof',{key:m.key})}catch{}news()}
+if(window.ME_DEMO){$('dm').hidden=false;const D=ME_DEMO,bar=()=>{$('dm').innerHTML=`${esc(t('dm'))} <button data-d="0" aria-pressed="${!D.empty}">${esc(t('d1'))}</button><button data-d="1" aria-pressed="${D.empty}">${esc(t('d2'))}</button>`;$('dm').querySelectorAll('button').forEach(b=>b.onclick=()=>{D.reset(b.dataset.d==='1');P=LS.get('quxo-profile')||{};recs=acc=null;info=err='';news();paint();bar();up(true).then(paint)})};bar();$('lang').addEventListener('change',bar)}
+news();paint();if(location.hash==='#login'&&!(Q.me()||{}).id||from)login();(async()=>{try{await Q.check()}catch{}await up(true);paint();if(location.hash==='#nickname')nick()})()
 }

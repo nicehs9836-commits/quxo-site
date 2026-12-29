@@ -21,6 +21,7 @@ h1,h2,h3,p{margin:0}button,select{font:inherit;color:inherit}button{border:0;bac
 .key{background:#5dfaf6;color:#04121b;font-weight:800}
 #me{display:flex;gap:18px;align-items:flex-end;margin-top:-104px}#av{flex:none;width:108px;height:108px;border-radius:28px;background:#000 center/cover;box-shadow:0 0 0 4px #060a18,0 0 0 6px #ffc93c;position:relative}#av:after,#cv:before{content:"";width:18px;height:18px;background:#fff;-webkit-mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>') center/contain no-repeat}#av:after{position:absolute;right:8px;bottom:8px;filter:drop-shadow(0 0 3px #000)}#cv{gap:8px}#cv:before{width:15px;height:15px}
 #me h1{font-size:27px;font-weight:800;line-height:1.12}#tt{display:inline-flex;align-items:center;min-height:36px;color:#c4d0ee;font-size:15.5px;font-weight:600;text-decoration:underline;text-decoration-color:#5a6b9c;text-underline-offset:4px}
+#me>div{min-width:0}#wa{color:#9fb0d6;font-size:13.5px}#nb{display:inline-flex;align-items:center;min-height:36px;margin-left:16px;color:#5dfaf6;font-size:15px;font-weight:700}
 #cols{display:block}
 .lv{margin-top:22px}.lv div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lv strong{font-size:22px;font-weight:800;color:#ffc93c;white-space:nowrap}.lv span{color:#a9b8dc;font-size:14px;text-align:right}.bar{height:9px;border-radius:9px;background:#1b2546;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:#5dfaf6}.lv .bar{margin-top:8px}.lv .bar i{background:#ffc93c}
 .st{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;border:solid #202c50;border-width:1px 0;padding:15px 0}.st div+div{border-left:1px solid #202c50;padding-left:16px}.st b{display:block;font-size:26px;font-weight:800;line-height:1.1}.st small{color:#a9b8dc;font-size:13.5px}
@@ -38,6 +39,7 @@ ul{list-style:none;margin:0;padding:0 0 16px}li button{display:grid;grid-templat
 #foot{margin:34px 0 0;padding-bottom:40px;color:#93a3cc;font-size:13.5px}#foot button{text-decoration:underline;min-height:44px;color:#c4d0ee}
 dialog{border:0;border-radius:22px;background:#101a3a;color:#eef3ff;width:min(460px,calc(100vw - 28px));max-height:86vh;overflow:auto;padding:24px 20px 20px}dialog::backdrop{background:#03060fcc}dialog h2{margin:0 0 8px}dialog p{color:#c4d0ee;font-size:15px}dialog .b{width:100%;margin-top:12px}dialog .b img{width:24px;height:24px}
 .pk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.pk button{aspect-ratio:1;border-radius:18px;background:#000 center/cover;box-shadow:inset 0 0 0 1px #ffffff22}.pk.c{grid-template-columns:repeat(2,1fr)}.pk.c button{aspect-ratio:2/1;border-radius:14px}.pk [aria-pressed=true]{box-shadow:0 0 0 3px #101a3a,0 0 0 6px #ffc93c}.li{display:grid;margin-top:10px}.li button{min-height:48px;padding:0 14px;border-radius:12px;font-weight:600}.li [aria-pressed=true]{background:#ffc93c;color:#231800}
+dialog h3{margin:22px 0 2px;font-size:17px}label.b{cursor:pointer;position:relative}#fi{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:0}label.b:focus-within{outline:3px solid #fff;outline-offset:3px}#cr{display:block;width:min(256px,70vw);aspect-ratio:1;margin:12px auto;border-radius:22%;touch-action:none;cursor:grab;background:#000}.zo{display:flex;align-items:center;gap:12px;font-weight:600;min-height:44px}.zo input{flex:1;accent-color:#5dfaf6;min-height:44px}#ni{width:100%;margin-top:14px;height:52px;border-radius:14px;border:2px solid #3b4a7c;background:#060a18;color:#fff;padding:0 16px;font-size:18px;font-weight:700}
 .one{text-align:center}.one .h{width:132px;margin-bottom:14px}.one .h:after{inset:6px}
 #dm{background:#ffc93c;color:#231800;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px}#dm button{min-height:36px;padding:0 14px;border-radius:18px;background:#23180022;font-weight:700}#dm [aria-pressed=true]{background:#231800;color:#ffdc84}
 @media(min-width:900px){#hero{height:340px}#cols{display:grid;grid-template-columns:360px 1fr;gap:0 52px;align-items:start}#cols>div:last-child>section:first-child{margin-top:26px}.h{width:92px}}
@@ -50,7 +52,7 @@ dialog{border:0;border-radius:22px;background:#101a3a;color:#eef3ff;width:min(46
 <div id="dm" hidden></div>
 <div id="hero"><div class="w" id="top"><a class="q" href="../"><img src="../logo.png" alt=""><span>QUXO</span></a><select class="chip" id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="es">Español</option><option value="fr">Français</option></select><button class="chip" id="cv"></button></div></div>
 <main class="w">
-<div id="me"><button id="av"></button><div><h1 id="nm"></h1><button id="tt"></button></div></div>
+<div id="me"><button id="av"></button><div><h1 id="nm"></h1><p id="wa" hidden></p><button id="tt"></button><button id="nb" hidden></button></div></div>
 <div id="fr" role="status" hidden></div>
 <div id="cols"><div><div class="lv" id="lv"></div><div class="st" id="st"></div><div class="log" id="log"></div><section id="keep"></section></div>
 <div><section><h2 id="hs"></h2><div class="bd" id="bd"></div></section><section id="gsec"><h2 id="hg"></h2><div id="gm"></div></section><section id="msec"><h2 id="hm"></h2><div id="more"></div></section></div></div>
@@ -59,9 +61,9 @@ dialog{border:0;border-radius:22px;background:#101a3a;color:#eef3ff;width:min(46
 <dialog id="dg"></dialog>
 <script>window.RANK_PAGE=1</script>
 <script src="../wallet-keep.js?v=1"></script>
-<script src="../rank.js?v=10"></script>
+<script src="../rank.js?v=11"></script>
 <script src="../ranking/lang.js?v=8"></script>
-<script src="data.js?v=1"></script>
-<script src="me.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="me.js?v=2"></script>
 </body>
 </html>
