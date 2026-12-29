@@ -6,7 +6,7 @@ const t=(k,...a)=>TX[k][L].replace(/\{(\d)\}/g,(m,i)=>a[i]),num=n=>Number(n).toL
 const MS=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','Qad','Qid','Sxd','Spd','Ocd','Nod','Vg'],money=s=>{s=s/1e6+1e-6;const e=Math.min(MS.length-1,Math.floor(s/3)),v=10**(s-e*3);return'$'+(e&&v<9.995?v.toFixed(2).replace(/\.?0+$/,''):e&&v<99.95?v.toFixed(1).replace(/\.0$/,''):Math.floor(v))+MS[e]}
 const show=(u,s)=>u==='mo'?money(s):u==='t'?Math.floor(s/60000)+':'+(s%60000/1000).toFixed(2).padStart(5,'0'):u==='a'?V.a[L][s]||s:u==='pc'?(s/100).toFixed(2)+'%':V[u][L].replace('{0}',num(s))
 const game=g=>GAMES.find(x=>x[0]===g),board=(g,b)=>game(g)[3].find(x=>x[0]===b),IDS=GAMES.map(g=>g[0]).filter(g=>ACH[g])
-const img=(g,i)=>`b/${g}${i}.webp`,cov=c=>`c/${c}.webp`
+const img=(g,i)=>`b/${g}${i}.webp`,cov=c=>`c/${c}.webp?v=2`
 let P=LS.get('quxo-profile')||{},recs=null,acc=null,S,fresh=[],info='',err='',busy=0,poll=0
 const save=()=>LS.set('quxo-profile',P)
 // everything on the page follows from the records of this browser and, after login, of the wallet
