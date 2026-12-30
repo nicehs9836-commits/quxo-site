@@ -159,14 +159,14 @@ window.addEventListener('DOMContentLoaded',()=>{
 </style>
 <div class="hd"><h2 id="newsTitle">Notices</h2><a class="all" href="news/">All</a></div>
 <ul id="newsList"></ul>
-<script src="news/posts.js?v=202612302100"></script>
+<script src="news/posts.js?v=202612310900"></script>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
  const U={en:['Notices','All','Notices','Development','Update','Notice','Plan'],ko:['공지사항','전체 보기','공지','개발 소식','업데이트','공지','예정'],ja:['お知らせ','すべて見る','お知らせ','開発情報','アップデート','お知らせ','予定'],'zh-Hans':['公告','查看全部','公告','开发动态','更新','公告','计划'],es:['Avisos','Ver todo','Avisos','Desarrollo','Actualización','Aviso','Próximamente'],fr:['Annonces','Tout voir','Annonces','Développement','Mise à jour','Annonce','À venir']}
  const T={dev:3,update:4,notice:5,plan:6},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
  function paint(){const l=document.documentElement.lang,u=U[l]||U.en,pk=o=>o[l]||o.en
   document.getElementById('newsTitle').textContent=u[0];document.querySelector('#news .all').textContent=u[1];const n=document.getElementById('newsLink');if(n)n.textContent=u[2]
-  if(typeof POSTS==='undefined')return;document.getElementById('newsList').innerHTML=POSTS.slice(0,3).map(p=>`<li><a href="news/?p=${encodeURIComponent(p.id)}"><span class="tg">${esc(u[T[p.tag]]||p.tag)}</span><span class="t">${esc(pk(p.title))}</span><time datetime="${esc(p.date)}">${esc(p.date)}</time></a></li>`).join('')}
+  if(typeof POSTS==='undefined')return;document.getElementById('newsList').innerHTML=POSTS.slice(0,3).map(p=>`<li><a href="news/?p=${encodeURIComponent(p.id)}"><span class="tg">${esc(p.tag==='event'?pk({en:'Event',ko:'이벤트',ja:'イベント','zh-Hans':'活动',es:'Evento',fr:'Événement'}):u[T[p.tag]]||p.tag)}</span><span class="t">${esc(pk(p.title))}</span><time datetime="${esc(p.date)}">${esc(p.date)}</time></a></li>`).join('')}
  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  paint()
 })
