@@ -38,7 +38,7 @@ function paint(){
  const a=by(P.pic||'');const my=nm&&acc&&(acc.wait||acc.pic);$('av').style.backgroundImage=`url(${P.pic==='up'&&my?Q.pic(my):a&&a.on?img(a.g,a.i):'../logo.png'})`;$('av').setAttribute('aria-label',t('pic'))
  const nk=nm&&(acc?acc.nk:me.nk);$('nm').textContent=nk||nm||t('guest');$('wa').hidden=!nk;$('wa').textContent=nm||'';$('nb').hidden=!nm;$('nb').textContent=t(nk?'nuse':'mk');const ti=by(P.title||'');$('tt').textContent=ti&&ti.on?ti.N[L]:t('ttl')
  $('lv').innerHTML=`<div><strong>${esc(t('lv',S.lv))}</strong><span>${esc(t('next',num(S.left)))}</span></div><div class="bar"><i style="width:${S.p*100}%"></i></div>`
- $('st').innerHTML=[[S.played.length,'played'],[S.n+'<small> / 60</small>','ach'],[S.rk?'#'+S.rk.r:'–','best']].map(([v,k])=>`<div><b>${v}</b><small>${esc(t(k))}</small></div>`).join('')
+ $('st').innerHTML=[[S.played.length,'played'],[S.n+'<small> / '+S.all.length+'</small>','ach'],[S.rk?'#'+S.rk.r:'–','best']].map(([v,k])=>`<div><b>${v}</b><small>${esc(t(k))}</small></div>`).join('')
  $('log').hidden=!!nm&&!info&&!err;const say=(info?`<p class="say" role="status">${esc(info)}</p>`:'')+(err?`<p class="say e" role="alert">${esc(err)}</p>`:'')
  $('log').innerHTML=(nm?'':`<p>${esc(from?t('from',from.slice(0,4).toUpperCase()):t('why'))}</p><button class="b" id="li">${esc(t('logw'))}</button>`)+say;if($('li'))$('li').onclick=login
  $('of').hidden=!nm;$('of').textContent=t('out');$('sh').hidden=!nm;$('sh').textContent=t('share');$('fd').hidden=false;$('fd').textContent=GX.feed[L];$('nt').textContent=t('note')
@@ -65,7 +65,7 @@ function pub(){
  $('nm').textContent=w===0?t('gone'):nk||'…';$('wa').hidden=!w;$('wa').textContent=w?[w.nk&&w.name,UI.since[L].replace('{0}',new Date(w.at).toLocaleDateString(LX[L],{year:'numeric',month:'short'}))].filter(Boolean).join(' · '):''
  $('sh').hidden=!w;$('sh').textContent=t('share2');{const m=Q.me(),self=m&&m.id===VIEW;$('fo').hidden=!w||self;$('fo').className='b'+(FOL?' alt':'');$('fo').textContent=GX[FOL?'foll':'follow'][L];$('fn').textContent=w&&w.fl?GX.fers[L].replace('{0}',num(w.fl)):''}$('cols').hidden=!w;$('nt').textContent=w?t('pubn'):'';if(!w)return
  $('lv').innerHTML=`<div><strong>${esc(t('lv',S.lv))}</strong></div><div class="bar"><i style="width:${S.p*100}%"></i></div>`
- $('st').innerHTML=[[S.played.length,'played'],[S.n+'<small> / 60</small>','ach'],[S.rk?'#'+S.rk.r:'–','best']].map(([v,k])=>`<div><b>${v}</b><small>${esc(t(k))}</small></div>`).join('')
+ $('st').innerHTML=[[S.played.length,'played'],[S.n+'<small> / '+S.all.length+'</small>','ach'],[S.rk?'#'+S.rk.r:'–','best']].map(([v,k])=>`<div><b>${v}</b><small>${esc(t(k))}</small></div>`).join('')
  const top=recs.filter(r=>r.r&&find(r.b)).sort((a,b)=>a.r-b.r||b.of-a.of).filter((r,i,l)=>l.findIndex(x=>x.b.split('.')[0]===r.b.split('.')[0])===i).slice(0,5);$('keep').innerHTML=`<h2>${esc(t('bestr'))}</h2>`+(top.length?`<ul class="tp">${top.map(r=>{const[g,b]=r.b.split('.'),B=board(g,b);return`<li><a href="../games/?g=${g}"><u style="background-image:url(${cov(g)})"></u><span><b>${esc(game(g)[1])}</b><small>${esc(B[1][L]+': '+show(B[2],r.s))}</small></span><em>#${r.r}</em></a></li>`}).join('')}</ul>`:`<p class="no">${esc(t('norec'))}</p>`)
  lists('played');$('hs').parentNode.hidden=!S.n
 }

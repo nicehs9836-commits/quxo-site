@@ -23,6 +23,7 @@
     if (d = get('nr_save')) { put('royale.profit', d.best); put('royale.win', d.win); put('royale.bj', d.bj); }
     if (d = get('ga_set')) { put('atlas.win', d.win); put('atlas.worth', d.best); }
     if ((d = get('skyline-ny-1')) && d.peak >= 10) put('skyline.worth', Math.log10(d.peak) * 1e6); // net worth goes far past 2^53, so its base-10 logarithm is ranked
+    if (d = get('quxo-river-best')) { for (const e of [1800, 1900, 2000, 2100, 2500]) if ((d.p || {})[e] >= 20) put('river.pop_' + e, d.p[e]); put('river.goals', d.g); put('river.years', d.y); }
     return R;
   }
   // NEON ROYALE: [wins, rounds, chips bet]. The server adds up every device of the same wallet
@@ -76,9 +77,9 @@
   window.QXRank = { week, weekOf, weekSave, WEEK0, read, stat, sync, link, check, unlink, leave, hash, call, me: key, ASC, pic: id => API + 'pic?id=' + encodeURIComponent(id) };
   if (window.RANK_PAGE) return;
   // 🏠 and 🏆 on each game's start screen: [start screen, what they sit beside (a menu, or the right / left corner), 1 = the game has its own 🏆]
-  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'], atlas: ['#home', 'r'], royale: ['#menu', '#wl', 1], skyline: ['#title', 'r'] };
+  const HOMES = { burnline: ['#s_home', '#lg'], breathe: ['#title', '#lang'], frontline: ['#title', 'r'], empire: ['#menu', 'l'], rooftop: ['#title', 'r'], outlaws: ['#title', 'r'], defense: ['#title', '.lang'], realms: ['#title,.sheet', '.lang'], pop: ['#title', '.lang'], atlas: ['#home', 'r'], royale: ['#menu', '#wl', 1], skyline: ['#title', 'r'], river: 0 }; // river has its own links
   const game = window.RANK_GAME || (location.pathname.match(/^\/(\w+)\//) || [])[1], H = HOMES[game];
-  if (H) { const pl = get('quxo-played') || {}; pl[game] = Date.now(); set('quxo-played', pl); } // for "keep playing" on /me/
+  if (Object.hasOwn(HOMES, game)) { const pl = get('quxo-played') || {}; pl[game] = Date.now(); set('quxo-played', pl); } // for "keep playing" on /me/
   if (H) {
     const LR = { en: 'Rankings', ko: '게임 순위', ja: 'ランキング', zh: '排行榜', es: 'Clasificación', fr: 'Classement' }, LM = { en: 'QUXO home', ko: 'QUXO 홈으로', ja: 'QUXOホームへ', zh: 'QUXO 首页', es: 'Inicio de QUXO', fr: 'Accueil QUXO' };
     const mk = (id, href, html, L) => { const b = document.createElement('a'); b.id = id; b.href = href; b.innerHTML = html; b.L = L; b.draggable = false;

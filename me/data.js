@@ -3,6 +3,12 @@
 const XP=[0,50,100,200],F_CITY=['city','coast','snow','ring'],F_SURV=['city','rail','air','village','ruins'];
 const lap=(R,t)=>R['burnline.lap_'+t+'_0']||R['burnline.lap_'+t+'_1']?1:0,surv=R=>F_SURV.filter(m=>R['frontline.surv_'+m]).length,kills=R=>(R['empire.age']||[0,0])[1];
 const ACH={
+river:[
+{t:1,b:'goals',n:5,N:['First settlers','첫 정착민','最初の入植者','首批居民','Primeros colonos','Premiers habitants']},
+{t:1,b:'years',n:20,N:['One generation','한 세대','ひとつの世代','一代人','Una generación','Une génération']},
+{t:2,b:'goals',n:20,N:['City planner','도시 설계자','都市計画家','城市规划师','Urbanista','Urbaniste']},
+{t:2,k:'pop10',f:R=>[Math.max(0,...[1800,1900,2000,2100,2500].map(e=>(R['river.pop_'+e]||[0])[0])),10000],N:['Lights on the river','강가의 불빛','川辺の灯','河畔灯火','Luces en el río','Lumières sur le fleuve']},
+{t:3,b:'years',n:500,N:['The river still flows','강은 아직 흐르고 있다','川は今も流れている','河水仍在流淌','El río sigue fluyendo','Le fleuve coule encore']}],
 skyline:[
 {t:1,b:'worth',n:3e6,N:['Street hustle','거리의 장사꾼','路上の商売人','街头生意人','Vendedor callejero','Commerce de rue']},
 {t:1,b:'worth',n:6e6,N:['First million','첫 백만장자','初めての百万長者','第一个百万','El primer millón','Premier million']},
@@ -76,7 +82,8 @@ royale:[
 {t:2,b:'profit',n:10000,N:['High roller','하이 롤러','ハイローラー','豪客','Gran apostador','Gros joueur']},
 {t:3,b:'win',n:50000,N:['Jackpot night','잭팟의 밤','ジャックポットの夜','头奖之夜','Noche de jackpot','Nuit du jackpot']}]
 };
-const KD={lap:['Finish a lap on any course','아무 코스나 한 바퀴 완주','いずれかのコースを1周完走','在任意赛道完成一圈','Completa una vuelta en cualquier circuito','Terminez un tour sur un circuit'],
+const KD={pop10:['Reach {0} people in one city','한 도시에서 주민 {0}명 넘기기','ひとつの街で住民{0}人に到達','在一座城市达到 {0} 位居民','Llega a {0} habitantes en una ciudad','Atteignez {0} habitants dans une ville'],
+lap:['Finish a lap on any course','아무 코스나 한 바퀴 완주','いずれかのコースを1周完走','在任意赛道完成一圈','Completa una vuelta en cualquier circuito','Terminez un tour sur un circuit'],
 laps:['Finish a lap on all four courses','네 코스를 모두 완주','4つのコースをすべて完走','在四条赛道各完成一圈','Completa una vuelta en los cuatro circuitos','Terminez un tour sur les quatre circuits'],
 night1:['Survive one Nightmare Night','악몽의 밤을 한 번 버티기','悪夢の夜を1回生き延びる','熬过一次噩梦之夜','Sobrevive a una Noche de pesadilla','Survivez à une Nuit de cauchemar'],
 surv1:['Set a record in survival mode','생존 모드 기록 세우기','サバイバルモードで記録を残す','在生存模式中留下纪录','Consigue un récord en supervivencia','Établissez un record en survie'],

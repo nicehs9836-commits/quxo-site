@@ -13,7 +13,7 @@ window.QXCard=(()=>{
  text:['My record in {0}: {1}. Can you beat it?','{0} 내 기록은 {1}! 이길 수 있어?','{0}の記録は{1}！超えられる？','我在 {0} 的纪录：{1}。你能超过吗？','Mi récord en {0}: {1}. ¿Lo superas?','Mon record sur {0} : {1}. Tu fais mieux ?'],
  player:['QUXO player','QUXO 플레이어','QUXOプレイヤー','QUXO 玩家','Jugador de QUXO','Joueur QUXO'],
  fail:['Could not make the picture. Please try again.','그림을 만들지 못했어요. 다시 시도해 주세요.','画像を作成できませんでした。もう一度お試しください。','无法生成图片，请重试。','No se pudo crear la imagen. Inténtalo de nuevo.','Impossible de créer l’image. Réessayez.']}
- const COL={skyline:'#ffd46b',atlas:'#ffc06a',burnline:'#ff6f5a',breathe:'#9be8b4',frontline:'#a9d2ff',empire:'#ffcf7d',rooftop:'#ffd24a',outlaws:'#d79bff',defense:'#ffb066',realms:'#c9a2ff',pop:'#aef3ff'}
+ const COL={river:'#ffd98a',skyline:'#ffd46b',atlas:'#ffc06a',burnline:'#ff6f5a',breathe:'#9be8b4',frontline:'#a9d2ff',empire:'#ffcf7d',rooftop:'#ffd24a',outlaws:'#d79bff',defense:'#ffb066',realms:'#c9a2ff',pop:'#aef3ff'}
  const BASE=new URL('.',document.currentScript.src).href,ROOT=new URL('..',BASE).href,F='A,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Hiragino Sans","Noto Sans JP","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif'
  const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
  const lang=()=>Math.max(0,LX.indexOf(document.documentElement.lang)),num=n=>Number(n).toLocaleString('en-US')

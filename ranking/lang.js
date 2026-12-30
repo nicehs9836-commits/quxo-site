@@ -30,6 +30,7 @@ upd:['Your records are up to date.','내 기록이 최신이에요.','記録は�
 };
 const MEL=["My profile", "내 프로필", "マイプロフィール", "我的主页", "Mi perfil", "Mon profil"];
 const V={ // how a value is shown
+pp:['{0} people','{0}명','{0}人','{0} 人','{0} habitantes','{0} habitants'],gg:['{0} goals','{0}개','{0}個','{0} 个','{0} objetivos','{0} objectifs'],yr:['{0} years','{0}년','{0}年','{0} 年','{0} años','{0} ans'],
 t:null,
 pt:['{0} pts','{0}점','{0}点','{0} 分','{0} pts','{0} pts'],w:['Wave {0}','웨이브 {0}','ウェーブ {0}','第 {0} 波','Oleada {0}','Vague {0}'],
 st:['{0} stars','별 {0}개','星 {0}個','{0} 颗星','{0} estrellas','{0} étoiles'],n:['{0} nights','밤 {0}개','{0}夜','{0} 夜','{0} noches','{0} nuits'],
@@ -45,6 +46,7 @@ const NG=[['Nightmare Night · Story','악몽의 밤 · 이야기','悪夢の夜
 const j=(a,b)=>a.map((x,i)=>x+b[i]);
 // game: [folder, title, card, boards: [id, label, unit, sub unit]]
 const GAMES=[
+['river','THE RIVER STILL FLOWS','arcade-art/river.webp',[['pop_1800',["Most people · from 1800", "최고 인구 · 1800년 시작", "最多人口・1800年開始", "最高人口 · 1800年起", "Más habitantes · desde 1800", "Record d’habitants · dès 1800"],'pp'],['pop_1900',["Most people · from 1900", "최고 인구 · 1900년 시작", "最多人口・1900年開始", "最高人口 · 1900年起", "Más habitantes · desde 1900", "Record d’habitants · dès 1900"],'pp'],['pop_2000',["Most people · from 2000", "최고 인구 · 2000년 시작", "最多人口・2000年開始", "最高人口 · 2000年起", "Más habitantes · desde 2000", "Record d’habitants · dès 2000"],'pp'],['pop_2100',["Most people · from 2100", "최고 인구 · 2100년 시작", "最多人口・2100年開始", "最高人口 · 2100年起", "Más habitantes · desde 2100", "Record d’habitants · dès 2100"],'pp'],['pop_2500',["Most people · from 2500", "최고 인구 · 2500년 시작", "最多人口・2500年開始", "最高人口 · 2500年起", "Más habitantes · desde 2500", "Record d’habitants · dès 2500"],'pp'],['goals',["Goals reached","이룬 목표","達成した目標","达成的目标","Objetivos cumplidos","Objectifs atteints"],'gg'],['years',["Oldest city", "가장 오래된 도시", "最も長く続いた街", "最悠久的城市", "Ciudad más longeva", "Ville la plus ancienne"],'yr']]],
 ['skyline','SKYLINE','arcade-art/skyline.webp',[['worth',['Best net worth','최고 순자산','最高純資産','最高净资产','Mejor patrimonio','Meilleure fortune'],'mo']]],
 ['atlas','GRAND ATLAS','arcade-art/atlas.webp',[['win',['Games won','이긴 횟수','勝利数','获胜次数','Partidas ganadas','Parties gagnées'],'win'],['worth',['Best final worth','최고 자산','最高資産','最高资产','Mejor total final','Meilleur total final'],'pt']]],
 ['royale','NEON ROYALE','arcade-art/royale.webp',[['rate',['Win rate (100+ rounds)','승률 (100판 이상)','勝率（100回以上）','胜率（100 局以上）','Tasa de victorias (100+ partidas)','Taux de victoire (100+ parties)'],'pc','rd'],['used',['Chips played','사용 포인트','使用チップ','使用筹码','Fichas jugadas','Jetons joués'],'ch','rd'],['profit',['Best net profit','최고 순이익','最高純利益','最高净赢','Mejor ganancia neta','Meilleur gain net'],'ch'],['win',['Biggest win','한 판 최고 이익','1回の最高利益','单局最高赢取','Mayor victoria','Plus gros gain'],'ch'],['bj',['Blackjack streak','블랙잭 연승','ブラックジャック連勝','21 点连胜','Racha de blackjack','Série au blackjack'],'wr']]],
