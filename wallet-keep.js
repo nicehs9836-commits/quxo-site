@@ -1,11 +1,11 @@
 // QUXO: keep the last-used wallet connected when a page on quxo.me is opened again.
-// Remembers only which wallet app was used ('p' = Phantom, 's' = Solflare). No keys, no addresses.
+// Remembers only which wallet app was used ('p' = Phantom, 's' = Solflare, 't' = Trust Wallet). No keys, no addresses.
 (() => {
   if (window.QXKeep) return;
   const K = 'quxo-wallet';
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch {}
   const get = () => { try { return localStorage.getItem(K); } catch { return null; } };
-  const save = k => { try { if (k === 'p' || k === 's') localStorage.setItem(K, k); } catch {} };
+  const save = k => { try { if (k === 'p' || k === 's' || k === 't') localStorage.setItem(K, k); } catch {} };
   const clear = () => { try { localStorage.removeItem(K); } catch {} };
   const nap = ms => new Promise(r => setTimeout(r, ms));
   // wallets(): { p: phantomProvider|null, s: solflareProvider|null }
