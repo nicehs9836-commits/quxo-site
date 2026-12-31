@@ -105,13 +105,13 @@ async function nick(){
  const E=(m,bad)=>{const e=$('ne');if(e){e.textContent=m;e.className='say'+(bad?' e':'')}},B=$('ns');$('ni').onkeydown=e=>{if(e.key==='Enter')B.click()}
  B.onclick=async()=>{if(busy)return;busy=1;B.disabled=true;const name=$('ni').value,key=me.key;E('')
   try{await Q.call('nick',{key,name,check:true});if(cost)await pay(cost,E);acc=await Q.call('nick',{key,name});await Q.check().catch(()=>{});$('dg').close();paint()}
-  catch(x){if(x.message==='nowal'){E('');if(phone){$('ap').innerHTML=`<p class="say">${esc(t('p_app'))}</p>`+['p','s',...(/Android/i.test(navigator.userAgent)?['t']:[])].map(k=>`<a class="b alt" href="${QXKeep.app(k,location.origin+location.pathname+'?lang='+LX[L]+'#nickname')}">${esc(t('p_open',WN[k]))}</a>`).join('')}else E(UI.nowal[L].replace('{0}','Phantom / Solflare / Trust Wallet'),1)}else E(say(x),1)}
+  catch(x){if(x.message==='nowal'){E('');if(phone){$('ap').innerHTML=`<p class="say">${esc(t('p_app'))}</p>`+['p','s',...(/Android/i.test(navigator.userAgent)?['t']:[]),'m'].map(k=>`<a class="b alt" href="${QXKeep.app(k,location.origin+location.pathname+'?lang='+LX[L]+'#nickname')}">${esc(t('p_open',WN[k]))}</a>`).join('')}else E(UI.nowal[L].replace('{0}','Phantom / Solflare / Trust Wallet / MetaMask'),1)}else E(say(x),1)}
   busy=0;B.disabled=false}
 }
 const SAPI=window.ME_SHOP||'https://app.quxo.me/api/shop/'
 async function shop(p,b){const r=await fetch(SAPI+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw Error(d.error||'fail');return d}
 async function pay(max,E){
- const me=Q.me(),ws=wallets();let p=ws[(()=>{try{return localStorage.getItem('quxo-wallet')}catch{}})()]||ws.p||ws.s||(ws.t&&!ws.t.wc?ws.t:null);if(!p)throw Error('nowal')
+ const me=Q.me(),ws=wallets();let p=ws[(()=>{try{return localStorage.getItem('quxo-wallet')}catch{}})()]||ws.p||ws.s||(ws.t&&!ws.t.wc?ws.t:null)||ws.m;if(!p)throw Error('nowal')
  let w;try{const c=await p.connect();w=String(c&&c.publicKey||p.publicKey||'')}catch{throw Error('cancel')}
  if(w.slice(0,5)+'…'+w.slice(-5)!==me.name)throw Error('other')
  const[lib,o]=await Promise.all([import(window.ME_PAY||'../pay.js'),shop('order',{wallet:w,item:'a_nick',pay:'quxo'})]);if(o.price!==max)throw Error('order')
@@ -128,10 +128,10 @@ $('fo').onclick=async()=>{const m=Q.me();if(!m||!m.id)return location.href='./#l
 $('sh').onclick=async()=>{const u=location.origin+location.pathname+'?id='+(VIEW||Q.me().id),d={title:$('nm').textContent+' · QUXO Arcade',url:u};try{if(phone&&navigator.share)return await navigator.share(d);await navigator.clipboard.writeText(u);$('sh').textContent=t('copied');setTimeout(()=>$('sh').textContent=t(VIEW?'share2':'share'),2000)}catch(e){if(e.name!=='AbortError')prompt('',u)}}
 $('lang').onchange=e=>{L=LX.indexOf(e.target.value);try{localStorage.setItem('quxo-lang',LX[L])}catch{}paint()}
 // log in: one free signature links this browser to the wallet (same account as the rankings)
-const WN={p:'Phantom',s:'Solflare',t:'Trust Wallet'},WI={p:'phantom',s:'solflare',t:'trust'},phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)
-const wallets=()=>window.RANK_WALLETS||{p:window.phantom&&phantom.solana&&phantom.solana.isPhantom?phantom.solana:null,s:window.solflare&&solflare.isSolflare?solflare:null,t:window.QXKeep&&QXKeep.trust&&QXKeep.trust()}
+const WN={p:'Phantom',s:'Solflare',t:'Trust Wallet',m:'MetaMask'},WI={p:'phantom',s:'solflare',t:'trust',m:'metamask'},phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)
+const wallets=()=>window.RANK_WALLETS||{p:window.phantom&&phantom.solana&&phantom.solana.isPhantom?phantom.solana:null,s:window.solflare&&solflare.isSolflare?solflare:null,t:window.QXKeep&&QXKeep.trust&&QXKeep.trust(),m:window.QXKeep&&QXKeep.meta&&QXKeep.meta()}
 let from=(m=>m?m[1]:'')(/[?&]link=([0-9a-f]{64})/.exec(location.search))
-function login(){dlg(`<h2>${esc(t('logw'))}</h2><p>${esc(t('safe'))}</p>${['p','s','t'].map(k=>`<button class="b" data-w="${k}"><img src="../wallets/${WI[k]}.svg" alt="">${WN[k]}</button>`).join('')}`);$('dg').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{$('dg').close();connect(b.dataset.w)})}
+function login(){dlg(`<h2>${esc(t('logw'))}</h2><p>${esc(t('safe'))}</p>${['p','s','t','m'].map(k=>`<button class="b" data-w="${k}"><img src="../wallets/${WI[k]}.svg" alt="">${WN[k]}</button>`).join('')}`);$('dg').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{$('dg').close();connect(b.dataset.w)})}
 async function connect(k){
  if(busy)return;err=info='';const w=wallets()[k]
  if(!w){if(!phone){err=UI.nowal[L].replace('{0}',WN[k]);return paint()}

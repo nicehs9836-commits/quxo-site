@@ -137,9 +137,9 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
 .dly{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#ffffff0a;margin-bottom:6px;font-weight:700;font-size:14px}.dly small{color:#9ab;white-space:nowrap}.dly.ok{background:#3bff9b1a}
 .achs{display:flex;flex-wrap:wrap;gap:6px}.achs span{padding:5px 9px;border-radius:9px;background:#ffffff0a;color:#667;font-size:12px;font-weight:700}.achs span.got{background:#ffd23b26;color:#ffd23b}
 .sts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sts span{padding:8px 10px;border-radius:10px;background:#ffffff0a;font-size:13px;color:#9ab}.sts b{display:block;color:#fff;font-size:16px}
-.grow2{display:flex;gap:6px;margin-top:6px}.grow2 button{min-height:34px;padding:0 10px;border-radius:9px;border:0;background:linear-gradient(#ffe066,#f2a72b);color:#231500;font-weight:900}.grow2 .gs{background:#ffffff1a;color:#fff}
+.grow2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.grow2 button{min-height:34px;padding:0 10px;border-radius:9px;border:0;background:linear-gradient(#ffe066,#f2a72b);color:#231500;font-weight:900}.grow2 .gs{background:#ffffff1a;color:#fff}
 </style>
-<script src="/wallet-keep.js?v=5"></script>
+<script src="/wallet-keep.js?v=6"></script>
 <style id="arcade-scene">#title{background:linear-gradient(180deg,#04040e55,#04040ecc 75%),url(../arcade-scenes/outlaws.webp) center/cover no-repeat,#04040e}#title .tart img{object-position:50% 63%}</style></head>
 <body>
 <canvas id="game"></canvas>
@@ -204,7 +204,7 @@ h4{margin:14px 0 8px;color:#cbd;text-align:left}
 <script src="story.js?v=11"></script>
 <script src="missions.js?v=11"></script>
 <script src="items.js?v=11"></script>
-<script src="quxo.js?v=19"></script>
+<script src="quxo.js?v=20"></script>
 <script src="music.js?v=10"></script>
 <script src="ui.js?v=12"></script>
 <script>(()=>{try{if(!/(^|\.)quxo\.me$/.test(location.hostname))return;const d=new Date(Date.now()+324e5).toISOString().slice(0,10);if(localStorage.getItem("quxoVisit")===d)return;fetch("https://app.quxo.me/api/visit",{method:"POST"}).then(r=>{if(r.ok)localStorage.setItem("quxoVisit",d)}).catch(()=>{})}catch{}})()</script>

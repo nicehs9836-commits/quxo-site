@@ -31,7 +31,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:8px 0 4px;letter-spacin
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .nm{color:#5dfaf6;font-variant-numeric:tabular-nums}
 .box p{margin:6px 0 0;color:#aebfe0;font-size:14px}
-.pf{width:34px;height:34px;border-radius:10px;object-fit:cover;vertical-align:middle;margin-right:9px}.nk{display:inline-block;vertical-align:middle;line-height:1.2}.nk small{display:block;font-size:12px;font-weight:500;color:#9fb0d6;letter-spacing:0}.ws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}.b{min-height:48px;border:0;border-radius:12px;padding:0 24px;background:#5dfaf6;color:#060b1f;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pf{width:34px;height:34px;border-radius:10px;object-fit:cover;vertical-align:middle;margin-right:9px}.nk{display:inline-block;vertical-align:middle;line-height:1.2}.nk small{display:block;font-size:12px;font-weight:500;color:#9fb0d6;letter-spacing:0}.ws{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0 4px}.b{min-height:48px;border:0;border-radius:12px;padding:0 24px;background:#5dfaf6;color:#060b1f;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .b:disabled{opacity:.5}.w{flex-direction:column;padding:10px 3px;gap:7px;font-size:14px;line-height:1.2}.w img{border-radius:6px}
 .box .inf{color:#ffd866;font-weight:700}
 .l{margin-right:14px;border:0;background:none;color:#9fb0d6;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;font-size:14px;cursor:pointer}
@@ -75,7 +75,7 @@ dialog::backdrop{background:#000a}dialog h2{margin:0;color:#fff;font-size:22px}
 <p class="note" id="nt"></p>
 </main>
 <script>window.RANK_PAGE=1</script>
-<script src="../wallet-keep.js?v=5"></script>
+<script src="../wallet-keep.js?v=6"></script>
 <script src="../rank.js?v=13"></script>
 <script src="lang.js?v=10"></script>
 <script>
@@ -90,8 +90,8 @@ const find=id=>{const[g,b]=id.split('.');const G=GAMES.find(x=>x[0]===g),B=G&&G[
 const order=GAMES.flatMap(g=>g[3].map(b=>g[0]+'.'+b[0]))
 let gi=0,bi=0,mine=null,seq=0
 const recs=(rs)=>`<ul class="rs">${rs.filter(r=>find(r.b)).sort((a,b)=>order.indexOf(a.b)-order.indexOf(b.b)).map(r=>{const[G,B]=find(r.b);return`<li><span><b>${esc(G[1])}</b><small>${esc(B[1][L])}</small></span><span class="v"><b>${esc(show(B[2],r.s))}</b><small>${r.r?esc(t('rank',num(r.r),num(r.of))):''}</small></span></li>`}).join('')}</ul>`
-const WN={p:'Phantom',s:'Solflare',t:'Trust Wallet'},WI={p:'phantom',s:'solflare',t:'trust'},phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)
-const wallets=()=>window.RANK_WALLETS||{p:window.phantom&&phantom.solana&&phantom.solana.isPhantom?phantom.solana:null,s:window.solflare&&solflare.isSolflare?solflare:null,t:window.QXKeep&&QXKeep.trust&&QXKeep.trust()}
+const WN={p:'Phantom',s:'Solflare',t:'Trust Wallet',m:'MetaMask'},WI={p:'phantom',s:'solflare',t:'trust',m:'metamask'},phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)
+const wallets=()=>window.RANK_WALLETS||{p:window.phantom&&phantom.solana&&phantom.solana.isPhantom?phantom.solana:null,s:window.solflare&&solflare.isSolflare?solflare:null,t:window.QXKeep&&QXKeep.trust&&QXKeep.trust(),m:window.QXKeep&&QXKeep.meta&&QXKeep.meta()}
 let from=(m=>m?m[1]:'')(/[?&]link=([0-9a-f]{64})/.exec(location.search))
 let busy=0,info='',err='',poll=0
 async function connect(k){
@@ -118,7 +118,7 @@ setInterval(back,3000);document.addEventListener('visibilitychange',back)
 function paintMy(){
  const me=Q.me(),nm=me&&me.id&&(me.nk||me.name),loc=Q.read(),rs=mine||Object.keys(loc).map(b=>({b,s:loc[b][0]})),open=$('dt')&&$('dt').open
  const say=(info?`<p class="inf" role="status">${esc(info)}</p>`:'')+(err?`<p class="err" role="alert">${esc(err)}</p>`:''),ends=nm?`<button class="l" id="of">${esc(t('off'))}</button> <button class="l" id="dl">${esc(t('del'))}</button>`:''
- const go=`${from&&!info?`<p class="inf">${esc(t('from',from.slice(0,4).toUpperCase()))}</p>`:''}<div class="ws">${['p','s','t'].map(k=>`<button class="b w" data-w="${k}"${busy?' disabled':''}><img src="${window.CARD?'':'../wallets/'}${WI[k]}.svg" alt="" width="24" height="24">${WN[k]}</button>`).join('')}</div>${say}<p>${esc(t('hint'))}</p><p>${esc(t('pub'))}</p>`
+ const go=`${from&&!info?`<p class="inf">${esc(t('from',from.slice(0,4).toUpperCase()))}</p>`:''}<div class="ws">${['p','s','t','m'].map(k=>`<button class="b w" data-w="${k}"${busy?' disabled':''}><img src="${window.CARD?'':'../wallets/'}${WI[k]}.svg" alt="" width="24" height="24">${WN[k]}</button>`).join('')}</div>${say}<p>${esc(t('hint'))}</p><p>${esc(t('pub'))}</p>`
  $('my').innerHTML=(nm&&!from?`<h2>👛 <span class="nm">${esc(nm)}</span></h2>${say}<p><a class="b" href="../me/">${esc(MEL[L])}</a></p>`:`<h2>${esc(t('join'))}</h2>${go}`)+(rs.length?`<details id="dt"${open?' open':''}><summary>${esc(t('my'))} (${rs.length})</summary>${recs(rs)}</details>`:`<p>${esc(t('none'))}</p>`)+ends
  $('my').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>connect(b.dataset.w))
  const act=async(b,f)=>{try{await f();mine=null;info=err='';paintMy();board()}catch{b.textContent=t('fail')}}
