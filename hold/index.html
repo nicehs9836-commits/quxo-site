@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QUXO · Hold rewards</title>
+<meta name="description" content="Keep the QUXO you bought in the presale in your own wallet and see the rewards you have built up.">
+<meta property="og:title" content="QUXO Hold Rewards"><meta property="og:description" content="Keep the QUXO you bought in the presale in your own wallet and build up more QUXO."><meta property="og:image" content="https://quxo.me/hold/og.jpg"><meta property="og:url" content="https://quxo.me/hold/"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://quxo.me/hold/">
+<link rel="icon" href="../logo.png">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#060b1f;color:#eaf6ff;font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+:lang(ja),:lang(zh-Hans){word-break:normal;line-break:strict}
+h1,h2,p,ul{margin:0}button,select{font:inherit;color:inherit}a{color:#5dfaf6}:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
+.w{max-width:940px;margin:0 auto;padding:0 16px 56px}
+header{display:flex;align-items:center;gap:10px;padding:14px 0}header a{display:flex;align-items:center;gap:10px;min-height:44px;color:#fff;font-weight:800;font-size:19px;text-decoration:none;margin-right:auto}header img{width:34px;height:34px;border-radius:50%}
+select{min-height:44px;border-radius:12px;border:1px solid #2f5f86;background:#0d1530;font-weight:600;font-size:15px;padding:0 10px}
+h1{font-size:clamp(28px,6vw,38px);letter-spacing:-.02em;line-height:1.2;margin-top:10px}.lead{color:#b4c4e4;margin:6px 0 20px;max-width:36em}
+.me{border:1px solid #6d5a2a;border-radius:22px;padding:20px;background:linear-gradient(140deg,#2a2412,#0d1530 62%)}
+.r{display:flex;align-items:center;gap:18px}.ring{flex:none;width:104px;height:104px}.ring text{fill:#fff;font-weight:800;font-size:30px;text-anchor:middle}.ring .u{font-size:12px;font-weight:600;fill:#c5d0ea}
+.r small,.k small{display:block;color:#c5d0ea;font-size:14px}.r b{display:block;font-size:clamp(26px,7.6vw,38px);line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.r b span{font-size:.5em;letter-spacing:0;color:#ffd977;margin-left:.3em}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:18px;padding-top:16px;border-top:1px solid #ffffff1c}.k strong{font-size:17px;font-weight:700;line-height:1.35;display:block}
+.nt{margin-top:16px;padding:12px 14px;border-radius:14px;background:#ffd9771c;color:#ffe3a0;font-size:15px}
+.msg{border:1px solid #2f5f86;border-radius:22px;padding:22px 20px;background:#0a1128}.msg p{color:#c5d0ea}.b{display:inline-flex;align-items:center;min-height:48px;margin-top:14px;padding:0 24px;border:0;border-radius:26px;background:#5dfaf6;color:#04121b;font-weight:800;text-decoration:none;cursor:pointer}
+h2{font-size:20px;margin:32px 0 12px;letter-spacing:-.01em}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.g div{border-radius:14px;background:#0d1634;padding:10px 4px 11px;text-align:center}.g small{display:block;color:#9fb0d6;font-size:13px}.g b{font-size:19px;font-variant-numeric:tabular-nums}.g .d{background:#3a3016}.g .d b{color:#ffd977}.g .n{box-shadow:inset 0 0 0 2px #ffd977}.g .f{background:#2b2560}.g .f b{color:#c9c1ff}
+.l{list-style:none;padding:0;border-top:1px solid #1c2747}.l li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid #1c2747;font-variant-numeric:tabular-nums}.l small{color:#9fb0d6;font-size:14px}.l li>*:nth-child(even){text-align:right}.l .s{color:#ffb4a8}
+.q{padding-left:1.15em}.q li{margin-bottom:9px;color:#d3def4}
+#dm{background:#ffd977;color:#231800;font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px 12px}#dm button{min-height:40px;border:0;border-radius:20px;padding:0 13px;background:#23180020;font-weight:700;cursor:pointer}#dm [aria-pressed=true]{background:#231800;color:#ffe3a0}
+@media(min-width:760px){.g{grid-template-columns:repeat(12,1fr);gap:6px}.me{padding:28px}.ring{width:132px;height:132px}.r{gap:28px}.k{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div id="dm" hidden></div>
+<div class="w"><header><a href="../"><img src="../logo.png" alt="">QUXO</a><select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="es">Español</option><option value="fr">Français</option></select></header>
+<h1 id="h"></h1><p class="lead" id="le"></p><main id="m" aria-live="polite"></main><section id="t"></section><section id="ls"></section><section id="ru"></section></div>
+<script src="calc.js?v=1"></script>
+<script src="../rank.js?v=13"></script>
+<script>
+{
+const LX=['en','ko','ja','zh-Hans','es','fr'],T={
+h:['Hold rewards','보유 보상','保有リワード','持有奖励','Recompensas por mantener','Récompenses de détention'],
+le:['Keep the QUXO you bought in the presale in your own wallet. The longer it stays, the more QUXO you build up.','프리세일에서 산 QUXO를 내 지갑에 그대로 두세요. 오래 둘수록 QUXO 보상이 쌓여요.','プレセールで買ったQUXOを自分のウォレットに置いておくだけ。長く保有するほどQUXOがたまります。','把预售购买的 QUXO 留在自己的钱包里。持有越久，累积的 QUXO 越多。','Deja en tu billetera los QUXO que compraste en la preventa. Cuanto más tiempo sigan ahí, más QUXO acumulas.','Gardez dans votre portefeuille les QUXO achetés en prévente. Plus ils y restent, plus vous accumulez de QUXO.'],
+so:['Built up so far','지금까지 쌓인 보상','これまでの累計','目前已累积','Acumulado hasta ahora','Accumulé à ce jour'],
+bo:['Bought and still held','사서 보유 중인 수량','購入後も保有中','购买后仍持有','Comprado y aún en tu billetera','Acheté et toujours détenu'],
+nx:['Next reward','다음 보상','次のリワード','下一次奖励','Próxima recompensa','Prochaine récompense'],
+can:['Can be received by now','받을 수 있는 수량','受け取り可能な数量','可领取数量','Disponible para cobrar','Disponible à recevoir'],
+st:['Payments open','지급 시작','受け取り開始','开放领取','Inicio de los pagos','Ouverture des versements'],
+wait:['Payments open on {0}. Until then your rewards keep building up.','{0}부터 받을 수 있어요. 그때까지 보상은 계속 쌓여요.','{0}から受け取れます。それまでリワードはたまり続けます。','{0} 起可以领取。在此之前奖励会继续累积。','Los pagos empiezan el {0}. Hasta entonces, tus recompensas siguen creciendo.','Les versements ouvrent le {0}. D’ici là, vos récompenses continuent de grandir.'],
+open:['The receive button is being prepared. Your rewards are kept.','받기 기능을 준비하고 있어요. 쌓인 보상은 그대로 있어요.','受け取り機能を準備中です。たまったリワードはそのまま残ります。','领取功能正在准备中，已累积的奖励会保留。','El botón para cobrar está en preparación. Tus recompensas se conservan.','Le bouton de réception est en préparation. Vos récompenses sont conservées.'],
+tb:['Total reward by holding time','보유 기간별 보상 합계','保有期間ごとのリワード合計','按持有时间计算的奖励总额','Recompensa total según el tiempo','Récompense totale selon la durée'],
+mo:['{0} mo','{0}개월','{0}か月','{0} 个月','{0} m','{0} mois'],y1:['1 year','1년','1年','1 年','1 año','1 an'],
+mu:['months','개월','か月','个月','meses','mois'],
+li:['My purchases','내 구매','購入履歴','我的购买','Mis compras','Mes achats'],
+bt:['Bought {0}','{0} 구매','{0} 購入','{0} 购买','Comprado el {0}','Acheté le {0}'],
+sp:['Left the wallet on {0}','{0}에 지갑에서 나감','{0} にウォレットから移動','{0} 转出钱包','Salió de la billetera el {0}','Sorti du portefeuille le {0}'],
+ru:['How it works','꼭 알아두세요','しくみ','规则说明','Cómo funciona','Comment ça marche'],
+r1:['Only QUXO bought in the presale in the QUXO app counts. QUXO from a DEX, gifts, events and referral rewards does not.','QUXO 앱에서 프리세일로 산 수량만 계산해요. DEX에서 산 것, 선물, 이벤트, 추천 보상은 들어가지 않아요.','対象はQUXOアプリのプレセールで買った分だけです。DEXでの購入、プレゼント、イベント、紹介報酬は含みません。','只计算在 QUXO 应用中通过预售购买的数量，不包括 DEX 购买、赠送、活动和推荐奖励。','Solo cuentan los QUXO comprados en la preventa desde la app de QUXO. No cuentan los de un DEX, regalos, eventos ni referidos.','Seuls comptent les QUXO achetés en prévente dans l’app QUXO. Ceux d’un DEX, les cadeaux, événements et parrainages ne comptent pas.'],
+r2:['Your QUXO stays in your wallet. QUXO never holds it for you.','QUXO는 계속 내 지갑에 있어요. 저희가 맡지 않아요.','QUXOはずっと自分のウォレットにあります。運営が預かることはありません。','QUXO 始终在您的钱包里，我们不代为保管。','Tus QUXO siguen en tu billetera. Nosotros nunca los guardamos.','Vos QUXO restent dans votre portefeuille. Nous ne les conservons jamais.'],
+r3:['The percentages are totals, not monthly payments. 50% is the most one purchase can earn.','비율은 매달 주는 것이 아니라 합계예요. 구매 한 번에 최대 50%까지 쌓여요.','割合は毎月の支払いではなく合計です。1回の購入につき最大50%です。','百分比是总额，不是每月发放。每笔购买最多累积 50%。','Los porcentajes son el total, no un pago mensual. Cada compra puede sumar como máximo un 50 %.','Les pourcentages sont des totaux, pas des versements mensuels. Un achat peut rapporter 50 % au maximum.'],
+r4:['If you sell, send or spend QUXO, only that part stops, starting with the newest purchase. What it already earned stays. Bringing the QUXO back does not restart it.','팔거나 보내거나 쓰면 그만큼만 멈춰요. 가장 최근에 산 것부터 멈추고, 이미 쌓인 보상은 남아요. 다시 채워 넣어도 이어지지 않아요.','売却・送金・使用すると、その分だけ止まります。新しい購入分から止まり、それまでのリワードは残ります。戻しても再開しません。','出售、转出或使用 QUXO 时，只有该部分停止累积，从最近的购买开始计算，已累积的奖励保留。重新转入不会恢复。','Si vendes, envías o gastas QUXO, solo se detiene esa parte, empezando por la compra más reciente. Lo ya ganado se conserva. Devolver los QUXO no la reactiva.','Si vous vendez, envoyez ou dépensez des QUXO, seule cette part s’arrête, en commençant par l’achat le plus récent. Ce qui est acquis est conservé. Les remettre ne relance rien.'],
+r5:['The last 25% earned at 12 months is paid in three equal parts, at months 12, 13 and 14.','12개월에 쌓이는 마지막 25%는 12, 13, 14개월에 똑같이 나눠 드려요.','12か月で得られる最後の25%は、12・13・14か月に3等分でお渡しします。','满 12 个月累积的最后 25% 将在第 12、13、14 个月分三等份发放。','El último 25 % de los 12 meses se paga en tres partes iguales: meses 12, 13 y 14.','Les derniers 25 % acquis à 12 mois sont versés en trois parts égales, aux mois 12, 13 et 14.'],
+r6:['Rewards come from the community allocation, which is released monthly from {0}. If one month is not enough, the rest is paid the next month, in the order requested.','보상은 커뮤니티 물량에서 드려요. 이 물량은 {0}부터 매달 풀려요. 한 달 물량이 모자라면 신청한 순서대로 다음 달에 이어서 드려요.','リワードはコミュニティ枠から支払われ、この枠は{0}から毎月解放されます。足りない月は、申請順に翌月お渡しします。','奖励来自社区份额，该份额自 {0} 起每月释放。若当月不足，将按申请顺序在下月继续发放。','Las recompensas salen de la asignación comunitaria, que se libera cada mes desde el {0}. Si un mes no alcanza, el resto se paga al siguiente, por orden de solicitud.','Les récompenses proviennent de l’allocation communautaire, libérée chaque mois à partir du {0}. Si un mois ne suffit pas, le reste est versé le mois suivant, par ordre de demande.'],
+r7:['The value of QUXO can go up or down. These rewards are paid in QUXO and do not guarantee a profit.','QUXO 가격은 오르거나 내릴 수 있어요. 보상은 QUXO로 드리며 수익을 보장하지 않아요.','QUXOの価格は上下します。リワードはQUXOで支払われ、利益を保証するものではありません。','QUXO 的价格可能上涨或下跌。奖励以 QUXO 发放，不保证盈利。','El valor de QUXO puede subir o bajar. Estas recompensas se pagan en QUXO y no garantizan ganancias.','La valeur du QUXO peut monter ou baisser. Ces récompenses sont versées en QUXO et ne garantissent aucun profit.'],
+lo:['Log in with your wallet to see your rewards. It takes one free signature and moves no tokens.','지갑으로 로그인하면 내 보상을 볼 수 있어요. 무료 서명 한 번이면 되고, 토큰은 움직이지 않아요.','ウォレットでログインするとリワードを確認できます。無料の署名1回だけで、トークンは動きません。','用钱包登录即可查看奖励。只需一次免费签名，不会转移任何代币。','Entra con tu billetera para ver tus recompensas. Basta una firma gratuita y no se mueve ningún token.','Connectez votre portefeuille pour voir vos récompenses. Une signature gratuite suffit et aucun token n’est déplacé.'],
+lb:['Log in','로그인','ログイン','登录','Entrar','Se connecter'],
+no:['No presale purchase was found for this wallet.','이 지갑으로 프리세일에서 산 기록이 없어요.','このウォレットではプレセールの購入が見つかりません。','此钱包没有预售购买记录。','No hay compras de la preventa con esta billetera.','Aucun achat en prévente trouvé pour ce portefeuille.'],
+rd:['Reading your wallet history…','지갑 기록을 읽고 있어요…','ウォレットの履歴を読み込み中…','正在读取钱包记录…','Leyendo el historial de tu billetera…','Lecture de l’historique du portefeuille…'],
+er:['Your wallet history could not be read. Please try again in a moment.','지갑 기록을 읽지 못했어요. 잠시 뒤 다시 해 주세요.','履歴を読み込めませんでした。少し待ってからもう一度お試しください。','无法读取钱包记录，请稍后重试。','No se pudo leer el historial. Inténtalo de nuevo en un momento.','Impossible de lire l’historique. Réessayez dans un instant.'],ag:['Try again','다시 시도','もう一度','重试','Reintentar','Réessayer']}
+let L=0;try{L=Math.max(0,LX.indexOf(localStorage.getItem('quxo-lang')||LX.find(l=>(navigator.language||'').startsWith(l.slice(0,2)))||'en'))}catch{}
+const $=i=>document.getElementById(i),t=(k,...a)=>T[k][L].replace(/\{(\d)\}/g,(_,i)=>a[i]),D=(n,s)=>new Intl.DateTimeFormat(LX[L],{timeZone:'UTC',year:'numeric',month:s||'short',day:'numeric'}).format(n),N=b=>(b/1000000000n).toLocaleString(LX[L])
+const DEMO=window.HOLD_DEMO||/[?&]demo/.test(location.search)
+let S={k:'load'}
+const ring=m=>{const n=Math.min(12,m);let h='';for(let i=0;i<12;i++){const a=(i*30-88)*Math.PI/180,b=(i*30-62)*Math.PI/180;h+=`<path d="M${60+50*Math.cos(a)} ${60+50*Math.sin(a)}A50 50 0 0 1 ${60+50*Math.cos(b)} ${60+50*Math.sin(b)}" fill="none" stroke="${i<n?i===11?'#b9b0ff':'#ffd977':'#2a3454'}" stroke-width="11"/>`}return`<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${m} ${t('mu')}">${h}<text x="60" y="66">${m}</text><text class="u" x="60" y="83">${t('mu')}</text></svg>`}
+function paint(){document.documentElement.lang=LX[L];document.title='QUXO · '+t('h');$('lang').value=LX[L];$('h').textContent=t('h');$('le').textContent=t('le')
+ let top=0;const m=$('m');$('ls').innerHTML=''
+ if(S.k==='load')m.innerHTML=`<div class="msg"><p>${t('rd')}</p></div>`
+ else if(S.k==='out')m.innerHTML=`<div class="msg"><p>${t('lo')}</p><a class="b" href="../me/#login">${t('lb')}</a></div>`
+ else if(S.k==='err'){m.innerHTML=`<div class="msg"><p>${t('er')}</p><button class="b">${t('ag')}</button></div>`;m.querySelector('button').onclick=load}
+ else if(!S.lots.length)m.innerHTML=`<div class="msg"><p>${t('no')}</p></div>`
+ else{const now=S.now,V=S.lots.map(l=>({...l,...HOLD.lot(l,now)})),sum=f=>V.reduce((n,v)=>n+f(v),0n),live=V.filter(v=>!v.q);top=Math.max(0,...(live.length?live:V).map(v=>v.m))
+  const nx=live.filter(v=>v.next).sort((a,b)=>a.next-b.next)[0],up=nx&&live.filter(v=>v.next&&D(v.next)===D(nx.next)).reduce((n,v)=>n+v.up,0n)
+  m.innerHTML=`<div class="me"><div class="r">${ring(top)}<div><small>${t('so')}</small><b>${N(sum(v=>v.all))}<span>QUXO</span></b></div></div><div class="k"><div><small>${t('bo')}</small><strong>${N(live.reduce((n,v)=>n+BigInt(v.a),0n))} QUXO</strong></div>${nx?`<div><small>${t('nx')} · ${D(nx.next)}</small><strong>+${N(up)} QUXO</strong></div>`:''}${now>=HOLD.START?`<div><small>${t('can')}</small><strong>${N(sum(v=>v.pay))} QUXO</strong></div>`:''}</div><p class="nt">${now<HOLD.START?t('wait',D(HOLD.START,'long')):t('open')}</p></div>`
+  $('ls').innerHTML=`<h2>${t('li')}</h2><ul class="l">${[...V].reverse().map(v=>`<li><b>${N(BigInt(v.a))} QUXO</b><b>+${N(v.all)}</b><small>${t('bt',D(v.t))}${v.q?`<br><span class="s">${t('sp',D(v.q))}</span>`:''}</small><small>${t('mo',v.m)} · ${v.pct}%</small></li>`).join('')}</ul>`}
+ $('t').innerHTML=`<h2>${t('tb')}</h2><div class="g">${Array.from({length:12},(_,i)=>i+1).map(n=>`<div class="${n===12?'f ':''}${n<=top?'d':''}${n===Math.min(12,top)?' n':''}"><small>${n===12?t('y1'):t('mo',n)}</small><b>${HOLD.pct(n)}%</b></div>`).join('')}</div>`
+ $('ru').innerHTML=`<h2>${t('ru')}</h2><ul class="q">${[1,2,3,4,5,6,7].map(i=>`<li>${t('r'+i,D(HOLD.START,'long'))}</li>`).join('')}</ul>`}
+async function load(){S={k:'load'};paint();const me=window.QXRank&&QXRank.me();if(!me||!me.key){S={k:'out'};return paint()}
+ try{let d,i=0;do d=await QXRank.call('hold',{key:me.key});while(d.more&&++i<40&&await new Promise(r=>setTimeout(r,400,1)));if(d.more)throw 0;S={k:'ok',...d}}catch(e){S={k:e&&e.message==='no player'?'out':'err'}}paint()}
+$('lang').onchange=e=>{L=LX.indexOf(e.target.value);try{localStorage.setItem('quxo-lang',LX[L])}catch{}paint();if(DEMO)bar()}
+// example data for trying the page: nothing here is a real wallet
+const q=n=>String(BigInt(n)*1000000000n),u=(y,m,d)=>Date.UTC(y,m-1,d,5),C=[['막 구매','Just bought',u(2027,1,10),[[50000,u(2026,12,28)]]],['3개월','3 months',u(2027,4,10),[[50000,u(2026,12,28)],[20000,u(2027,1,20)]]],['일부 판매','Sold some',u(2027,6,10),[[50000,u(2026,12,28)],[12000,u(2027,1,20)],[8000,u(2027,1,20),u(2027,4,2)]]],['1년','1 year',u(2028,1,5),[[50000,u(2026,12,28)]]],['구매 없음','No purchase',u(2027,1,10),[]],['로그아웃','Logged out',0]]
+let ci=1;function bar(){const o=$('dm');o.hidden=false;o.innerHTML=(L===1?'시험판 · 예시 숫자':'Test · example numbers')+C.map((c,i)=>` <button data-i="${i}" aria-pressed="${i===ci}">${c[L===1?0:1]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('[data-i]');if(b){ci=+b.dataset.i;pick()}}}
+function pick(){const c=C[ci];S=c[3]?{k:'ok',now:c[2],lots:c[3].map(([a,t,x])=>({a:q(a),t,q:x||0}))}:{k:'out'};bar();paint()}
+DEMO?pick():load()
+}
+</script>
+</body>
+</html>
