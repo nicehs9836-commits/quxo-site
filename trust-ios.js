@@ -27,7 +27,7 @@
     sheet?.end();
     const d = el('dialog', 'box-sizing:border-box;width:min(92vw,400px);max-height:92vh;overflow:auto;margin:auto;padding:22px 20px;border:1px solid #2f5f86;border-radius:20px;background:#0a1026;color:#eaf6ff;font:16px/1.5 system-ui,-apple-system,sans-serif;text-align:left;box-shadow:0 20px 80px #000c');
     const ol = el('ol', 'margin:12px 0 18px;padding-left:22px;color:#c9d7f2;list-style:decimal');
-    for (const x of [t('s1'), step2, t('s3')]) ol.append(el('li', 'margin:7px 0;display:list-item', x));
+    for (const x of [t('s1'), step2, t('s3')]) ol.append(el('li', 'margin:7px 0;padding:0;border:0;border-radius:0;background:none;display:list-item', x));
     const btn = 'display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:52px;padding:0 14px;border-radius:14px;font:700 17px system-ui,-apple-system,sans-serif;text-decoration:none;cursor:pointer;';
     const a = el('a', btn + 'background:#24305c;color:#9fb0d6;border:0', t('prep')), say = el('p', 'margin:12px 0 0;min-height:24px;color:#ffd866;font-size:15px;text-align:center'), c = el('button', btn + 'margin-top:8px;background:none;color:#c9d7f2;border:1px solid #3a4a7d', t('x'));
     a.rel = 'noreferrer noopener'; say.setAttribute('role', 'status'); c.type = 'button';
