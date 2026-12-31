@@ -111,7 +111,7 @@ async function nick(){
 const SAPI=window.ME_SHOP||'https://app.quxo.me/api/shop/'
 async function shop(p,b){const r=await fetch(SAPI+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw Error(d.error||'fail');return d}
 async function pay(max,E){
- const me=Q.me(),ws=wallets();let p=ws[(()=>{try{return localStorage.getItem('quxo-wallet')}catch{}})()]||ws.p||ws.s||ws.t;if(!p)throw Error('nowal')
+ const me=Q.me(),ws=wallets();let p=ws[(()=>{try{return localStorage.getItem('quxo-wallet')}catch{}})()]||ws.p||ws.s||(ws.t&&!ws.t.wc?ws.t:null);if(!p)throw Error('nowal')
  let w;try{const c=await p.connect();w=String(c&&c.publicKey||p.publicKey||'')}catch{throw Error('cancel')}
  if(w.slice(0,5)+'…'+w.slice(-5)!==me.name)throw Error('other')
  const[lib,o]=await Promise.all([import(window.ME_PAY||'../pay.js'),shop('order',{wallet:w,item:'a_nick',pay:'quxo'})]);if(o.price!==max)throw Error('order')

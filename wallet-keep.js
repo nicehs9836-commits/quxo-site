@@ -8,6 +8,9 @@
   const save = k => { try { if (k === 'p' || k === 's' || k === 't') localStorage.setItem(K, k); } catch {} };
   const clear = () => { try { localStorage.removeItem(K); } catch {} };
   const nap = ms => new Promise(r => setTimeout(r, ms));
+  // Trust Wallet on iPhone goes through WalletConnect (wc/trust-ios.js adds window.trustwallet there)
+  const me = document.currentScript?.src, isIOS = !/Android/i.test(navigator.userAgent) && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  if (isIOS && me && !window.trustwallet?.solana) { const s = document.createElement('script'); s.src = new URL('wc/trust-ios.js?v=1', me).href; document.head.append(s); }
   const trust = () => window.trustwallet?.solana?.isTrust ? window.trustwallet.solana : null;
   // address that opens url u inside the wallet's own app on a phone
   const app = (k, u) => k === 't' ? 'https://link.trustwallet.com/open_url?coin_id=501&url=' + encodeURIComponent(u)
@@ -28,7 +31,8 @@
       const p = wallets()[x]; if (!p) continue;
       try {
         let pk = p.isConnected && p.publicKey;
-        if (!pk) {
+        if (!pk && p.wc) pk = await p.resume();
+        else if (!pk) {
           if (x === 'p') { const r = await p.connect({ onlyIfTrusted: true }); pk = (r && r.publicKey) || p.publicKey; }
           else if (k === x) { const r = await p.connect(); pk = (r && r.publicKey) || p.publicKey; }   // only when this was the wallet used last
         }
