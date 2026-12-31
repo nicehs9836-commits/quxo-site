@@ -56,7 +56,7 @@ async function qApi(path, body) {
   if (!r.ok || d.error) throw Error(d.error || 'server'); return d;
 }
 const qDemoProv = { publicKey: QDEMO_W, connect: async () => ({ publicKey: QDEMO_W }), disconnect: async () => {}, signMessage: async () => ({ signature: new Uint8Array(64) }), signTransaction: async t => t };
-const qWallets = () => QX.LIVE ? { p: window.phantom?.solana?.isPhantom && window.phantom.solana, s: window.solflare?.isSolflare && window.solflare } : { t: qDemoProv };
+const qWallets = () => QX.LIVE ? { p: window.phantom?.solana?.isPhantom && window.phantom.solana, s: window.solflare?.isSolflare && window.solflare, t: window.QXKeep?.trust?.() } : { t: qDemoProv };
 
 // ---- applying what the wallet owns to this game ----
 function qApplyOwned(d) {
@@ -112,7 +112,7 @@ async function qSync(claim = true) {
 // ---- wallet ----
 async function qLink(k) {
   const p = qWallets()[k];
-  if (!p) { if (QX.phone && QX.LIVE) { location.href = (k === 'p' ? 'https://phantom.com/ul/browse/' : 'https://solflare.com/ul/v1/browse/') + encodeURIComponent(location.href.split('#')[0] + '#quxo') + '?ref=' + encodeURIComponent(location.origin); return false; } QX.msg = L('qxNoWallet'); return false; }
+  if (!p) { if (QX.phone && QX.LIVE) { if (QX.msg = QXKeep.ios(k)) return false; location.href = QXKeep.app(k, location.href.split('#')[0] + '#quxo'); return false; } QX.msg = L('qxNoWallet'); return false; }
   try { const x = await p.connect(); QX.prov = p; QX.addr = String(x?.publicKey || p.publicKey || ''); } catch { return false; }
   if (QX.addr && QX.LIVE) window.QXKeep?.save(k);
   return !!QX.addr;
@@ -163,7 +163,7 @@ function qRender() {
   let h = `<div class="qhead"><img src="art/q_coin.webp?v=1" alt="" onerror="this.remove()"><div><b>${L('qxTitle')}</b><small>${L('qxSub')}</small></div></div>`;
   if (!QX.LIVE) h += `<p class="gnote">${L('qxDemo')}</p>`;
   h += `<div class="qwal">${w ? `<p>${L('qxConnected', '<b>' + qEsc(qShort(w)) + '</b>')}</p><div class="grow2"><button class="gs" onclick="qLogout()">${L('qxDisconnect')}</button><button class="gs" onclick="qSync().then(qRender)">${L('qxRefresh')}</button></div>`
-    : `<p>${L('qxConnectNote')}</p><div class="grow2">${QX.LIVE ? `<button onclick="qLogin('p')">Phantom</button><button onclick="qLogin('s')">Solflare</button>` : `<button onclick="qLogin('t')">${L('qxTestWallet')}</button>`}</div>`}<p class="qmsg" role="status">${qEsc(QX.msg)}</p></div>`;
+    : `<p>${L('qxConnectNote')}</p><div class="grow2">${QX.LIVE ? `<button onclick="qLogin('p')">Phantom</button><button onclick="qLogin('s')">Solflare</button><button onclick="qLogin('t')">Trust Wallet</button>` : `<button onclick="qLogin('t')">${L('qxTestWallet')}</button>`}</div>`}<p class="qmsg" role="status">${qEsc(QX.msg)}</p></div>`;
   if (QX.open === false) h += `<p>${L('qxErrClosed')}</p>`;
   else if (QX.open === null) h += `<p>${L('qxLoading')}</p>`;
   else {
